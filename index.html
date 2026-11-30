@@ -3214,7 +3214,7 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
         const al = alignHtml(k, true);
         return `<details class="mpt-k mpt-s"><summary><span class="mpt-kc">${mpNo(k) ? esc(mpNo(k)) : '–'}</span>` +
           `<span class="mpt-kn"><span class="mpt-lv">ยุทธศาสตร์แผนแม่บท</span><b>${esc(k.name || k.code)}</b>${al ? `<span class="mpt-al">สอดคล้อง ${al}</span>` : ''}</span>` +
-          `<span class="mpt-n">กลยุทธ์ ${k.kids.length}${n ? ` · ${n} โครงการ` : ''}</span><span class="mpt-b">${n ? bar(avg(k.projects)) : ''}</span></summary>` +
+          `<span class="mpt-n">กลยุทธ์ ${k.kids.filter(c => c.kind === 'mps').length}${n ? ` · ${n} โครงการ` : ''}</span><span class="mpt-b">${n ? bar(avg(k.projects)) : ''}</span></summary>` +
           `<div class="mpt-sub">${k.kids.map(kidHtml).join('')}</div></details>`;
       }
       const al = k.kind === 'none' ? '' : alignHtml(k, k.kind === 'si');
@@ -5208,13 +5208,18 @@ function buildMpTree(projects, masterPlans){
     if(!g.projects.includes(p)) g.projects.push(p);
     if(l.mps) g.mode = 'mps';
   }));
+  // ชื่อยุทธศาสตร์แผนแม่บทจากรหัส MPST ในแผนนั้น (null = ไม่มีรหัสนี้ในแผน)
+  const mpstName = (mp, c) => { const s = Object.values(MPS).find(x => x.mp === mp && x.mpst && x.mpst.code === c); return s ? s.mpst.name : null; };
   const kid = (g, key, init) => g.kids[key] || (g.kids[key] = Object.assign(init(), { projects: [], _st: new Set(), _si: new Set() }));
   const mpsKid = (g, c) => kid(g, 'mps:' + c, () => { const s = MPS[c]; return { kind: 'mps', code: c, name: s ? s.name : '', st: s ? s.st.slice() : [], si: s ? s.si.slice() : [], order: s ? s.order : 1e6, unknown: !s }; });
   Object.values(MPS).forEach(s => { if(s.mp && groups[s.mp]) mpsKid(groups[s.mp], s.code); });
   (projects || []).forEach(p => (p.mp_links || []).forEach(l => {
     const g = groups[l.mp];
     let k;
-    if(g.mode === 'mps') k = l.mps ? mpsKid(g, l.mps) : kid(g, 'none', () => ({ kind: 'none', code: '', name: 'ยังไม่ระบุกลยุทธ์แผนแม่บท', st: [], si: [], order: 2e6 }));
+    if(g.mode === 'mps') k = l.mps ? (mpstName(g.code, l.mps) != null && !MPS[l.mps]
+        // ระบุแค่ยุทธศาสตร์แผนแม่บท: อยู่ใต้ยุทธศาสตร์นั้นในกลุ่ม "ไม่ระบุกลยุทธ์แผนแม่บท" (kind 'mpsx')
+        ? kid(g, 'mpsx:' + l.mps, () => ({ kind: 'mpsx', code: '', mpst: l.mps, name: 'ไม่ระบุกลยุทธ์แผนแม่บท', st: [], si: [], order: 3e6 }))
+        : mpsKid(g, l.mps)) : kid(g, 'none', () => ({ kind: 'none', code: '', name: 'ยังไม่ระบุกลยุทธ์แผนแม่บท', st: [], si: [], order: 2e6 }));
     else k = kid(g, 'si:' + l.si, () => ({ kind: 'si', code: l.si, name: l.si ? ((siMap[l.si] && siMap[l.si].name) || l.si) : 'ไม่ระบุกลยุทธ์องค์กร', st: [], si: l.si ? [l.si] : [], order: l.si ? 0 : 2e6 }));
     if(!k.projects.includes(p)) k.projects.push(p);
     const st = l.st || siSt(l.si);
@@ -5224,7 +5229,7 @@ function buildMpTree(projects, masterPlans){
   return order.map(c => groups[c]).filter(g => g.projects.length || Object.keys(g.kids).length).map(g => {
     const kids = Object.values(g.kids).map(k => {
       // กลยุทธ์แผนแม่บทที่ชีตไม่ได้ระบุความสอดคล้อง → ใช้ยุทธศาสตร์/กลยุทธ์องค์กรของโครงการที่ตอบกลยุทธ์นั้น
-      if(k.kind === 'mps' && !k.st.length && !k.si.length && k._st.size){ k.st = [...k._st]; k.si = [...k._si]; k.derived = true; }
+      if((k.kind === 'mps' || k.kind === 'mpsx') && !k.st.length && !k.si.length && k._st.size){ k.st = [...k._st]; k.si = [...k._si]; k.derived = true; }
       if(!k.st.length) k.st = [...new Set([...k._st, ...k.si.map(siSt).filter(Boolean)])];
       delete k._st; delete k._si;
       return k;
@@ -5235,8 +5240,9 @@ function buildMpTree(projects, masterPlans){
       const by = {};
       top = [];
       kids.forEach(k => {
-        if(k.kind !== 'mps'){ top.push(k); return; }
-        const s = (MPS[k.code] && MPS[k.code].mpst) || { code: '', name: 'ไม่ระบุยุทธศาสตร์แผนแม่บท' };
+        if(k.kind !== 'mps' && k.kind !== 'mpsx'){ top.push(k); return; }
+        const s = k.kind === 'mpsx' ? { code: k.mpst, name: mpstName(g.code, k.mpst) }
+          : (MPS[k.code] && MPS[k.code].mpst) || { code: '', name: 'ไม่ระบุยุทธศาสตร์แผนแม่บท' };
         const key = s.code || s.name;
         let n = by[key];
         if(!n){ n = by[key] = { kind: 'mpst', code: s.code, name: s.name, kids: [], projects: [], st: [], si: [], order: k.order }; top.push(n); }
@@ -5260,7 +5266,7 @@ function buildMpTree(projects, masterPlans){
     const leaves = [];
     top.forEach(k => (k.kids ? k.kids.map(c => ({ parent: k, k: c })) : [{ parent: null, k }]).forEach(x => leaves.push(x)));
     return Object.assign(g, { kids: top, leaves, nStrat: top.filter(k => k.kind === 'mpst').length,
-      nLeaf: leaves.filter(x => x.k.kind !== 'none').length });
+      nLeaf: leaves.filter(x => x.k.kind !== 'none' && x.k.kind !== 'mpsx').length });
   });
 }
 // ป้ายลำดับแทนรหัส MPST/MPS: ยุทธศาสตร์ที่ n / กลยุทธ์ที่ n (กลยุทธ์องค์กรในโหมด si ใช้รหัส SI)
@@ -6646,7 +6652,9 @@ async function loadAndRender(){
       const mpList = splitCodes(r['MP_Code']), mpsList = splitCodes(r['MPS_Code']);
       const st = String(r['Strategy_Code']||'').trim(), si = String(r['SI_Code']||'').trim();
       (mpsList.length ? mpsList : ['']).forEach(s => {
-        const own = s && window.ACP_MPS[s] && window.ACP_MPS[s].mp;
+        // MPS_Code ใส่รหัสยุทธศาสตร์แผนแม่บท (MPST เช่น DT-S5) ได้ด้วย สำหรับโครงการที่ตอบยุทธศาสตร์แต่ไม่ระบุกลยุทธ์
+        const own = s && ((window.ACP_MPS[s] && window.ACP_MPS[s].mp) ||
+          (Object.values(window.ACP_MPS).find(x => x.mpst && x.mpst.code === s) || {}).mp);
         (own ? [own] : mpList).forEach(mp => {
           const m = prjLinks[prj] || (prjLinks[prj] = new Map());
           const k = [mp, s, st, si].join('|');
