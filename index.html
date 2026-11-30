@@ -3370,7 +3370,7 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
 
     if(paMouProjects.length === 0){
       document.getElementById('paMouSummaryCards').innerHTML = '';
-      paMouPanelList.innerHTML = `<div style="padding:16px; text-align:center; color:var(--ink-400); font-size:13px;">ยังไม่มีโครงการที่ระบุว่าอยู่ภายใต้ PA หรือ MOU ในชีตข้อมูล</div>`;
+      paMouPanelList.innerHTML = `<div style="padding:16px; text-align:center; color:var(--ink-400); font-size:13px;">${PA_MOU_PENDING[0]} ${window.__viewFY || window.LIVE_FISCAL_YEAR || ''}<div style="margin-top:6px; font-size:12px;">${PA_MOU_PENDING[1]}</div></div>`;
     }else{
       const both = paMouProjects.filter(p=>p.is_pa && p.is_mou);
       const mouOnly = paMouProjects.filter(p=>p.is_mou && !p.is_pa);
@@ -4093,7 +4093,7 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
       R.paMouGroups.forEach(g=> B.push({kind:'table', title:`โครงการภายใต้ PA / MOU — ${g.name} (${g.n} โครงการ · งบประมาณ ${fmtShort(g.budget)} บาท)`,
         cols:[['รหัสโครงการ',10],['ชื่อโครงการ',36],['หน่วยงาน',11],['ส่วนงาน',14],['งบประมาณ (บาท)',11,'r'],[T('% เทียบแผนสะสม','% จากเป้าหมายทั้งปี'),10,'c'],[T(sch().labels.status,'ผลสิ้นปี'),8,'c']],
         rows:g.projects.map(p=>`<tr><td class="mono">${esc(p.code)}</td><td>${nameCell(p)}</td><td>${esc(p.owner)}</td><td>${esc(p.dg_area_label)}</td><td class="r">${fmtBaht(p.budget)}</td><td>${bar(hP(p))}</td><td class="c">${pill(hS(p))}</td></tr>`)}));
-      if(!R.paMou.length) B.push({kind:'html', html:'<div class="rp-note">ยังไม่มีโครงการที่ระบุว่าอยู่ภายใต้ PA หรือ MOU ในชีตข้อมูล</div>'});
+      if(!R.paMou.length) B.push({kind:'html', html:`<div class="rp-note">${PA_MOU_PENDING[0]} ${R.fiscalYear || ''}<br>${PA_MOU_PENDING[1]}</div>`});
     }
     if(topics.includes('kpi')){
       const fy = per.fiscalYear;
@@ -4255,6 +4255,7 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
     if(window.ACP_EXEC_BY_FY) window.ACP_EXEC_UNITS = execFor(per.fiscalYear).units;
     const R = computeReport(P);
     window.ACP_EXEC_UNITS = exSaved;
+    R.fiscalYear = per.fiscalYear;
     R.yearEnd = YE;                     // รอบสุดท้ายของปีที่ปิดแล้ว → ป้าย "บรรลุ / ไม่บรรลุเป้าหมาย"
     R.mpLevel = Number((document.querySelector('input[name="rmMpLevel"]:checked') || {value:3}).value) || 3;   // หัวข้อ 4: ระดับรายละเอียด
     R.yearBands = yearPctBandCounts(P);
@@ -5269,6 +5270,9 @@ function buildMpTree(projects, masterPlans){
       nLeaf: leaves.filter(x => x.k.kind !== 'none' && x.k.kind !== 'mpsx').length });
   });
 }
+// ข้อความเมื่อยังไม่มีโครงการภายใต้ PA หรือ MOU ในชีต (หน้า #dgarea และรายงานหัวข้อ 6) — [บรรทัดหลัก + ปีงบ, บรรทัดรอง]
+// ผู้ใช้ขอให้เป็นกลาง ไม่ระบุขั้นตอนเจรจาหรือหน่วยงาน (พ.ย. 2569)
+const PA_MOU_PENDING = ['อยู่ระหว่างการจัดทำ PA และ MOU ปีงบประมาณ', 'รายชื่อโครงการจะแสดงเมื่อการจัดทำแล้วเสร็จ'];
 // ป้ายลำดับแทนรหัส MPST/MPS: ยุทธศาสตร์ที่ n / กลยุทธ์ที่ n (กลยุทธ์องค์กรในโหมด si ใช้รหัส SI)
 function mpNo(k){ return k ? (k.no || k.code || '') : ''; }
 // ชื่อระดับของแผนแม่บท (หัวคอลัมน์ / ป้ายนับ)
