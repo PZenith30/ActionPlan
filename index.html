@@ -496,6 +496,8 @@ window.addEventListener('load', function(){
   .kr-drv-btn:hover, .kr-drv-btn:focus-visible{border-color:var(--forest-600);}
   .kr-drv-btn[aria-expanded="true"] .kr-drv-chev{transform:rotate(180deg);} .kr-drv-chev{display:inline-block; transition:transform .2s;}
   .kr-drv-sum{display:block; margin-top:6px; font-size:11.5px; color:var(--ink-600);}
+  .tag-drv-off{display:inline-block; margin-left:4px; padding:1px 8px; border-radius:999px; font-size:10.5px; font-weight:600; background:rgba(181,83,60,0.10); color:var(--status-poor, #b5533c); white-space:nowrap; vertical-align:middle;}
+  .kr-prj-tbl tr.kr-off td{color:var(--ink-400);} .kr-prj-tbl tr.kr-off .tap-bar, .kr-prj-tbl tr.kr-off .badge, .kr-prj-tbl tr.kr-off .pct-lbl{opacity:.45;}
   .kr-plan tr.kr-prj > td{background:var(--latex-50); padding:8px 14px 12px;}
   .kr-prj-tbl{width:100%; max-width:1100px; border-collapse:collapse; background:#fff; border:1px solid var(--line); border-radius:8px;}
   .kr-prj-tbl th{font-size:11.5px; font-weight:600; color:var(--ink-600); text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); background:#fff;}
@@ -4096,13 +4098,13 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
       }else{
         const C5 = {great:'#2f7a4f', poor:'#b5533c', good:'#3d7ea6', fair:'#c8933c', none:'#9a9488'};
         const stN5 = window.ACP_KPI_ST_NAMES || {};
-        const DRV = plan5Drivers(D5, fy);
+        const DRV = plan5Drivers(D5, fy, periodAsOf(per));   // ณ วันตัดยอดของรอบรายงาน (ทบทวนระหว่างปี)
         const pByCode = {}; R.P.forEach(p => { pByCode[p.code] = p; });
         const yc = k => !k ? '<span class="rp-dash">-</span>'
           : `<div style="font-weight:600; color:${C5[KR_CLS(k.status)]}">${esc(k.result != null ? k.resultText : k.forecastText ? 'คาดการณ์ ' + k.forecastText : '-')}</div><div class="rp-sub">เป้า ${esc(k.targetText || '-')}${k.period < KR_FULL ? ' · ' + krPeriodLabel(k.period) : ''}</div>`;
         const pc5 = r => r.pct == null ? '<span class="rp-dash">-</span>'
           : `<div class="rp-barw"><div class="rp-bar ${plan5Band(r.pct)}"><i style="width:${Math.max(0, Math.min(100, r.pct * 100))}%"></i></div><span class="rp-bv">${krPctTxt(r.pct)}${r.fc ? '*' : ''}</span></div>`;
-        const nDrv = r => { const d = DRV && DRV.get(r); return !d ? '' : d.sub != null ? (d.sub ? `<div class="rp-sub">ผ่านตัวชี้วัดย่อย ${d.sub} โครงการ</div>` : '') : d.prjs.length ? `<div class="rp-sub">โครงการขับเคลื่อน ${d.prjs.length} โครงการ</div>` : ''; };
+        const nDrv = r => { const d = DRV && DRV.get(r); return !d ? '' : d.sub != null ? (d.sub ? `<div class="rp-sub">ผ่านตัวชี้วัดย่อย ${d.sub} โครงการ</div>` : '') : d.prjs.length ? `<div class="rp-sub">โครงการขับเคลื่อน ${d.n} โครงการ${d.nOff ? ` · ยกเลิก ${d.nOff}` : ''}</div>` : ''; };
         B.push({kind:'html', html:`<div class="rp-foot-note">สีของผลรายปี เขียว = บรรลุเป้าหมาย · แดง = ไม่บรรลุ · ฟ้า = คาดว่าบรรลุ · ส้ม = เสี่ยงไม่บรรลุ · เทา = รอผล · ผลปัจจุบัน: แบบ "สะสม" = รวมผลทุกปี, แบบอื่น = ผลของปีล่าสุด · * = ปีที่ยังไม่มีผลจริงใช้ค่าคาดการณ์แทน${DRV ? ` · โครงการขับเคลื่อน = โครงการปีงบประมาณ ${fy} ที่ตอบตัวชี้วัด แสดงต่อจากตารางของแต่ละยุทธศาสตร์` : ''}</div>`});
         D5.groups.forEach(g => {
           B.push({kind:'table',
@@ -4115,8 +4117,9 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
           const prow = [];
           if(DRV) g.rows.forEach(r => { const d = DRV.get(r); if(!d || d.sub != null) return;
             d.prjs.forEach((e, i) => { const p = pByCode[e.prj];
-              prow.push(`<tr><td>${i ? '' : `<div class="rp-nm">${esc(r.it.name)}</div>`}</td><td class="mono">${esc(e.prj)}</td>` +
-                (p ? `<td>${nameCell(p)}</td><td>${esc(p.owner)}</td><td>${bar(hP(p))}</td><td class="c">${pill(hS(p))}</td>` : `<td colspan="4"><span class="rp-dash">ไม่อยู่ในข้อมูลรอบนี้</span></td>`) + `</tr>`); }); });
+              const tg = e.state === 'added' ? `<div class="rp-sub" style="color:#3d7ea6">เพิ่มระหว่างปี${e.addDate ? ' ' + fmtThaiDateShort(e.addDate) : ''}</div>` : e.state === 'off' ? `<div class="rp-sub" style="color:#b5533c">ยกเลิก${e.offDate ? ' ' + fmtThaiDateShort(e.offDate) : ''} (ไม่นับ)</div>` : '';
+              prow.push(`<tr${e.state === 'off' ? ' style="color:#9a9488"' : ''}><td>${i ? '' : `<div class="rp-nm">${esc(r.it.name)}</div>`}</td><td class="mono">${esc(e.prj)}</td>` +
+                (p ? `<td>${nameCell(p)}${tg}</td><td>${esc(p.owner)}</td><td>${bar(hP(p))}</td><td class="c">${pill(hS(p))}</td>` : `<td colspan="4"><span class="rp-dash">ไม่อยู่ในข้อมูลรอบนี้</span></td>`) + `</tr>`); }); });
           if(prow.length) B.push({kind:'table', title:`โครงการขับเคลื่อน ปีงบประมาณ ${fy} · ${krStLabel(g.st)}${stN5[g.st] ? ' · ' + stN5[g.st] : ''}`,
             cols:[['ตัวชี้วัด',24],['รหัสโครงการ',9],['ชื่อโครงการ',33],['หน่วยงาน',10],[T('% เทียบแผนสะสม','% จากเป้าหมายทั้งปี'),12,'c'],[T(sch().labels.status,'ผลสิ้นปี'),12,'c']], rows: prow});
         });
@@ -4712,8 +4715,8 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
       const fy = per.fiscalYear;
       const D5 = plan5Data();
       if(D5){
-        const DRV = plan5Drivers(D5, fy);
-        const {ws: ws5, row: p0} = newSheet('แผน 5 ปี', [14,10,10,48,10].concat(D5.years.flatMap(() => [12,12])).concat([14,14,12,12,14,26]), TOPICS.kpi);
+        const DRV = plan5Drivers(D5, fy, periodAsOf(per));   // ณ วันตัดยอดของรอบรายงาน (ทบทวนระหว่างปี)
+        const {ws: ws5, row: p0} = newSheet('แผน 5 ปี', [14,10,10,48,10].concat(D5.years.flatMap(() => [12,12])).concat([14,14,12,12,14,12,26]), TOPICS.kpi);
         const rows5 = [];
         D5.groups.forEach(g => g.rows.forEach(r => rows5.push(r)));
         const yc = [];
@@ -4732,14 +4735,15 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
           {h:'ผลปัจจุบัน', get:r => r.cum, fmt:'#,##0.00##'},
           {h:'% เทียบเป้าหมาย 5 ปี', get:r => r.pct, fmt:F_PCT},
           {h:'วิธีนับผลปัจจุบัน', get:r => r.it.methodText},
-          {h:`โครงการขับเคลื่อน ปี ${fy}`, get:r => { const d = DRV && DRV.get(r); return !d ? null : d.sub != null ? (d.sub || null) : (d.prjs.length || null); }, align:'center'},
+          {h:`โครงการขับเคลื่อน ปี ${fy}`, get:r => { const d = DRV && DRV.get(r); return !d ? null : d.sub != null ? (d.sub || null) : (d.n || null); }, align:'center'},
+          {h:`ยกเลิกระหว่างปี`, get:r => { const d = DRV && DRV.get(r); return d && d.sub == null && d.nOff ? d.nOff : null; }, align:'center'},
           {h:'หมายเหตุ', get:r => { const d = DRV && DRV.get(r);
             return [r.fcYears.length ? `ผลปี ${r.fcYears.join(', ')} เป็นค่าคาดการณ์ (ยังไม่มีผลจริง)` : '', d && d.sub ? 'จำนวนโครงการผ่านตัวชี้วัดย่อย' : ''].filter(Boolean).join(' · '); }},
         ]), rows5, {title:`แผนวิสาหกิจ 5 ปี (พ.ศ. ${D5.P.startYear} – ${D5.P.endYear}): เป้า/ผลรายปี ผลปัจจุบัน และ % เทียบเป้าหมาย ณ สิ้นปี ${D5.P.endYear}`, filter:true});
         const pByCode = {}; R.P.forEach(p => { pByCode[p.code] = p; });
         const rowsD = [];
         if(DRV) rows5.forEach(r => { const d = DRV.get(r); if(d && d.sub == null) d.prjs.forEach(e => rowsD.push({r, e, p: pByCode[e.prj] || null})); });
-        const {ws: wsD, row: d0} = newSheet('โครงการขับเคลื่อน', [12,10,44,16,12,48,14,16,14,16,30], TOPICS.kpi);
+        const {ws: wsD, row: d0} = newSheet('โครงการขับเคลื่อน', [12,10,44,16,12,48,14,16,14,16,16,14,30], TOPICS.kpi);
         table(wsD, d0, [
           {h:'ยุทธศาสตร์', get:x => x.r.it.st},
           {h:'ลำดับในแผน', get:x => x.r.it.plan, align:'center'},
@@ -4751,6 +4755,8 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
           {h:'งบประมาณ (บาท)', get:x => x.p ? x.p.budget : null, fmt:F_BAHT},
           {h:T('% เทียบแผนสะสม','% จากเป้าหมายทั้งปี'), get:x => x.p ? num(hP(x.p)) : null, fmt:F_PCT},
           {h:T(sch().labels.status,'ผลสิ้นปี'), get:x => x.p ? hS(x.p) : '', status:true},
+          {h:'สถานะโครงการขับเคลื่อน', get:x => DRV_STATE_LABEL[x.e.state]},
+          {h:'วันที่มีผล', get:x => x.e.addDate || x.e.offDate ? fmtThaiDate(x.e.addDate || x.e.offDate, true) : ''},
           {h:'รหัสตัวชี้วัดโครงการ', get:x => x.e.kpis.join(', ')},
         ], rowsD, {title: rowsD.length ? `โครงการขับเคลื่อน ปีงบประมาณ ${fy}: โครงการที่ตอบตัวชี้วัดในแผนวิสาหกิจ (ชีต "โครงการขับเคลื่อน")`
           : `ยังไม่มีรายชื่อโครงการขับเคลื่อนของปีงบประมาณ ${fy} ในชีต "โครงการขับเคลื่อน"`, filter:true});
@@ -4981,7 +4987,7 @@ window.ACPDash = (function(){
 
     renderDashboard(projects, LIVE.strategies, LIVE.orgKpis, LIVE.historyPeriods, LIVE.masterPlans);
     // หน้าตัวชี้วัดอยู่ในส่วนที่ถูกวาดใหม่ จึงต้องวาดซ้ำทุกครั้งที่เปลี่ยนรอบ (เปิดปีตามรอบที่เลือก)
-    try{ renderKpiView(LIVE.strategies, per.fiscalYear); }catch(e){ console.warn('[Dashboard] แสดงผลตัวชี้วัดไม่สำเร็จ:', e); }
+    try{ renderKpiView(LIVE.strategies, per.fiscalYear, periodAsOf(per)); }catch(e){ console.warn('[Dashboard] แสดงผลตัวชี้วัดไม่สำเร็จ:', e); }
     activateView(activeView);
     window.scrollTo(0, scrollY);
 
@@ -5916,13 +5922,14 @@ function kpiResultCounts(list){
   c.good = c.pass + c.likely; c.bad = c.fail + c.risk; c.open = c.wait + c.prog;   // สรุป 3 กลุ่มสำหรับการ์ด
   return c;
 }
-function renderKpiView(strategies, wantFY){   // wantFY = ปีงบของรอบที่เลือกด้านบน (ใช้เลือกปีของโครงการขับเคลื่อน)
+function renderKpiView(strategies, wantFY, asOf){   // wantFY / asOf = ปีงบและวันตัดยอดของรอบที่เลือกด้านบน (ใช้กับโครงการขับเคลื่อน)
   // ตารางผลรายปีและการ์ดสรุปถูกเอาออก (ผู้ใช้กำหนด พ.ย. 2569) → หน้านี้ = แผนวิสาหกิจ 5 ปี + โครงการขับเคลื่อน + แนวโน้ม
   const L = window.ACP_KPI_RESULTS || [];
   const stName = {};
   (strategies || []).forEach(s => { stName[s.code] = s.name; });
   window.ACP_KPI_ST_NAMES = stName;   // หน้า strategy / รายงานใช้ชื่อยุทธศาสตร์ชุดนี้
-  renderPlan5(stName, Number(wantFY) || window.__viewFY || window.LIVE_FISCAL_YEAR);
+  const fy = Number(wantFY) || window.__viewFY || window.LIVE_FISCAL_YEAR;
+  renderPlan5(stName, fy, asOf !== undefined ? asOf : liveAsOfDate(fy, window.ACP_SYNCED_AT));
 
   // แนวโน้ม (เมื่อมีมากกว่า 1 รอบ): ตัวชี้วัดองค์กรรหัสเดียวกัน ทุกปี/ทุกรอบที่บันทึกไว้
   const tp = document.getElementById('krTrendPanel');
@@ -5996,7 +6003,9 @@ function plan5Data(){
     .sort((a, b) => (a.level === b.level ? 0 : a.level === 'org' ? -1 : 1)).map(row) })) };
 }
 // ---------- โครงการขับเคลื่อน (ชีต "โครงการขับเคลื่อน": 1 แถว = ตัวชี้วัดโครงการ 1 ตัว ที่ตอบตัวชี้วัดรายปี/องค์กร) ----------
-// ACP_KPI_DRIVERS[fy][รหัสตัวชี้วัดรายปี หรือ รหัสองค์กร] = [{prj, kpis:[KPI_PRJ_Code…]}] (เรียงตามชีต, โครงการไม่ซ้ำ)
+// ACP_KPI_DRIVERS[fy][รหัสตัวชี้วัดรายปี หรือ รหัสองค์กร] = [{prj, rows:[{kp, st, date, dateText}]}] (เรียงตามชีต, โครงการไม่ซ้ำ)
+// ทบทวนทุกปี (แถวแยกตาม Fiscal_Year) และระหว่างปี (ผู้ใช้กำหนด พ.ย. 2569): คอลัมน์ "สถานะ" ปกติ / เพิ่ม / ยกเลิก + "วันที่มีผล" (วว/ดด/พ.ศ.)
+// ไม่ลบแถวเดิม: ยกเลิก = ไม่นับตั้งแต่รอบที่วันตัดยอดถึงวันที่มีผล (รอบก่อนหน้ายังนับ) · เพิ่ม = นับตั้งแต่รอบที่ถึงวันที่มีผล · ไม่ใส่วันที่ = มีผลทุกรอบของปีนั้น
 window.ACP_KPI_DRIVERS = {};
 function buildKpiDrivers(rows){
   const out = {};
@@ -6004,22 +6013,40 @@ function buildKpiDrivers(rows){
   const fields = (rows.__fields || Object.keys(rows[0])).map(f => String(f).replace(/\s+/g,' ').trim());
   const raw = rows.__raw || rows.map(o => fields.map(f => o[f]));
   const idx = re => fields.findIndex(f => re.test(f));
-  const C = { fy: idx(/^Fiscal_Year|^ปีงบ/i), org: idx(/^KPI_Org_Code$/i), ks: idx(/^KPI_Strategy_Code$/i), prj: idx(/^PRJ_Code$/i), kp: idx(/^KPI_PRJ_Code$/i) };
+  const C = { fy: idx(/^Fiscal_Year|^ปีงบ/i), org: idx(/^KPI_Org_Code$/i), ks: idx(/^KPI_Strategy_Code$/i), prj: idx(/^PRJ_Code$/i), kp: idx(/^KPI_PRJ_Code$/i),
+              st: idx(/^สถานะ/), date: idx(/^วันที่/) };
   const txt = v => String(v ?? '').replace(/\s+/g,' ').trim();
+  const toDate = s => { const m = txt(s).match(/(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/); if(!m) return null;
+    let y = Number(m[3]); if(y < 100) y += 2500; if(y > 2400) y -= 543; const d = new Date(y, Number(m[2]) - 1, Number(m[1])); return isNaN(d) ? null : d; };
   raw.forEach(r => {
     const at = i => i >= 0 ? r[i] : '';
     const fy = parseInt(txt(at(C.fy)).replace(/[^0-9]/g,''), 10), prj = normCode(at(C.prj));
     if(isNaN(fy) || !prj) return;
-    const kp = txt(at(C.kp));
+    const s = txt(at(C.st));
+    const row = { kp: txt(at(C.kp)), st: /ยกเลิก/.test(s) ? 'cancel' : /เพิ่ม/.test(s) ? 'add' : 'normal', dateText: txt(at(C.date)), date: toDate(at(C.date)) };
     [txt(at(C.ks)), txt(at(C.org))].filter(Boolean).forEach(code => {
       const Y = out[fy] || (out[fy] = {}), list = Y[code] || (Y[code] = []);
       let e = list.find(x => x.prj === prj);
-      if(!e) list.push(e = { prj, kpis: [] });
-      if(kp && !e.kpis.includes(kp)) e.kpis.push(kp);
+      if(!e) list.push(e = { prj, rows: [] });
+      e.rows.push(row);
     });
   });
   return out;
 }
+// สถานะของโครงการขับเคลื่อน ณ วันตัดยอด asOf (null = ล่าสุด): 'on' ปกติ · 'added' เพิ่มระหว่างปี · 'off' ยกเลิกแล้ว · null = ยังไม่ถึงวันที่เพิ่ม (ไม่แสดง)
+// โครงการมีหลายแถว (หลายตัวชี้วัดโครงการ): มีแถวที่ยังนับอยู่ = นับ · ทุกแถวยกเลิกแล้ว = ยกเลิก
+function driverRowState(x, asOf){
+  const due = !x.date || !asOf || x.date <= asOf;
+  return x.st === 'cancel' ? (due ? 'off' : 'on') : x.st === 'add' ? (due ? 'added' : null) : 'on';
+}
+function driverState(rows, asOf){
+  const ss = rows.map(x => driverRowState(x, asOf));
+  const state = ss.includes('on') ? 'on' : ss.includes('added') ? 'added' : ss.includes('off') ? 'off' : null;
+  const pick = (st, s) => rows.filter((x, i) => x.st === st && ss[i] === s && x.date).map(x => x.date).sort((a, b) => b - a)[0] || null;
+  return { state, addDate: state === 'added' ? pick('add', 'added') : null, offDate: state === 'off' ? pick('cancel', 'off') : null,
+    kpis: [...new Set(rows.filter((x, i) => ss[i] === state).map(x => x.kp).filter(Boolean))] };
+}
+const DRV_STATE_LABEL = { on: 'ปกติ', added: 'เพิ่มระหว่างปี', off: 'ยกเลิก' };
 // รหัสตัวชี้วัดรายปีของตัวชี้วัดในแผน 5 ปี ในปีงบ fy:
 // 1) แถวปี fy ในชีต "ผลตัวชี้วัดที่สำคัญ" ที่ลำดับในแผนตรงกัน (แถวรายปี = KPI_Strategy_Code, แถวองค์กร = รหัสรายปีที่ใช้ผลเดียวกัน)
 // 2) ยังไม่มีแถวปี fy → ใช้แถวปี fy−1 แล้วเปลี่ยนเลขปีในรหัส (KPI-ST69-03 → KPI-ST70-03; เลขท้ายของรหัสรายปีคงที่ทุกปี)
@@ -6032,9 +6059,10 @@ function plan5KpiCodes(it, fy){
   const yy = String(fy % 100).padStart(2, '0');
   return [...new Set(L.filter(k => k.fy === fy - 1 && k.plan === it.plan).flatMap(codesOf).map(c => c.replace(/(-ST)\d\d(-)/i, '$1' + yy + '$2')))];
 }
-// โครงการขับเคลื่อนของทุกแถวในตาราง 5 ปี → Map(row → {codes, prjs:[{prj, kpis, codes}], sub})
-// แถวองค์กรที่ไม่มีรหัสรายปีของตัวเอง (เช่น 1 รายได้เกษตรกร, 4 Core Business Enablers) → sub = จำนวนโครงการ (ไม่ซ้ำ) จากตัวชี้วัดย่อยในยุทธศาสตร์เดียวกัน (ผู้ใช้เลือก พ.ย. 2569)
-function plan5Drivers(D, fy){
+// โครงการขับเคลื่อนของทุกแถวในตาราง 5 ปี ณ asOf → Map(row → {codes, prjs:[{prj, kpis, codes, state, addDate, offDate}], n, nOff, sub})
+// prjs เรียง: ที่นับอยู่ (ปกติ/เพิ่ม) ก่อน แล้วจึงที่ยกเลิก · n = จำนวนที่นับอยู่ · nOff = ยกเลิกแล้ว
+// แถวองค์กรที่ไม่มีรหัสรายปีของตัวเอง (เช่น 1 รายได้เกษตรกร, 4 Core Business Enablers) → sub = จำนวนโครงการที่นับอยู่ (ไม่ซ้ำ) จากตัวชี้วัดย่อยในยุทธศาสตร์เดียวกัน (ผู้ใช้เลือก พ.ย. 2569)
+function plan5Drivers(D, fy, asOf){
   const Y = (window.ACP_KPI_DRIVERS || {})[fy];
   if(!D || !Y) return null;
   const m = new Map();
@@ -6042,25 +6070,27 @@ function plan5Drivers(D, fy){
     g.rows.forEach(r => {
       const codes = plan5KpiCodes(r.it, fy), seen = new Map();
       codes.forEach(c => (Y[c] || []).forEach(e => {
-        const x = seen.get(e.prj) || { prj: e.prj, kpis: [], codes: [] };
-        e.kpis.forEach(k => { if(!x.kpis.includes(k)) x.kpis.push(k); });
+        const x = seen.get(e.prj) || { prj: e.prj, rows: [], codes: [] };
+        x.rows.push(...e.rows);
         if(!x.codes.includes(c)) x.codes.push(c);
         seen.set(e.prj, x);
       }));
-      m.set(r, { codes, prjs: [...seen.values()], sub: null });
+      const prjs = [...seen.values()].map(x => Object.assign({ prj: x.prj, codes: x.codes }, driverState(x.rows, asOf))).filter(x => x.state);
+      prjs.sort((a, b) => (a.state === 'off') - (b.state === 'off'));
+      m.set(r, { codes, prjs, n: prjs.filter(x => x.state !== 'off').length, nOff: prjs.filter(x => x.state === 'off').length, sub: null });
     });
     g.rows.forEach(r => {
       const d = m.get(r);
       const live = (window.ACP_KPI_RESULTS || []).some(k => (k.fy === fy || k.fy === fy - 1) && k.plan === r.it.plan);   // ตัวชี้วัดที่เลิกใช้แล้ว (เช่น 5.1 กำไรขั้นต้น) ไม่นับ
       if(r.it.level === 'org' && !d.codes.length && live)
-        d.sub = new Set(g.rows.filter(x => x.it.level !== 'org').flatMap(x => m.get(x).prjs.map(e => e.prj))).size;
+        d.sub = new Set(g.rows.filter(x => x.it.level !== 'org').flatMap(x => m.get(x).prjs.filter(e => e.state !== 'off').map(e => e.prj))).size;
     });
   });
   return m;
 }
 const plan5Fmt = v => v == null ? '-' : Number(v).toLocaleString('en-US', {maximumFractionDigits: 4});
 const plan5Band = p => p == null ? 'none' : p >= 1 ? 'great' : p >= 0.8 ? 'fair' : 'poor';
-function renderPlan5(stName, fy){
+function renderPlan5(stName, fy, asOf){   // asOf = วันตัดยอดของรอบที่เลือกด้านบน (ใช้กับการทบทวนโครงการขับเคลื่อนระหว่างปี)
   const panel = document.getElementById('krPlanPanel');
   if(!panel) return;
   const D = plan5Data();
@@ -6071,7 +6101,9 @@ function renderPlan5(stName, fy){
     return;
   }
   const { P, years } = D;
-  const DRV = plan5Drivers(D, fy), H = window.ACP_prjHelpers;
+  const DRV = plan5Drivers(D, fy, asOf), H = window.ACP_prjHelpers;
+  const dtag = e => e.state === 'added' ? `<span class="tag-added">เพิ่มระหว่างปี${e.addDate ? ' ' + fmtThaiDateShort(e.addDate) : ''}</span>`
+    : e.state === 'off' ? `<span class="tag-drv-off">ยกเลิก${e.offDate ? ' ' + fmtThaiDateShort(e.offDate) : ''}</span>` : '';
   const cell = k => {
     if(!k) return '<span style="color:var(--ink-400)">-</span>';
     const v = k.result != null ? k.resultText : k.forecastText ? 'คาดการณ์ ' + k.forecastText : '-';
@@ -6084,9 +6116,10 @@ function renderPlan5(stName, fy){
   // โครงการขับเคลื่อน: ปุ่มใต้ชื่อตัวชี้วัด → แถวย่อยตารางโครงการ (สถานะ/ความก้าวหน้าของรอบที่เลือกด้านบน)
   const prjRow = e => {
     const p = H && H.find(e.prj);
-    if(!p) return `<tr><td class="code">${krEsc(e.prj)}</td><td colspan="5" style="color:var(--ink-400)">ไม่อยู่ในข้อมูลรอบนี้ (เช่น ยกเลิกโครงการ)</td></tr>`;
+    const off = e.state === 'off' ? ' kr-off' : '';
+    if(!p) return `<tr class="${off.trim()}"><td class="code">${krEsc(e.prj)}</td><td colspan="5" style="color:var(--ink-400)">ไม่อยู่ในข้อมูลรอบนี้ (เช่น ยกเลิกโครงการ) ${dtag(e)}</td></tr>`;
     const st = H.stat(p);
-    return `<tr class="kr-p" data-code="${krEsc(p.code)}" tabindex="0" title="ดูรายละเอียดโครงการ"><td class="code">${krEsc(p.code)}</td><td>${krEsc(p.name)}</td><td>${krEsc(p.owner)}</td>` +
+    return `<tr class="kr-p${off}" data-code="${krEsc(p.code)}" tabindex="0" title="${e.state === 'off' ? 'ยกเลิกจากโครงการขับเคลื่อนแล้ว (ไม่นับ) · ' : ''}ดูรายละเอียดโครงการ"><td class="code">${krEsc(p.code)}</td><td>${krEsc(p.name)}${dtag(e)}</td><td>${krEsc(p.owner)}</td>` +
       `<td class="num">${H.baht(p.budget)}</td><td style="min-width:130px">${H.bar(H.prog(p))}</td><td class="c">${st ? `<span class="badge ${H.sc(st)}">${krEsc(st)}</span>` : '-'}</td></tr>`;
   };
   let nDrv = 0;
@@ -6096,7 +6129,7 @@ function renderPlan5(stName, fy){
     if(d.sub != null) return d.sub ? `<span class="kr-drv-sum">โครงการขับเคลื่อนผ่านตัวชี้วัดย่อย ${d.sub} โครงการ</span>` : '';
     if(!d.prjs.length) return '';
     const id = 'krDrv' + (nDrv++);
-    return `<button type="button" class="kr-drv-btn" aria-expanded="false" aria-controls="${id}">โครงการขับเคลื่อน ปี ${fy}: ${d.prjs.length} โครงการ <span class="kr-drv-chev" aria-hidden="true">▾</span></button>`;
+    return `<button type="button" class="kr-drv-btn" aria-expanded="false" aria-controls="${id}">โครงการขับเคลื่อน ปี ${fy}: ${d.n} โครงการ${d.nOff ? ` · ยกเลิก ${d.nOff}` : ''} <span class="kr-drv-chev" aria-hidden="true">▾</span></button>`;
   };
   const drvRow = r => {
     const d = DRV && DRV.get(r);
@@ -6114,7 +6147,7 @@ function renderPlan5(stName, fy){
           drvRow(r)).join('')).join('')}</tbody></table>
     <div class="panel-sub" style="margin-top:8px">สีของผลรายปี: เขียว = บรรลุเป้าหมาย · แดง = ไม่บรรลุ · ฟ้า = คาดว่าบรรลุ · ส้ม = เสี่ยงไม่บรรลุ · เทา = รอผล ·
       ผลปัจจุบัน: ตัวชี้วัดแบบ "สะสม" = รวมผลทุกปี, แบบ "ค่าล่าสุด" = ผลของปีล่าสุดที่มีผล · * = ปีที่ยังไม่มีผลจริงใช้ค่าคาดการณ์แทน ·
-      ${DRV ? `โครงการขับเคลื่อน = โครงการปีงบประมาณ ${fy} ที่ตอบตัวชี้วัดนั้น (ชีต "โครงการขับเคลื่อน") กดเพื่อดูรายชื่อ และกดชื่อโครงการเพื่อดูรายละเอียด` : `ยังไม่มีรายชื่อโครงการขับเคลื่อนของปีงบประมาณ ${fy || '-'} ในชีต "โครงการขับเคลื่อน"`}</div>`;
+      ${DRV ? `โครงการขับเคลื่อน = โครงการปีงบประมาณ ${fy} ที่ตอบตัวชี้วัดนั้น (ชีต "โครงการขับเคลื่อน") กดเพื่อดูรายชื่อ และกดชื่อโครงการเพื่อดูรายละเอียด · ทบทวนระหว่างปี: "เพิ่มระหว่างปี" นับตั้งแต่วันที่มีผล, "ยกเลิก" แสดงเป็นตัวจางและไม่นับ (ณ วันตัดยอดของรอบที่เลือก)` : `ยังไม่มีรายชื่อโครงการขับเคลื่อนของปีงบประมาณ ${fy || '-'} ในชีต "โครงการขับเคลื่อน"`}</div>`;
   if(!host.dataset.bound){   // ผูกครั้งเดียว (ตารางวาดใหม่ทุกครั้งที่เปลี่ยนรอบ)
     host.dataset.bound = '1';
     const openPrj = tr => { const h = window.ACP_prjHelpers; if(h) h.open(tr.dataset.code); };
