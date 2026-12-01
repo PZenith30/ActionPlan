@@ -399,6 +399,8 @@ window.addEventListener('load', function(){
   .kpi-card .sub a.kpi-link{color:var(--forest-600); font-weight:600; text-decoration:none;}
   .kpi-card .sub a.kpi-link:hover{text-decoration:underline;}
   .tag-kpi{display:inline-block; margin-left:4px; padding:1px 8px; border-radius:999px; font-size:10.5px; font-weight:600; background:rgba(124,92,170,0.13); color:#6b4f9e; white-space:nowrap; vertical-align:middle; cursor:help;}
+  .tag-drv{display:inline-block; margin-left:4px; padding:1px 8px; border-radius:999px; font-size:10.5px; font-weight:600; background:rgba(47,122,79,0.12); color:var(--forest-600); white-space:nowrap; vertical-align:middle; cursor:help;}
+  .pd-drv{display:flex; flex-direction:column; gap:6px; font-size:13px;} .pd-drv li{list-style:none; line-height:1.5;} .pd-drv .lv{font-size:11px; color:var(--ink-500); margin-right:6px;}
   .plan-sel{font:inherit; font-size:12.5px; margin-left:6px; padding:4px 8px; border:1px solid var(--line); border-radius:8px; background:var(--latex-50); color:var(--ink-900);}
   .tag-budget{display:inline-block; margin-left:4px; padding:1px 8px; border-radius:999px; font-size:10.5px; font-weight:600; background:rgba(200,147,60,0.15); color:#a97f28; white-space:nowrap; vertical-align:middle; cursor:help;}
   .bud-old{font-size:11px; color:var(--ink-400); text-decoration:line-through;}
@@ -1463,6 +1465,10 @@ window.addEventListener('load', function(){
           <input type="checkbox" id="fImportant">
           โครงการสำคัญเท่านั้น
         </label>
+        <label class="toggle-important" title="โครงการที่ตอบตัวชี้วัดสำคัญในแผนวิสาหกิจ (ชีต โครงการขับเคลื่อน)">
+          <input type="checkbox" id="fDriver">
+          โครงการขับเคลื่อนตัวชี้วัดสำคัญ
+        </label>
         <label class="toggle-important">การปรับแผน
           <select id="fPlanChange" class="plan-sel">
             <option value="">ทั้งหมด</option>
@@ -2435,6 +2441,7 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
 
   const fSearch = document.getElementById('fSearch');
   const fImportant = document.getElementById('fImportant');
+  const fDriver = document.getElementById('fDriver');
   const fPlanChange = document.getElementById('fPlanChange');
   const fRisk = document.getElementById('fRisk');
   let activeStatus = '';
@@ -2474,7 +2481,7 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
   window.ACP_openAnnual = (preset, opt) => {
     opt = opt || {};
     fStrategy.value = ''; fOwner.value = ''; fMasterPlan.value = ''; fSearch.value = '';
-    fImportant.checked = false; fPlanChange.value = opt.plan || ''; if(fRisk) fRisk.value = opt.risk || '';
+    fImportant.checked = false; if(fDriver) fDriver.checked = !!opt.driver; fPlanChange.value = opt.plan || ''; if(fRisk) fRisk.value = opt.risk || '';
     activeStatus = '';
     document.querySelectorAll('#statusChips .chip').forEach((c, i) => c.classList.toggle('active', i === 0));
     cardPreset = preset || null;
@@ -2485,7 +2492,7 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
     window.scrollTo(0, 0);
   };
 
-  [fStrategy, fOwner, fMasterPlan, fSearch, fImportant, fPlanChange, fRisk].filter(Boolean).forEach(el=>{
+  [fStrategy, fOwner, fMasterPlan, fSearch, fImportant, fDriver, fPlanChange, fRisk].filter(Boolean).forEach(el=>{
     el.addEventListener('input', render);
     el.addEventListener('change', render);
   });
@@ -2512,6 +2519,7 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
       if(mp && !(p.master_plans||[]).some(m=>m.code===mp)) return false;
       if(activeStatus && (ye ? yeStat(p) : p.status) !== activeStatus) return false;
       if(onlyImportant && !p.important) return false;
+      if(fDriver && fDriver.checked && !driverKpisOn(p.code, window.__viewFY || window.LIVE_FISCAL_YEAR).length) return false;   // โครงการขับเคลื่อนตัวชี้วัดสำคัญ
       const pc = fPlanChange.value;   // การปรับแผนระหว่างปี
       if(pc === 'added' && !p.added) return false;
       if(pc === 'budget' && !p.budget_changed) return false;
@@ -2580,7 +2588,7 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
         <tr class="prj-row" data-code="${p.code}" tabindex="0" title="กดเพื่อดูรายละเอียดโครงการ">
           <td class="code">${p.code}</td>
           <td class="name">
-            <div class="nm">${p.important ? '<span class="star">★</span>' : ''}${p.name}${p.added ? ` <span class="tag-added"${p.budget_rev ? ` title="ตามแผน${p.budget_rev.edition}"` : ''}>เพิ่มระหว่างปี</span>` : ''}${p.budget_changed ? ` <span class="tag-budget" title="งบตามแผน${p.budget_rev.edition}${p.budget_rev.dateText ? ' (' + p.budget_rev.dateText + ')' : ''}: เดิม ${fmtBaht(p.budget_orig)} → ${fmtBaht(p.budget)} บาท">ปรับงบ</span>` : ''}${p.kpi_changes ? ` <span class="tag-kpi" title="${String(p.kpi_changes.detail).replace(/"/g, '&quot;')}">ปรับตัวชี้วัด</span>` : ''}${(rk => isHighRisk(rk) ? ` <span class="tag-risk" title="สัญญาณเตือน (ปัจจุบัน): ${ewBand(rk.score).label} ${rk.score} (กิจกรรมสำคัญ ${rk.L} × ตัวชี้วัด ${rk.I})${rk.fscore != null ? ' · คาดการณ์สิ้นปี ' + ewBand(rk.fscore).label + ' ' + rk.fscore : ''}">${ewBand(rk.score).label}</span>` : '')(riskEval(p, Number(window.__viewFY || window.LIVE_FISCAL_YEAR), yeData()))}</div>
+            <div class="nm">${p.important ? '<span class="star">★</span>' : ''}${p.name}${p.added ? ` <span class="tag-added"${p.budget_rev ? ` title="ตามแผน${p.budget_rev.edition}"` : ''}>เพิ่มระหว่างปี</span>` : ''}${p.budget_changed ? ` <span class="tag-budget" title="งบตามแผน${p.budget_rev.edition}${p.budget_rev.dateText ? ' (' + p.budget_rev.dateText + ')' : ''}: เดิม ${fmtBaht(p.budget_orig)} → ${fmtBaht(p.budget)} บาท">ปรับงบ</span>` : ''}${p.kpi_changes ? ` <span class="tag-kpi" title="${String(p.kpi_changes.detail).replace(/"/g, '&quot;')}">ปรับตัวชี้วัด</span>` : ''}${(dk => dk.length ? ` <span class="tag-drv" title="${('ขับเคลื่อนตัวชี้วัดสำคัญ: ' + dk.map(x => x.name).join(' · ')).replace(/"/g, '&quot;')}">ขับเคลื่อนตัวชี้วัด</span>` : '')(driverKpisOn(p.code, window.__viewFY || window.LIVE_FISCAL_YEAR))}${(rk => isHighRisk(rk) ? ` <span class="tag-risk" title="สัญญาณเตือน (ปัจจุบัน): ${ewBand(rk.score).label} ${rk.score} (กิจกรรมสำคัญ ${rk.L} × ตัวชี้วัด ${rk.I})${rk.fscore != null ? ' · คาดการณ์สิ้นปี ' + ewBand(rk.fscore).label + ' ' + rk.fscore : ''}">${ewBand(rk.score).label}</span>` : '')(riskEval(p, Number(window.__viewFY || window.LIVE_FISCAL_YEAR), yeData()))}</div>
             <div class="strat">${p.strategy || ''}</div>
             <span class="prj-open">ดูรายละเอียด ›</span>
           </td>
@@ -2769,6 +2777,12 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
     html += `<div class="pd-sec pd-sum"><h3>สรุปสถานะโครงการ</h3><div>${st ? `<span class="badge ${statusClass(st)}">${esc(st)}</span>` : ''}${ph === 'late' ? ' <span class="badge poor">ล่าช้า</span>' : ''} ${esc(issues.filter(Boolean).join(' และ'))}</div></div>`;
     // ตารางตัวชี้วัดเต็ม (ค่าทุกช่อง รวมตัวที่ยกเลิก) + แผนแม่บท
     // ข้อมูลเพิ่มเติม: แผนแม่บทที่เกี่ยวข้อง และตัวชี้วัดที่ยกเลิก (มีเมื่อมีข้อมูลเท่านั้น)
+    // ตัวชี้วัดสำคัญ (แผนวิสาหกิจ) ที่โครงการขับเคลื่อน — ชีต "โครงการขับเคลื่อน" ณ วันตัดยอดของรอบที่ดู
+    const dks = projectDriverKpis(p.code, window.__viewFY || window.LIVE_FISCAL_YEAR);
+    if(dks.length) html += `<div class="pd-sec"><h3>ตัวชี้วัดสำคัญที่โครงการขับเคลื่อน</h3><ul class="pd-drv">` +
+      dks.map(x => `<li><span class="lv">${x.level === 'org' ? 'ตัวชี้วัดองค์กร' : 'ตัวชี้วัดระดับยุทธศาสตร์'}</span>${esc(x.name)}` +
+        (x.state === 'added' ? ` <span class="tag-added">เพิ่มระหว่างปี${x.date ? ' ' + fmtThaiDateShort(x.date) : ''}</span>` : x.state === 'off' ? ` <span class="tag-drv-off">ยกเลิก${x.date ? ' ' + fmtThaiDateShort(x.date) : ''}</span>` : '') + `</li>`).join('') +
+      `</ul></div>`;
     const cx = (p.kpis || []).filter(k => k.cancelled), mps = p.master_plans || [];
     if(cx.length || mps.length) html += `<div class="pd-sec"><h3>ข้อมูลเพิ่มเติม</h3>` +
       (mps.length ? `<div class="pd-mp"><span>แผนแม่บทที่เกี่ยวข้อง</span>${mps.map(m => `<div>• ${esc(m.name)}</div>`).join('')}</div>` : '') +
@@ -2969,6 +2983,7 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
       'งบประมาณตั้งต้น (บาท)': p.budget_orig!=null ? Math.round(p.budget_orig) : '',
       'ฉบับแผนที่ใช้': p.budget_rev ? p.budget_rev.edition : '',
       'การปรับตัวชี้วัด': p.kpi_changes ? p.kpi_changes.text : '',
+      'ขับเคลื่อนตัวชี้วัดสำคัญ': driverKpisOn(p.code, window.__viewFY || window.LIVE_FISCAL_YEAR).map(x => x.name).join(' / '),
       ...(rk => ({   // สัญญาณเตือน: ปัจจุบัน / คาดการณ์สิ้นปี (L × I) · เล่มแผน = อ้างอิง ประเมินคนละวิธี
         'สัญญาณเตือน (ปัจจุบัน)': rk.score != null ? `${ewLv(rk.score)} L${rk.L}×I${rk.I}` : 'ยังไม่ถึงกำหนด',
         'สัญญาณเตือน (คาดการณ์สิ้นปี)': rk.fscore != null ? `${ewLv(rk.fscore)} L${rk.Lf}×I${rk.If}` : '',
@@ -4983,6 +4998,7 @@ window.ACPDash = (function(){
     window.__dashPeriodLabel = per.isLive ? '' : label;
     window.__yearEndFY = isYearEndPeriod(per) ? String(per.fiscalYear) : null;
     window.__viewFY = per.fiscalYear;   // ปีงบของรอบที่กำลังดู (ใช้ในหัวรายงานแบบพิมพ์)
+    window.__viewAsOf = periodAsOf(per);   // วันตัดยอดของรอบที่ดู (โครงการขับเคลื่อนที่เพิ่ม/ยกเลิกระหว่างปี)
     if(window.ACP_EXEC_BY_FY){ const ex = execFor(per.fiscalYear); window.ACP_EXEC_UNITS = ex.units; window.ACP_EXEC_ORDERS = ex.orders; }   // สายงานตามปีงบของรอบที่ดู
 
     renderDashboard(projects, LIVE.strategies, LIVE.orgKpis, LIVE.historyPeriods, LIVE.masterPlans);
@@ -6088,6 +6104,28 @@ function plan5Drivers(D, fy, asOf){
   });
   return m;
 }
+// โครงการ → ตัวชี้วัดสำคัญ (แผนวิสาหกิจ 5 ปี) ที่โครงการขับเคลื่อน ณ ปีงบ / วันตัดยอดของรอบที่ดู — ใช้ในตารางประจำปี หน้ารายละเอียด และ Excel
+// คืน [{plan, name, level, st, state, date}] (state 'off' = ยกเลิกแล้ว) · cache ต่อปีงบ + วันตัดยอด
+const _drvIdx = {};
+function projectDriverKpis(code, fy, asOf){
+  fy = Number(fy);
+  if(!fy || !code) return [];
+  if(asOf === undefined) asOf = window.__viewAsOf !== undefined ? window.__viewAsOf : liveAsOfDate(fy, window.ACP_SYNCED_AT);
+  const key = fy + '|' + (asOf ? +asOf : '');
+  let idx = _drvIdx[key];
+  if(!idx){
+    idx = {};
+    const D = plan5Data(), M = D ? plan5Drivers(D, fy, asOf) : null;
+    if(M) D.groups.forEach(g => g.rows.forEach(r => {
+      const d = M.get(r);
+      if(!d || d.sub != null) return;
+      d.prjs.forEach(e => (idx[e.prj] = idx[e.prj] || []).push({ plan: r.it.plan, name: r.it.name, level: r.it.level, st: g.st, state: e.state, date: e.addDate || e.offDate }));
+    }));
+    _drvIdx[key] = idx;
+  }
+  return idx[code] || [];
+}
+function driverKpisOn(code, fy){ return projectDriverKpis(code, fy).filter(x => x.state !== 'off'); }
 const plan5Fmt = v => v == null ? '-' : Number(v).toLocaleString('en-US', {maximumFractionDigits: 4});
 const plan5Band = p => p == null ? 'none' : p >= 1 ? 'great' : p >= 0.8 ? 'fair' : 'poor';
 function renderPlan5(stName, fy, asOf){   // asOf = วันตัดยอดของรอบที่เลือกด้านบน (ใช้กับการทบทวนโครงการขับเคลื่อนระหว่างปี)
