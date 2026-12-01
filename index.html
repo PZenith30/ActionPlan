@@ -6104,6 +6104,16 @@ function plan5Drivers(D, fy, asOf){
   });
   return m;
 }
+// ชื่อเต็มพร้อมค่าเป้าหมายของปีนั้น จากชีต "ตัวชี้วัดรายปี" (เช่น "คะแนน ITA ไม่ต่ำกว่า 95 คะแนน", "… ไม่ต่ำกว่า ร้อยละ 90")
+// ไม่มีรหัสรายปีหรือไม่มีค่าเป้าหมาย → ใช้ชื่อในแผน 5 ปี
+function driverKpiFullName(it, codes){
+  const Y = (window.ACP_LINKS || {}).year || {};
+  const y = (codes || []).map(c => Y[c]).find(v => v && v.name);
+  if(!y) return it.name;
+  const nm = String(y.name).replace(/\s+/g, ' ').trim(), t = String(y.target || '').trim(), u = String(y.unit || '').trim();
+  if(!t) return nm;
+  return nm + ' ' + (/^ร้อยละ$/.test(u) ? 'ร้อยละ ' + t : t + (u ? ' ' + u : ''));
+}
 // โครงการ → ตัวชี้วัดสำคัญ (แผนวิสาหกิจ 5 ปี) ที่โครงการขับเคลื่อน ณ ปีงบ / วันตัดยอดของรอบที่ดู — ใช้ในตารางประจำปี หน้ารายละเอียด และ Excel
 // คืน [{plan, name, level, st, state, date}] (state 'off' = ยกเลิกแล้ว) · cache ต่อปีงบ + วันตัดยอด
 const _drvIdx = {};
@@ -6119,7 +6129,8 @@ function projectDriverKpis(code, fy, asOf){
     if(M) D.groups.forEach(g => g.rows.forEach(r => {
       const d = M.get(r);
       if(!d || d.sub != null) return;
-      d.prjs.forEach(e => (idx[e.prj] = idx[e.prj] || []).push({ plan: r.it.plan, name: r.it.name, level: r.it.level, st: g.st, state: e.state, date: e.addDate || e.offDate }));
+      const name = driverKpiFullName(r.it, d.codes);
+      d.prjs.forEach(e => (idx[e.prj] = idx[e.prj] || []).push({ plan: r.it.plan, name, level: r.it.level, st: g.st, state: e.state, date: e.addDate || e.offDate }));
     }));
     _drvIdx[key] = idx;
   }
