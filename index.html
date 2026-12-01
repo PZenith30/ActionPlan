@@ -399,7 +399,7 @@ window.addEventListener('load', function(){
   .kpi-card .sub a.kpi-link{color:var(--forest-600); font-weight:600; text-decoration:none;}
   .kpi-card .sub a.kpi-link:hover{text-decoration:underline;}
   .tag-kpi{display:inline-block; margin-left:4px; padding:1px 8px; border-radius:999px; font-size:10.5px; font-weight:600; background:rgba(124,92,170,0.13); color:#6b4f9e; white-space:nowrap; vertical-align:middle; cursor:help;}
-  .tag-drv{display:inline-block; margin-left:4px; padding:1px 8px; border-radius:999px; font-size:10.5px; font-weight:600; background:rgba(47,122,79,0.12); color:var(--forest-600); white-space:nowrap; vertical-align:middle; cursor:help;}
+  .tag-drv{display:table; margin:3px 0 0; padding:1px 8px; border-radius:999px; font-size:10.5px; font-weight:600; background:rgba(47,122,79,0.12); color:var(--forest-600); white-space:normal; max-width:100%; text-align:left; line-height:1.45;}
   .pd-drv{display:flex; flex-direction:column; gap:6px; font-size:13px;} .pd-drv li{list-style:none; line-height:1.5;} .pd-drv .lv{font-size:11px; color:var(--ink-500); margin-right:6px;}
   .plan-sel{font:inherit; font-size:12.5px; margin-left:6px; padding:4px 8px; border:1px solid var(--line); border-radius:8px; background:var(--latex-50); color:var(--ink-900);}
   .tag-budget{display:inline-block; margin-left:4px; padding:1px 8px; border-radius:999px; font-size:10.5px; font-weight:600; background:rgba(200,147,60,0.15); color:#a97f28; white-space:nowrap; vertical-align:middle; cursor:help;}
@@ -2588,7 +2588,7 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
         <tr class="prj-row" data-code="${p.code}" tabindex="0" title="กดเพื่อดูรายละเอียดโครงการ">
           <td class="code">${p.code}</td>
           <td class="name">
-            <div class="nm">${p.important ? '<span class="star">★</span>' : ''}${p.name}${p.added ? ` <span class="tag-added"${p.budget_rev ? ` title="ตามแผน${p.budget_rev.edition}"` : ''}>เพิ่มระหว่างปี</span>` : ''}${p.budget_changed ? ` <span class="tag-budget" title="งบตามแผน${p.budget_rev.edition}${p.budget_rev.dateText ? ' (' + p.budget_rev.dateText + ')' : ''}: เดิม ${fmtBaht(p.budget_orig)} → ${fmtBaht(p.budget)} บาท">ปรับงบ</span>` : ''}${p.kpi_changes ? ` <span class="tag-kpi" title="${String(p.kpi_changes.detail).replace(/"/g, '&quot;')}">ปรับตัวชี้วัด</span>` : ''}${driverTagHtml(p.code)}${(rk => isHighRisk(rk) ? ` <span class="tag-risk" title="สัญญาณเตือน (ปัจจุบัน): ${ewBand(rk.score).label} ${rk.score} (กิจกรรมสำคัญ ${rk.L} × ตัวชี้วัด ${rk.I})${rk.fscore != null ? ' · คาดการณ์สิ้นปี ' + ewBand(rk.fscore).label + ' ' + rk.fscore : ''}">${ewBand(rk.score).label}</span>` : '')(riskEval(p, Number(window.__viewFY || window.LIVE_FISCAL_YEAR), yeData()))}</div>
+            <div class="nm">${p.important ? '<span class="star">★</span>' : ''}${p.name}${p.added ? ` <span class="tag-added"${p.budget_rev ? ` title="ตามแผน${p.budget_rev.edition}"` : ''}>เพิ่มระหว่างปี</span>` : ''}${p.budget_changed ? ` <span class="tag-budget" title="งบตามแผน${p.budget_rev.edition}${p.budget_rev.dateText ? ' (' + p.budget_rev.dateText + ')' : ''}: เดิม ${fmtBaht(p.budget_orig)} → ${fmtBaht(p.budget)} บาท">ปรับงบ</span>` : ''}${p.kpi_changes ? ` <span class="tag-kpi" title="${String(p.kpi_changes.detail).replace(/"/g, '&quot;')}">ปรับตัวชี้วัด</span>` : ''}${(rk => isHighRisk(rk) ? ` <span class="tag-risk" title="สัญญาณเตือน (ปัจจุบัน): ${ewBand(rk.score).label} ${rk.score} (กิจกรรมสำคัญ ${rk.L} × ตัวชี้วัด ${rk.I})${rk.fscore != null ? ' · คาดการณ์สิ้นปี ' + ewBand(rk.fscore).label + ' ' + rk.fscore : ''}">${ewBand(rk.score).label}</span>` : '')(riskEval(p, Number(window.__viewFY || window.LIVE_FISCAL_YEAR), yeData()))}</div>${driverTagHtml(p.code)}
             <div class="strat">${p.strategy || ''}</div>
             <span class="prj-open">ดูรายละเอียด ›</span>
           </td>
@@ -3213,7 +3213,7 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
       (stOnly ? '' : a.sis.map(s => `<span class="mpt-si" title="${esc(s.name)}">${esc(s.code)}${s.name ? ' ' + esc(s.name) : ''}</span>`).join(''))).join('');
     const prjTable = ps => `<div class="mpt-tw"><table class="mpt-prj"><thead><tr><th class="nw">รหัสโครงการ</th><th>ชื่อโครงการ</th><th class="nw">หน่วยงาน</th><th class="nw r">งบประมาณ (บาท)</th><th>${thBreak(HL.pct)}</th><th class="c">${esc(HL.status)}</th></tr></thead><tbody>` +
       ps.slice().sort((a,b)=>a.code.localeCompare(b.code,'th')).map(p => { const pr = hProg(p), st = hStat(p);
-        return `<tr class="mpt-p" data-code="${esc(p.code)}" tabindex="0" title="ดูรายละเอียดโครงการ"><td class="code">${esc(p.code)}</td><td class="name"><div class="nm">${p.important?'<span class="star">★</span>':''}${esc(p.name)}${driverTagHtml(p.code)}</div></td><td class="owner">${esc(p.owner)}</td><td class="num">${fmtBaht(p.budget)}</td><td>${tapBarHtml(pr, pctColorClass(pr))}</td><td class="c"><span class="badge ${statusClass(st)}">${esc(st)}</span></td></tr>`; }).join('') +
+        return `<tr class="mpt-p" data-code="${esc(p.code)}" tabindex="0" title="ดูรายละเอียดโครงการ"><td class="code">${esc(p.code)}</td><td class="name"><div class="nm">${p.important?'<span class="star">★</span>':''}${esc(p.name)}</div>${driverTagHtml(p.code)}</td><td class="owner">${esc(p.owner)}</td><td class="num">${fmtBaht(p.budget)}</td><td>${tapBarHtml(pr, pctColorClass(pr))}</td><td class="c"><span class="badge ${statusClass(st)}">${esc(st)}</span></td></tr>`; }).join('') +
       `</tbody></table></div>`;
     const kidHtml = k => {
       const n = k.projects.length;
@@ -3461,7 +3461,7 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
           return `
             <tr>
               <td class="code">${p.code}</td>
-              <td class="name"><div class="nm">${p.important?'<span class="star">★</span>':''}${p.name}${driverTagHtml(p.code)}</div><div class="strat">${p.strategy||''}</div></td>
+              <td class="name"><div class="nm">${p.important?'<span class="star">★</span>':''}${p.name}</div>${driverTagHtml(p.code)}<div class="strat">${p.strategy||''}</div></td>
               <td class="owner">${p.owner}</td>
               <td class="num">${fmtBaht(p.budget)}</td>
               <td>${tapBarHtml(p.progress_cum, pctColorClass(p.progress_cum))}</td>
@@ -6129,7 +6129,9 @@ function driverKpisOn(code, fy){ return projectDriverKpis(code, fy).filter(x => 
 // ป้าย "ขับเคลื่อนตัวชี้วัด" ต่อท้ายชื่อโครงการ — ใช้ทุกหน้าที่แสดงรายชื่อโครงการ (ปีงบ/วันตัดยอดของรอบที่ดู)
 function driverTagHtml(code){
   const dk = driverKpisOn(code, window.__viewFY || window.LIVE_FISCAL_YEAR);
-  return dk.length ? ` <span class="tag-drv" title="${('ขับเคลื่อนตัวชี้วัดสำคัญ: ' + dk.map(x => x.name).join(' · ')).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')}">ขับเคลื่อนตัวชี้วัด</span>` : '';
+  const h = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  // แสดงชื่อตัวชี้วัดเต็มในป้าย (มือถือไม่มี tooltip) — 1 ป้ายต่อ 1 ตัวชี้วัด
+  return dk.map(x => ` <span class="tag-drv">ขับเคลื่อนตัวชี้วัด: ${h(x.name)}</span>`).join('');
 }
 const plan5Fmt = v => v == null ? '-' : Number(v).toLocaleString('en-US', {maximumFractionDigits: 4});
 const plan5Band = p => p == null ? 'none' : p >= 1 ? 'great' : p >= 0.8 ? 'fair' : 'poor';
