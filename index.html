@@ -243,6 +243,8 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
     background:#fff; color:var(--forest-800); font:600 13px 'Sarabun',sans-serif; cursor:pointer; text-align:center;}
   .install-app:hover{background:var(--forest-600); color:#fff;}
   .install-app[hidden]{display:none;}
+  .pd-disb-warn{display:block; width:fit-content; margin-top:8px; padding:5px 12px; border-radius:8px; background:#fdecea; border:1px solid #f1b7ad;
+    color:#a1311f; font-size:13px; font-weight:600; line-height:1.45;}
   #offlineBar{position:sticky; top:0; z-index:9999; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px 12px;
     padding:7px 16px; background:#fff4d6; color:#6b4e00; border-bottom:1px solid #e9cf86; font:500 13px 'Sarabun',sans-serif; text-align:center;}
   #offlineBar button{padding:3px 12px; border:1px solid #c9a33d; border-radius:999px; background:#fff; color:#6b4e00; font:600 12.5px 'Sarabun',sans-serif; cursor:pointer;}
@@ -2362,7 +2364,7 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
       progress_year: p.progress_year ?? null,
       progress_year_oc: p.progress_year_oc ?? null,
       progress_pct_cum_oc: p.progress_pct_cum_oc ?? null,
-      ms_plan: p.ms_plan ?? null, ms_actual: p.ms_actual ?? null, ms_done: p.ms_done || '', ms_start: p.ms_start ?? null, lead: p.lead || null,
+      ms_plan: p.ms_plan ?? null, ms_actual: p.ms_actual ?? null, ms_done: p.ms_done || '', ms_start: p.ms_start ?? null, lead: p.lead || null, disb_last: p.disb_last ?? null,
       important: false,
       added: ADDED_CODES.has(p.code),
       master_plans: [], mp_links: [],
@@ -2826,7 +2828,8 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
     const esc = s => String(s ?? '').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
     const per = window.__dashPeriodLabel || ('ข้อมูลล่าสุด · ปีงบประมาณ ' + (window.__viewFY || ''));
     document.getElementById('pdTitle').textContent = p.name;
-    document.getElementById('pdSub').innerHTML = `${esc(p.code)} · ${esc(p.owner)} · งบประมาณ ${fmtBaht(p.budget)} บาท · เบิกจ่าย ${p.budget > 0 ? ((p.disbursed || 0) / p.budget * 100).toFixed(1) + '%' : '-'}<br>${esc(per)}`;
+    document.getElementById('pdSub').innerHTML = `${esc(p.code)} · ${esc(p.owner)} · งบประมาณ ${fmtBaht(p.budget)} บาท · เบิกจ่าย ${p.budget > 0 ? ((p.disbursed || 0) / p.budget * 100).toFixed(1) + '%' : '-'}<br>${esc(per)}` +
+      (dl => dl ? `<span class="pd-disb-warn">⚠️ ${esc(dl.text)}</span>` : '')(disbLagInfo(p));
     document.getElementById('pdBody').innerHTML = pdHtml(p);
     const m = document.getElementById('prjModal');
     m.hidden = false; m.dataset.from = code;
@@ -5471,6 +5474,20 @@ function fiscalMonthLabel(fm, fy){
   const m = ['ต.ค.','พ.ย.','ธ.ค.','ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.'][fm - 1];
   return m + ' ' + String(fm <= 3 ? Number(fy) - 1 : Number(fy)).slice(-2) + ' (ไตรมาส ' + Math.ceil(fm / 3) + ')';
 }
+// แจ้งเตือนไม่รายงานการเบิกจ่าย (ผู้ใช้ขอ ธ.ค. 2569): เดือนที่รายงาน (วันตัดยอดของรอบที่ดู) − เดือนล่าสุดที่แบบฟอร์มกรอกแถวเบิกจ่าย (disb_last)
+// คืน null เมื่อไม่มีข้อมูล / ไม่มีงบ / รายงานครบถึงเดือนนั้นแล้ว
+function disbLagInfo(p, fy, asOf){
+  if(!p || p.disb_last == null || !(p.budget > 0)) return null;
+  fy = Number(fy || window.__viewFY || window.LIVE_FISCAL_YEAR);
+  const rm = fiscalMonthOf(asOf || window.__viewAsOf || liveAsOfDate(fy, window.ACP_SYNCED_AT));
+  const last = Number(p.disb_last) || 0, lag = rm ? rm - last : 0;
+  if(!(lag > 0)) return null;
+  const mName = fm => fiscalMonthLabel(fm, fy).replace(/ \(ไตรมาส \d\)$/, '');
+  return { lag, last, text: last
+    ? `ไม่มีการรายงานการเบิกจ่ายงบประมาณมาแล้ว ${lag} เดือน (รายงานล่าสุดเดือน ${mName(last)} · เดือนที่รายงาน ${mName(rm)})`
+    : lag === 1 ? `ยังไม่มีการรายงานการเบิกจ่ายงบประมาณเดือน ${mName(rm)}`
+    : `ยังไม่มีการรายงานการเบิกจ่ายงบประมาณ ${lag} เดือน (${mName(1)} – ${mName(rm)})` };
+}
 function applyTriggerPoint(projects, fy, asOf){
   if(!(Number(fy) >= TP_FROM_FY)) return projects;
   const repFm = fiscalMonthOf(asOf || liveAsOfDate(fy, window.ACP_SYNCED_AT));
@@ -5700,6 +5717,8 @@ function readMilestone(plan, act, done, start){
 // กิจกรรมสำคัญ (Leading indicator) ของความเสี่ยง (AC–AF จากเมนูดึงผลจากแบบฟอร์ม) — ต้องตรงกับ LEADING_HEADERS ใน AppScript
 // plan / act = แผนสะสม / ผลสะสม เป็นสัดส่วนของเป้าทั้งปีของกิจกรรมสำคัญ
 const LEADING_COLS = ['กิจกรรมสำคัญ (Leading)', 'น้ำหนักกิจกรรมสำคัญ', 'แผนสะสมกิจกรรมสำคัญ', 'ผลสะสมกิจกรรมสำคัญ'];   // AC–AF
+// เดือนล่าสุด (1 = ต.ค. … 12 = ก.ย.) ที่แบบฟอร์มหน่วยงานกรอกแถวเบิกจ่าย (AG จากเมนูดึงผลจากแบบฟอร์ม; 0 = ยังไม่เคยกรอก) — ต้องตรงกับ DISB_HEADERS ใน AppScript
+const DISB_COLS = ['เดือนล่าสุดที่รายงานเบิกจ่าย'];
 function readLeading(name, w, plan, act){
   const pl = parseNum(plan), ac = parseNum(act), nm = String(name ?? '').replace(/\s+/g, ' ').trim();
   return (pl != null || ac != null) ? { name: nm, w: parseNum(w), plan: pl ?? 0, act: ac ?? 0 } : null;
@@ -5778,6 +5797,7 @@ function buildHistoryDataset(historyRows, projectRecords){
     if(!agg.formGrp) agg.formGrp = readFormGrp([row[20], row[21], row[22], row[23]]);   // U–X = % รวมผลผลิต/ผลลัพธ์ จากแบบฟอร์ม
     if(!agg.ms) agg.ms = readMilestone(row[24], row[25], row[26], row[27]);   // Y–AB = Milestone
     if(!agg.lead) agg.lead = readLeading(row[28], row[29], row[30], row[31]);   // AC–AF = กิจกรรมสำคัญ
+    if(agg.disbLast == null){ const v = parseNum(row[32]); if(v != null) agg.disbLast = v; }   // AG = เดือนล่าสุดที่รายงานเบิกจ่าย
   });
 
   const periods = Object.values(periodMap).map(period=>{
@@ -5800,7 +5820,7 @@ function buildHistoryDataset(historyRows, projectRecords){
         progress_pct_cum: pc.main,   // หลายตัวชี้วัด = ค่าเฉลี่ยของตัวชี้วัด Output
         progress_year: py.main,
         progress_pct_cum_oc: pc.oc,
-        ms_plan: agg.ms ? agg.ms.plan : null, ms_actual: agg.ms ? agg.ms.act : null, ms_done: agg.ms ? agg.ms.done : '', ms_start: agg.ms ? agg.ms.start : null, lead: agg.lead || null,
+        ms_plan: agg.ms ? agg.ms.plan : null, ms_actual: agg.ms ? agg.ms.act : null, ms_done: agg.ms ? agg.ms.done : '', ms_start: agg.ms ? agg.ms.start : null, lead: agg.lead || null, disb_last: agg.disbLast ?? null,
         progress_year_oc: py.oc,
         status_pct_cum: worstStatus(agg.kpiStatuses) || 'ไม่มีข้อมูล',
         completion: agg.completions.length   // บรรลุเป้าหมาย = ทุกตัวชี้วัดทั้ง Output และ Outcome
@@ -6629,6 +6649,7 @@ function buildDashboardData(strategyRows, projectRows, resultRows, importantRows
     if(!a.formGrp) a.formGrp = readFormGrp(FORM_GRP_COLS.map(h => formGrpField(r, h)));   // % รวมผลผลิต/ผลลัพธ์ จากแบบฟอร์มหน่วยงาน
     if(!a.ms) a.ms = readMilestone(...MILESTONE_COLS.map(h => formGrpField(r, h)));
     if(!a.lead) a.lead = readLeading(...LEADING_COLS.map(h => formGrpField(r, h)));
+    if(a.disbLast == null){ const v = parseNum(formGrpField(r, DISB_COLS[0])); if(v != null) a.disbLast = v; }
     if(a.progressCum==null){
       const v = parseNum(getField(r, ['ความก้าวหน้าเทียบแผนสะสม', 'ร้อยละความก้าวหน้าเทียบแผนสะสม']));
       if(v!=null){
@@ -6708,7 +6729,7 @@ function buildDashboardData(strategyRows, projectRows, resultRows, importantRows
       progress_pct_cum: pcS.main,   // หลายตัวชี้วัด = ค่าเฉลี่ยของตัวชี้วัด Output (ผู้ใช้กำหนด พ.ย. 2569)
       progress_year_oc: pyS.oc,     // Outcome แสดงแยก (ปีงบ 2570 เป็นต้นไป)
       progress_pct_cum_oc: pcS.oc,
-      ms_plan: a.ms ? a.ms.plan : null, ms_actual: a.ms ? a.ms.act : null, ms_done: a.ms ? a.ms.done : '', ms_start: a.ms ? a.ms.start : null, lead: a.lead || null,   // Milestone (แผน/ผลจริง ถ่วงน้ำหนักขั้นตอน)
+      ms_plan: a.ms ? a.ms.plan : null, ms_actual: a.ms ? a.ms.act : null, ms_done: a.ms ? a.ms.done : '', ms_start: a.ms ? a.ms.start : null, lead: a.lead || null, disb_last: a.disbLast ?? null,   // Milestone (แผน/ผลจริง ถ่วงน้ำหนักขั้นตอน)
       status_pct_cum: wk.status || 'ไม่มีข้อมูล',
       completion,
       important: importantSet.has(code),
