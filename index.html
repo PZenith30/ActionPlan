@@ -596,6 +596,23 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
   .kr-res{display:block; margin-top:3px; font-size:11.5px; color:var(--ink-600);}
   .kr-res .badge{font-size:10.5px; padding:1px 8px;}
   .chart-wrap{position:relative; min-width:0;}
+  /* กล่องสถานะแจ้งเตือน: วงยืดตามความสูงกล่อง + จำนวนกลางวง + ตารางจำนวนใต้วง (ผู้ใช้ขอให้สมดุล ธ.ค. 2569) */
+  .panel.st-panel{display:flex; flex-direction:column;}
+  .panel.st-panel .chart-wrap{flex:1 1 auto; min-height:230px; max-height:340px; height:auto !important;}
+  .donut-center{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; pointer-events:none;}
+  .donut-center b{font-family:'Kanit',sans-serif; font-size:30px; font-weight:700; color:var(--forest-900); line-height:1.1;}
+  .donut-center span{font-size:12px; color:var(--ink-400);}
+  .donut-list{margin-top:14px; border:1px solid var(--line); border-radius:12px; overflow:hidden;}
+  .dl-row{display:grid; grid-template-columns:14px minmax(0,1fr) 48px 52px; align-items:center; gap:10px; padding:9px 14px; font-size:13.5px;}
+  .dl-row + .dl-row{border-top:1px solid var(--line);}
+  .dl-row:nth-child(even){background:var(--latex-50);}
+  .dl-row i{width:12px; height:12px; border-radius:50%;}
+  .dl-row b{text-align:right; font-family:'JetBrains Mono',monospace; font-size:13.5px; color:var(--ink-900);}
+  .dl-row .dl-p{text-align:right; font-family:'JetBrains Mono',monospace; font-size:12.5px; color:var(--ink-400);}
+  .dl-row.dl-tot{background:#fff; font-weight:600;}
+  /* กล่องโครงการที่บรรลุเป้าหมายทั้งปี: วางเนื้อหากลางกล่องในแนวตั้ง */
+  #completionCard{display:flex; flex-direction:column;}
+  #completionCard .completion-ring-wrap{flex:1 1 auto; justify-content:center;}
   /* กล่องใน grid ต้องหดตามคอลัมน์ได้ทุกขนาดจอ — ไม่งั้นกราฟ Chart.js ที่เคยถูกวาดกว้าง (เช่น ย่อ/ขยายหน้าต่าง
      หรือเปลี่ยนซูม) จะดันกล่องให้ล้นเกินคอลัมน์และไม่หดกลับ ทำให้การ์ดแต่ละแถวกว้างไม่เท่ากัน */
   .panels > *, .kpi-grid > *{min-width:0;}
@@ -2533,11 +2550,22 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
       cutout:'52%',
       layout:{padding:{top:4, bottom:4}},
       plugins:{
-        legend:{position:'bottom', labels:{font:{family:'Sarabun', size:12}, boxWidth:12, usePointStyle:true, pointStyle:'circle', padding:14}},
+        legend:{display:false},   // ใช้ตารางจำนวนใต้กราฟแทน (statusList)
         tooltip:{callbacks:{label:ctx=> ctx.label+': '+ctx.raw+' โครงการ'}}
       }
     }
   });
+
+  // กล่องสถานะ: จำนวนรวมกลางวง + ตารางจำนวน/ร้อยละต่อสถานะใต้กราฟ ให้กล่องสมดุลกับกล่องข้างกัน (ผู้ใช้ขอ ธ.ค. 2569)
+  {
+    const wrap = document.getElementById('statusChart').closest('.chart-wrap'), panel = wrap.closest('.panel');
+    const total = donut.reduce((a, d) => a + d.n, 0);
+    const escS = s => String(s ?? '').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    panel.classList.add('st-panel');
+    wrap.insertAdjacentHTML('beforeend', `<div class="donut-center"><b>${total}</b><span>โครงการ</span></div>`);
+    panel.insertAdjacentHTML('beforeend', `<div class="donut-list">` + donut.map(d => `<div class="dl-row"><i style="background:${d.color}"></i><span class="dl-l">${escS(d.label)}</span><b>${d.n}</b><span class="dl-p">${total ? (d.n / total * 100).toFixed(0) + '%' : '-'}</span></div>`).join('') +
+      `<div class="dl-row dl-tot"><i></i><span class="dl-l">รวม</span><b>${total}</b><span class="dl-p">100%</span></div></div>`);
+  }
 
   // ---------- Completion summary (ผลเทียบเป้าทั้งปี) ----------
   const doneList = PROJECTS.filter(p=>p.completion==='สำเร็จ');
