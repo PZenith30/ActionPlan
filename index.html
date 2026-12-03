@@ -86,6 +86,16 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
   let deferred = null;
   const ua = navigator.userAgent || '';
   const standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  // แอปที่ติดตั้ง: ใส่ class is-app (แสดงปุ่มโหลดใหม่) และโหลดใหม่เองเมื่อกลับมาเปิดแอปหลังพักไว้เกิน 30 นาที
+  // (iPhone เก็บแอปค้างไว้ในหน่วยความจำ จึงไม่ได้ข้อมูล/ฉบับใหม่จนกว่าจะปิดแอป — ผู้ใช้แจ้ง ธ.ค. 2569)
+  if(standalone){
+    document.documentElement.classList.add('is-app');
+    let hiddenAt = 0;
+    document.addEventListener('visibilitychange', function(){
+      if(document.hidden){ hiddenAt = Date.now(); return; }
+      if(hiddenAt && Date.now() - hiddenAt > 30 * 60 * 1000 && navigator.onLine !== false) location.reload();
+    });
+  }
   const inLine = /\bLine\//i.test(ua);
   const inOtherApp = /FBAN|FBAV|Instagram|MicroMessenger/i.test(ua);
   const isIOS = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
@@ -1357,6 +1367,28 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
      - มือถือ ≤ 700px: ตัวหนังสือเล็กสุดประมาณ 11.5–12px */
   .nav-item .ns, .brand h1 .t-short{display:none;}
   .foot-install{display:none;}
+  /* ปุ่มโหลดใหม่: เฉพาะแอปที่ติดตั้ง (ไม่มีแถบเบราว์เซอร์ให้รีเฟรช) */
+  .app-reload{display:none;}
+  .is-app .app-reload{display:inline-flex; align-items:center; gap:6px; margin-left:auto; flex-shrink:0; padding:8px 12px; border-radius:999px;
+      border:1px solid rgba(255,255,255,0.35); background:rgba(255,255,255,0.12); color:#fff; font:600 13px 'Sarabun',sans-serif; cursor:pointer;}
+  .is-app .app-reload:active{background:rgba(255,255,255,0.25);}
+  @media (max-width:420px){ .is-app .app-reload span{display:none;} }
+  /* กราฟแท่งแบบ HTML บนมือถือ (แทน canvas ของ strategyChart / completionByStrategyChart) */
+  .mchart{display:flex; flex-direction:column; gap:14px; padding:4px 0 8px;}
+  .mc-nm{font-size:13.5px; line-height:1.45; color:var(--ink-900); margin-bottom:6px;}
+  .mc-nm b{color:var(--forest-800); font-weight:700; margin-right:2px;}
+  .mc-line{display:grid; grid-template-columns:64px minmax(0,1fr) auto; align-items:center; gap:8px; margin-top:4px;}
+  .mc-k{font-size:12.5px; color:var(--ink-400);}
+  .mc-bar{height:12px; border-radius:4px; background:var(--latex-100); overflow:hidden;}
+  .mc-bar i, .mc-stack i{display:block; height:100%;}
+  .mc-bar i.b{background:#e0d6bb;} .mc-bar i.d, .mc-stack i.d, .dot.d{background:#1b4332;}
+  .mc-v{font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--ink-600); white-space:nowrap;}
+  .mc-stack{display:flex; height:14px; border-radius:4px; overflow:hidden; background:var(--latex-100);}
+  .mc-stack i.b, .dot.b{background:#e9e2cd;}
+  .mc-cnt{display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:6px; font-size:12.5px; color:var(--ink-600);}
+  .mc-cnt .dot{display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; vertical-align:-1px;}
+  .mc-cnt .mc-tot{margin-left:auto; color:var(--ink-400);}
+  .mc-note{font-size:12px; color:var(--ink-400);}
   @media (max-width:900px){
     .foot-install{display:block; margin:12px 0 4px;}
     .foot-install-btn{display:block; width:100%; padding:12px 14px; border:1px solid var(--forest-600); border-radius:12px; background:#fff;
@@ -1526,6 +1558,8 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
         <h1><span class="t-long">ติดตามแผนปฏิบัติการ การยางแห่งประเทศไทย</span><span class="t-short">ติดตามแผนปฏิบัติการ กยท.</span></h1>
         <p>Corporate Action Plan Dashboard<span id="hdrFY"></span></p>
       </div>
+      <!-- แอปที่ติดตั้ง (standalone) ไม่มีปุ่มรีเฟรช / ดึงลงเพื่อรีเฟรชไม่ได้ (iPhone) → ปุ่มโหลดใหม่ แสดงเฉพาะตอนเปิดแบบแอป -->
+      <button type="button" class="app-reload" id="appReload" title="โหลดข้อมูลล่าสุด" aria-label="โหลดข้อมูลล่าสุด" onclick="location.reload()">🔄<span>โหลดใหม่</span></button>
     </div>
     <div class="top-actions">
       <div class="period-picker" role="group" aria-label="เลือกรอบข้อมูลของแดชบอร์ด">
@@ -2545,6 +2579,30 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
       }
     }
   });
+
+  // มือถือ (< 700px): กราฟแท่ง 2 อันนี้แสดงเป็นแถบ HTML แทน canvas — Safari บน iPhone วาดข้อความไทยในกราฟเพี้ยน
+  // (ป้ายถูกตัด / ไม่อยู่กลางแท่ง ผู้ใช้แจ้ง ธ.ค. 2569) · HTML แสดงชื่อยุทธศาสตร์เต็มและตัวเลขได้ชัด
+  if(narrowChart){
+    const escH = s => String(s ?? '').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    const stLbl = c => { const sl = ((window.ACP_LINKS || {}).stName || {})[c]; return sl && sl.label ? sl.label : ''; };
+    const swap = (canvasId, html) => {
+      const wrap = document.getElementById(canvasId).closest('.chart-wrap');
+      if(!wrap) return;
+      wrap.style.display = 'none';
+      const box = document.createElement('div'); box.className = 'mchart'; box.innerHTML = html;
+      wrap.after(box);
+    };
+    const maxB = Math.max(1, ...stratCodes.map(c => stratAgg[c].budget || 0));
+    swap('strategyChart', stratCodes.map(c => { const a = stratAgg[c], r = a.budget > 0 ? a.disbursed / a.budget : null;
+      return `<div class="mc-row"><div class="mc-nm">${stLbl(c) ? `<b>${escH(stLbl(c))}</b> ` : ''}${escH(a.name)}</div>` +
+        `<div class="mc-line"><span class="mc-k">งบประมาณ</span><div class="mc-bar"><i class="b" style="width:${(a.budget || 0) / maxB * 100}%"></i></div><span class="mc-v">${fmtBahtShort(a.budget || 0)}</span></div>` +
+        `<div class="mc-line"><span class="mc-k">เบิกจ่าย</span><div class="mc-bar"><i class="d" style="width:${(a.disbursed || 0) / maxB * 100}%"></i></div><span class="mc-v">${fmtBahtShort(a.disbursed || 0)}${r != null ? ` (${(r * 100).toFixed(1)}%)` : ''}</span></div></div>`; }).join('') +
+      `<div class="mc-note">ความยาวแถบเทียบกับงบประมาณของยุทธศาสตร์ที่มากที่สุด · หน่วย บาท</div>`);
+    swap('completionByStrategyChart', compCodes.map(c => { const a = compByStrat[c], n = a.done + a.progress;
+      return `<div class="mc-row"><div class="mc-nm">${stLbl(c) ? `<b>${escH(stLbl(c))}</b> ` : ''}${escH(a.name)}</div>` +
+        `<div class="mc-stack"><i class="d" style="width:${n ? a.done / n * 100 : 0}%"></i><i class="b" style="width:${n ? a.progress / n * 100 : 0}%"></i></div>` +
+        `<div class="mc-cnt"><span><i class="dot d"></i>${escH(L_DONE)} ${a.done}</span><span><i class="dot b"></i>${escH(L_REST)} ${a.progress}</span><span class="mc-tot">รวม ${n} โครงการ</span></div></div>`; }).join(''));
+  }
 
   // วาดกราฟใหม่เมื่อฟอนต์ไทยโหลดเสร็จ (วัดความกว้างป้ายด้วยฟอนต์จริง)
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { [stratChart, compChart].forEach(ch => { try{ ch.update(); }catch(e){} }); });
