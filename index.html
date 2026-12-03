@@ -18,6 +18,9 @@
 <meta property="og:image:alt" content="แดชบอร์ดติดตามแผนปฏิบัติการ การยางแห่งประเทศไทย">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<!-- เว็บแอป (ติดตั้งลงคอม/มือถือ): manifest.webmanifest + sw.js + ไอคอน icon-192/512 -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="แผนปฏิบัติการ กยท.">
 <link rel="preconnect" href="https://ehzbdfdjyyyzoevjhqsb.supabase.co" crossorigin>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -62,7 +65,7 @@ window.addEventListener('load', function(){
       try{ localStorage.setItem('acp-visitor', vid); }catch(e){}
     }
     const ua = navigator.userAgent || '';
-    const src = (new URLSearchParams(location.search).get('src') || (/\bLine\//i.test(ua) ? 'line' : 'web')).slice(0, 20);
+    const src = (new URLSearchParams(location.search).get('src') || (/\bLine\//i.test(ua) ? 'line' : (window.matchMedia && matchMedia('(display-mode: standalone)').matches) ? 'app' : 'web')).slice(0, 20);
     setTimeout(function(){
       fetch(SUPABASE_URL + '/rest/v1/rpc/log_page_view', {
         method: 'POST', keepalive: true,
@@ -72,6 +75,24 @@ window.addEventListener('load', function(){
     }, 1500);
   }catch(e){}
 });
+// ---------- เว็บแอป: ลงทะเบียน service worker (เฉพาะ https) + ปุ่ม "ติดตั้งเป็นแอป" ----------
+if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
+  window.addEventListener('load', function(){ navigator.serviceWorker.register('/sw.js').catch(function(){}); });
+}
+(function(){
+  let deferred = null;
+  const btn = () => document.getElementById('installAppBtn');
+  window.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault(); deferred = e;
+    const b = btn(); if(b) b.hidden = false;
+  });
+  window.addEventListener('appinstalled', function(){ deferred = null; const b = btn(); if(b) b.hidden = true; });
+  document.addEventListener('click', function(e){
+    if(!e.target.closest || !e.target.closest('#installAppBtn') || !deferred) return;
+    deferred.prompt();
+    deferred.userChoice.finally(function(){ deferred = null; const b = btn(); if(b) b.hidden = true; });
+  });
+})();
 </script>
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700;800&family=Sarabun:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
@@ -218,6 +239,10 @@ window.addEventListener('load', function(){
   .content-area{flex:1; min-width:0; padding:28px 40px 60px;}
 
   /* ---------- ผู้จัดทำและช่องทางติดต่อ ---------- */
+  .install-app{display:block; width:calc(100% - 32px); margin:20px 16px 0; padding:9px 12px; border:1px solid var(--forest-600); border-radius:10px;
+    background:#fff; color:var(--forest-800); font:600 13px 'Sarabun',sans-serif; cursor:pointer; text-align:center;}
+  .install-app:hover{background:var(--forest-600); color:#fff;}
+  .install-app[hidden]{display:none;}
   .side-credit{margin:26px 16px 0; padding:14px 14px 12px; border:1px solid var(--line); border-radius:12px;
     background:var(--latex-50); font-size:12px; line-height:1.5; color:var(--ink-600);}
   .side-credit .sc-k{font-size:10.5px; letter-spacing:.06em; color:var(--ink-400); margin-bottom:4px;}
@@ -273,7 +298,7 @@ window.addEventListener('load', function(){
     }
     .nav-item.active{border-left-color:transparent; border-bottom-color:var(--forest-700);}
     .content-area{padding:20px 16px 40px;}
-    .side-credit{display:none;}
+    .side-credit{display:none;} .install-app{display:none;}
     .foot-credit{display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; margin-top:10px; padding-top:10px; border-top:1px dashed var(--line); color:var(--ink-600);}
     .foot-credit b{color:var(--forest-800); font-weight:600;}
     .foot-credit a{color:var(--forest-700);}
@@ -1341,6 +1366,8 @@ window.addEventListener('load', function(){
         <button class="nav-item" data-view="view-lineorg"><span class="ico">🏢</span> ความก้าวหน้าแผนปฏิบัติการตามสายงาน</button>
         <button class="nav-item" data-view="view-dgarea"><span class="ico">🎯</span> ความก้าวหน้า PA และ MOU</button>
       </nav>
+      <!-- ปุ่มติดตั้งเว็บแอป: แสดงเมื่อเบราว์เซอร์พร้อมติดตั้ง (Chrome / Edge) และยังไม่ได้เปิดแบบแอป -->
+      <button type="button" class="install-app" id="installAppBtn" hidden title="ติดตั้งแดชบอร์ดเป็นแอปบนเครื่องนี้ เปิดได้จากเมนู Start / เดสก์ท็อป">⬇️ ติดตั้งเป็นแอปบนเครื่องนี้</button>
       <!-- ผู้จัดทำและช่องทางติดต่อ (จอคอมฯ; บนมือถือแสดงท้ายหน้าแทน) -->
       <div class="side-credit" aria-label="ผู้จัดทำและช่องทางติดต่อ">
         <div class="sc-k">จัดทำและดูแลโดย</div>

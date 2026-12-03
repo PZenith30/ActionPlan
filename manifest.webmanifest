@@ -1,0 +1,17 @@
+{
+  "name": "แดชบอร์ดติดตามแผนปฏิบัติการ การยางแห่งประเทศไทย",
+  "short_name": "แผนปฏิบัติการ กยท.",
+  "description": "ติดตามผลการดำเนินงานตามแผนปฏิบัติการ การยางแห่งประเทศไทย",
+  "id": "/",
+  "start_url": "/?src=app",
+  "scope": "/",
+  "display": "standalone",
+  "lang": "th",
+  "background_color": "#ffffff",
+  "theme_color": "#123423",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
