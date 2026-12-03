@@ -1374,21 +1374,27 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
   .is-app .app-reload:active{background:rgba(255,255,255,0.25);}
   @media (max-width:420px){ .is-app .app-reload span{display:none;} }
   /* กราฟแท่งแบบ HTML บนมือถือ (แทน canvas ของ strategyChart / completionByStrategyChart) */
-  .mchart{display:flex; flex-direction:column; gap:14px; padding:4px 0 8px;}
+  .mchart{display:flex; flex-direction:column; gap:0; padding:0; border:1px solid var(--line); border-radius:12px; overflow:hidden;}
+  /* แต่ละยุทธศาสตร์เป็นแถบของตัวเอง: สลับสีพื้น + เส้นคั่น (ผู้ใช้ขอ ธ.ค. 2569) */
+  .mc-row{padding:12px 14px; background:#fff;}
+  .mc-row + .mc-row{border-top:1px solid var(--line);}
+  .mc-row:nth-child(even){background:var(--latex-50);}
   .mc-nm{font-size:13.5px; line-height:1.45; color:var(--ink-900); margin-bottom:6px;}
-  .mc-nm b{color:var(--forest-800); font-weight:700; margin-right:2px;}
-  .mc-line{display:grid; grid-template-columns:64px minmax(0,1fr) auto; align-items:center; gap:8px; margin-top:4px;}
-  .mc-k{font-size:12.5px; color:var(--ink-400);}
-  .mc-bar{height:12px; border-radius:4px; background:var(--latex-100); overflow:hidden;}
+  .mc-nm b{display:inline-block; color:#fff; background:var(--forest-700); font-weight:600; font-size:12px; padding:1px 8px; border-radius:999px; margin-right:6px; vertical-align:1px;}
+  .mc-line{display:grid; grid-template-columns:62px minmax(0,1fr) 124px; align-items:center; gap:8px; margin-top:5px;}
+  .mc-k{font-size:12.5px; color:var(--ink-600);}
+  .mc-bar{height:12px; border-radius:4px; background:#ece6d6; overflow:hidden;}
   .mc-bar i, .mc-stack i{display:block; height:100%;}
-  .mc-bar i.b{background:#e0d6bb;} .mc-bar i.d, .mc-stack i.d, .dot.d{background:#1b4332;}
-  .mc-v{font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--ink-600); white-space:nowrap;}
-  .mc-stack{display:flex; height:14px; border-radius:4px; overflow:hidden; background:var(--latex-100);}
-  .mc-stack i.b, .dot.b{background:#e9e2cd;}
+  .mc-bar i.b{background:#b89a5a;} .mc-bar i.d{background:#2f7a4f;}
+  .mc-v{font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--ink-700, #333); white-space:nowrap; text-align:right;}
+  .mc-stack{display:flex; height:14px; border-radius:4px; overflow:hidden; background:#ece6d6;}
+  .mc-stack i.d, .mc-cnt .dot.d{background:#2f7a4f;} .mc-stack i.b, .mc-cnt .dot.b{background:#cdbf98;}
   .mc-cnt{display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:6px; font-size:12.5px; color:var(--ink-600);}
   .mc-cnt .dot{display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; vertical-align:-1px;}
   .mc-cnt .mc-tot{margin-left:auto; color:var(--ink-400);}
-  .mc-note{font-size:12px; color:var(--ink-400);}
+  .mc-note{font-size:12px; color:var(--ink-400); padding:9px 14px 10px; border-top:1px solid var(--line); background:#fff;}
+  .mc-legend{display:flex; flex-wrap:wrap; gap:6px 16px; margin:2px 0 8px; font-size:12.5px; color:var(--ink-600);}
+  .mc-legend i{display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:5px; vertical-align:-1px;}
   @media (max-width:900px){
     .foot-install{display:block; margin:12px 0 4px;}
     .foot-install-btn{display:block; width:100%; padding:12px 14px; border:1px solid var(--forest-600); border-radius:12px; background:#fff;
@@ -2585,23 +2591,26 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
   if(narrowChart){
     const escH = s => String(s ?? '').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
     const stLbl = c => { const sl = ((window.ACP_LINKS || {}).stName || {})[c]; return sl && sl.label ? sl.label : ''; };
-    const swap = (canvasId, html) => {
+    const swap = (canvasId, html, legend) => {
       const wrap = document.getElementById(canvasId).closest('.chart-wrap');
       if(!wrap) return;
       wrap.style.display = 'none';
       const box = document.createElement('div'); box.className = 'mchart'; box.innerHTML = html;
       wrap.after(box);
+      if(legend){ const lg = document.createElement('div'); lg.className = 'mc-legend'; lg.innerHTML = legend; box.before(lg); }
     };
     const maxB = Math.max(1, ...stratCodes.map(c => stratAgg[c].budget || 0));
     swap('strategyChart', stratCodes.map(c => { const a = stratAgg[c], r = a.budget > 0 ? a.disbursed / a.budget : null;
       return `<div class="mc-row"><div class="mc-nm">${stLbl(c) ? `<b>${escH(stLbl(c))}</b> ` : ''}${escH(a.name)}</div>` +
         `<div class="mc-line"><span class="mc-k">งบประมาณ</span><div class="mc-bar"><i class="b" style="width:${(a.budget || 0) / maxB * 100}%"></i></div><span class="mc-v">${fmtBahtShort(a.budget || 0)}</span></div>` +
         `<div class="mc-line"><span class="mc-k">เบิกจ่าย</span><div class="mc-bar"><i class="d" style="width:${(a.disbursed || 0) / maxB * 100}%"></i></div><span class="mc-v">${fmtBahtShort(a.disbursed || 0)}${r != null ? ` (${(r * 100).toFixed(1)}%)` : ''}</span></div></div>`; }).join('') +
-      `<div class="mc-note">ความยาวแถบเทียบกับงบประมาณของยุทธศาสตร์ที่มากที่สุด · หน่วย บาท</div>`);
+      `<div class="mc-note">ความยาวแถบเทียบกับงบประมาณของยุทธศาสตร์ที่มากที่สุด · หน่วย บาท</div>`,
+      `<span><i style="background:#b89a5a"></i>งบประมาณ</span><span><i style="background:#2f7a4f"></i>เบิกจ่ายแล้ว</span>`);
     swap('completionByStrategyChart', compCodes.map(c => { const a = compByStrat[c], n = a.done + a.progress;
       return `<div class="mc-row"><div class="mc-nm">${stLbl(c) ? `<b>${escH(stLbl(c))}</b> ` : ''}${escH(a.name)}</div>` +
         `<div class="mc-stack"><i class="d" style="width:${n ? a.done / n * 100 : 0}%"></i><i class="b" style="width:${n ? a.progress / n * 100 : 0}%"></i></div>` +
-        `<div class="mc-cnt"><span><i class="dot d"></i>${escH(L_DONE)} ${a.done}</span><span><i class="dot b"></i>${escH(L_REST)} ${a.progress}</span><span class="mc-tot">รวม ${n} โครงการ</span></div></div>`; }).join(''));
+        `<div class="mc-cnt"><span><i class="dot d"></i>${escH(L_DONE)} ${a.done}</span><span><i class="dot b"></i>${escH(L_REST)} ${a.progress}</span><span class="mc-tot">รวม ${n} โครงการ</span></div></div>`; }).join(''),
+      `<span><i style="background:#2f7a4f"></i>${escH(L_DONE)}</span><span><i style="background:#cdbf98"></i>${escH(L_REST)}</span>`);
   }
 
   // วาดกราฟใหม่เมื่อฟอนต์ไทยโหลดเสร็จ (วัดความกว้างป้ายด้วยฟอนต์จริง)
