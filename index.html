@@ -678,8 +678,9 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
   .pd-cv{overflow-wrap:anywhere;}
   .pd-dialog{overflow-x:hidden;}
   /* ปุ่ม × ติดมุมขวาบนตลอดเวลาเลื่อน (ลูกโดยตรงของกล่องที่เลื่อน จึง sticky ได้ทั้งหน้าต่าง) */
-  .pd-dialog .pd-x{position:sticky; top:12px; float:right; margin:14px 14px -48px 0; z-index:6; box-shadow:0 2px 8px rgba(0,0,0,0.18); background:#fff; border:1px solid var(--latex-200);}
-  .pd-dialog .rm-head{padding-right:64px;}
+  /* ปุ่มปิด × ทุกหน้าต่าง (รายละเอียดโครงการ นิยาม โครงการที่ยกเลิก สร้างรายงาน): อยู่นอกหัวหน้าต่าง ติดมุมขวาบนตอนเลื่อน */
+  .rm-dialog > .pd-x{position:sticky; top:12px; float:right; margin:14px 14px -48px 0; z-index:6; box-shadow:0 2px 8px rgba(0,0,0,0.18); background:#fff; border:1px solid var(--latex-200);}
+  .rm-dialog > .pd-x + .rm-head{padding-right:64px;}
   .pd-bl{display:flex; justify-content:space-between; gap:8px; margin:12px 0 4px; font-size:12px; color:var(--ink-600);}
   .tap-bar.pd-bar{height:10px; width:auto; margin:4px 0 0;}
   .tap-bar.pd-plan .fill{background-color:#6b7a86;}
@@ -1745,12 +1746,12 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
 
 <div id="methodModal" class="rm-backdrop" hidden>
   <div class="rm-dialog md-dialog" role="dialog" aria-modal="true" aria-labelledby="mdTitle">
+    <button type="button" class="rm-x pd-x" id="mdClose" aria-label="ปิด">×</button>
     <div class="rm-head">
       <div>
         <h2 id="mdTitle">ℹ️ นิยามและวิธีคำนวณ</h2>
         <p>แหล่งข้อมูล รอบการอัปเดต และวิธีคำนวณตัวเลขที่แสดงในแดชบอร์ดและรายงาน</p>
       </div>
-      <button type="button" class="rm-x" id="mdClose" aria-label="ปิด">×</button>
     </div>
     <div class="rm-body md-body">
       <section>
@@ -1870,12 +1871,12 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
 
 <div id="cancelModal" class="rm-backdrop" hidden>
   <div class="rm-dialog" role="dialog" aria-modal="true" aria-labelledby="cxTitle">
+    <button type="button" class="rm-x pd-x" id="cxClose" aria-label="ปิด">×</button>
     <div class="rm-head">
       <div>
         <h2 id="cxTitle">🚫 โครงการที่ยกเลิก</h2>
         <p id="cxSub">อ้างอิงคอลัมน์ "สถานะโครงการ" ในชีตโครงการ — ไม่นับรวมในสถิติและกราฟของแดชบอร์ด</p>
       </div>
-      <button type="button" class="rm-x" id="cxClose" aria-label="ปิด">×</button>
     </div>
     <div class="rm-body" id="cxBody"></div>
   </div>
@@ -1883,12 +1884,12 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
 
 <div id="reportModal" class="rm-backdrop" hidden>
   <div class="rm-dialog" role="dialog" aria-modal="true" aria-labelledby="rmTitle">
+    <button type="button" class="rm-x pd-x" id="rmClose" aria-label="ปิด">×</button>
     <div class="rm-head">
       <div>
         <h2 id="rmTitle">📑 สร้างรายงานและแดชบอร์ด</h2>
         <p>เลือกปีงบประมาณ เดือน และหัวข้อ แล้วดาวน์โหลดเป็น PDF หรือ Excel</p>
       </div>
-      <button type="button" class="rm-x" id="rmClose" aria-label="ปิด">×</button>
     </div>
     <div class="rm-body">
       <div class="rm-row">
