@@ -1407,7 +1407,6 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
   .is-app .app-reload{position:absolute; z-index:2; top:12px; right:14px; display:inline-flex; align-items:center; gap:6px; margin:0; padding:8px 12px; border-radius:999px;
       border:1px solid rgba(255,255,255,0.35); background:rgba(255,255,255,0.12); color:#fff; font:600 13px 'Sarabun',sans-serif; cursor:pointer;}
   .is-app .app-reload:active{background:rgba(255,255,255,0.25);}
-  @media (max-width:420px){ .is-app .app-reload span:not(.ar-i){display:none;} }
   /* คอม / จอกว้าง: ปุ่มโหลดใหม่ติดขอบล่างขวาของแถบสีเขียว (ผู้ใช้ขอ ธ.ค. 2569) */
   @media (min-width:701px){
     /* แท็บเล็ก ๆ ติดขอบล่างของแถบสีเขียว ไม่เพิ่มความสูงหัวเว็บ (หัวเว็บเว้นขอบล่าง 18px) */
@@ -1420,8 +1419,10 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
   @media (max-width:900px){ .is-app .top-actions .app-reload{padding:0; width:42px; height:42px; justify-content:center; font-size:17px;} .is-app .top-actions .app-reload span:not(.ar-i){display:none;} }
   @media (max-width:700px){
     .is-app .top-actions{grid-template-columns:auto minmax(0,1fr) auto !important;}
-    .is-app .top-actions .app-reload{padding:0; width:44px; height:44px; justify-content:center; font-size:17px; align-self:center;}
-    .is-app .top-actions .app-reload span:not(.ar-i){display:none;}
+    /* ไอคอน ↻ + คำ "โหลดใหม่" ตัวเล็กใต้ไอคอน (ผู้ใช้เลือก ธ.ค. 2569 — ไอคอนอย่างเดียวดูไม่รู้ว่าปุ่มอะไร) */
+    .is-app .top-actions .app-reload{flex-direction:column; justify-content:center; gap:2px; width:auto; min-width:52px; height:auto; min-height:46px; padding:5px 8px; border-radius:12px; align-self:stretch;}
+    .is-app .top-actions .app-reload .ar-i{font-size:19px;}
+    .is-app .top-actions .app-reload span:not(.ar-i){display:block; font-size:10.5px; line-height:1.1; font-weight:600; white-space:nowrap;}
     .is-app .fy-badge{padding:5px 10px 5px 8px; gap:6px;}
     .is-app .fy-badge .num{font-size:13.5px;}
     .is-app .fy-badge .lbl{font-size:10.5px;}
@@ -2462,6 +2463,8 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
   // iPhone / iPad ทุกขนาด (Safari วาดข้อความไทยในกราฟเพี้ยน — ผู้ใช้แจ้งจาก iPad ธ.ค. 2569) หรือจอแคบ < 700px
   const appleTouch = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   const narrowChart = window.innerWidth < 700 || appleTouch;
+  // กล่องสถานะแจ้งเตือนแบบใหม่ (จำนวนกลางวง + ตาราง) เฉพาะคอม — โทรศัพท์ / iPad ใช้แบบเดิม (คำอธิบายสีใต้กราฟ) ตามที่ผู้ใช้เลือก ธ.ค. 2569
+  const deskStatus = !appleTouch && window.innerWidth > 1100;
   // ป้าย 2 บรรทัด ["ยุทธศาสตร์", "ที่ n"] — ไม่ใช้ตัวย่อ (ผู้ใช้ขอให้เป็นทางการ ธ.ค. 2569)
   const stShort = (sl, n) => {
     const m = String((sl && sl.label) || '').match(/^(ยุทธศาสตร์)\s*(ที่\s*\S+)/);
@@ -2550,14 +2553,15 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
       cutout:'52%',
       layout:{padding:{top:4, bottom:4}},
       plugins:{
-        legend:{display:false},   // ใช้ตารางจำนวนใต้กราฟแทน (statusList)
+        legend: deskStatus ? {display:false}   // คอม: ใช้ตารางจำนวนใต้กราฟแทน
+          : {position:'bottom', labels:{font:{family:'Sarabun', size:12}, boxWidth:12, usePointStyle:true, pointStyle:'circle', padding:14}},
         tooltip:{callbacks:{label:ctx=> ctx.label+': '+ctx.raw+' โครงการ'}}
       }
     }
   });
 
   // กล่องสถานะ: จำนวนรวมกลางวง + ตารางจำนวน/ร้อยละต่อสถานะใต้กราฟ ให้กล่องสมดุลกับกล่องข้างกัน (ผู้ใช้ขอ ธ.ค. 2569)
-  {
+  if(deskStatus){
     const wrap = document.getElementById('statusChart').closest('.chart-wrap'), panel = wrap.closest('.panel');
     const total = donut.reduce((a, d) => a + d.n, 0);
     const escS = s => String(s ?? '').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
