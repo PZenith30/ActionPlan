@@ -1378,10 +1378,11 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
       border:1px solid rgba(255,255,255,0.35); background:rgba(255,255,255,0.12); color:#fff; font:600 13px 'Sarabun',sans-serif; cursor:pointer;}
   .is-app .app-reload:active{background:rgba(255,255,255,0.25);}
   @media (max-width:420px){ .is-app .app-reload span{display:none;} }
-  /* คอม / จอกว้าง: ปุ่มโหลดใหม่ไว้มุมขวาล่างของแถบสีเขียว (ผู้ใช้ขอ ธ.ค. 2569) — เพิ่มที่ว่างด้านล่างหัวเว็บให้ปุ่ม */
+  /* คอม / จอกว้าง: ปุ่มโหลดใหม่ติดขอบล่างขวาของแถบสีเขียว (ผู้ใช้ขอ ธ.ค. 2569) */
   @media (min-width:701px){
-    .is-app header.top{padding-bottom:52px;}
-    .is-app .app-reload{position:absolute; right:40px; bottom:-42px; margin:0; padding:6px 14px; font-size:12.5px;}
+    /* แท็บเล็ก ๆ ติดขอบล่างของแถบสีเขียว ไม่เพิ่มความสูงหัวเว็บ (หัวเว็บเว้นขอบล่าง 18px) */
+    .is-app .app-reload{position:absolute; right:40px; bottom:-18px; height:17px; margin:0; padding:0 12px; gap:4px; font-size:11.5px; line-height:17px;
+      border-radius:8px 8px 0 0; border-bottom:0; background:rgba(255,255,255,0.16);}
   }
   /* กราฟแท่งแบบ HTML บนมือถือ (แทน canvas ของ strategyChart / completionByStrategyChart) */
   .mchart{display:flex; flex-direction:column; gap:0; padding:0; border:1px solid var(--line); border-radius:12px; overflow:hidden;}
