@@ -243,6 +243,10 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
     background:#fff; color:var(--forest-800); font:600 13px 'Sarabun',sans-serif; cursor:pointer; text-align:center;}
   .install-app:hover{background:var(--forest-600); color:#fff;}
   .install-app[hidden]{display:none;}
+  #offlineBar{position:sticky; top:0; z-index:9999; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px 12px;
+    padding:7px 16px; background:#fff4d6; color:#6b4e00; border-bottom:1px solid #e9cf86; font:500 13px 'Sarabun',sans-serif; text-align:center;}
+  #offlineBar button{padding:3px 12px; border:1px solid #c9a33d; border-radius:999px; background:#fff; color:#6b4e00; font:600 12.5px 'Sarabun',sans-serif; cursor:pointer;}
+  #offlineBar button[hidden]{display:none;}
   .side-credit{margin:26px 16px 0; padding:14px 14px 12px; border:1px solid var(--line); border-radius:12px;
     background:var(--latex-50); font-size:12px; line-height:1.5; color:var(--ink-600);}
   .side-credit .sc-k{font-size:10.5px; letter-spacing:.06em; color:var(--ink-400); margin-bottom:4px;}
@@ -5586,6 +5590,24 @@ async function fetchSheetBySpec(key){
 
 // โหลดทุกชีตจาก Supabase ครั้งเดียว แล้วแชร์ผลให้ทุกการเรียก { ชื่อชีต: {headers, rows} }
 let snapshotsPromise = null;
+// แถบแจ้งเมื่อใช้งานแบบออฟไลน์ (ข้อมูลจากสำเนาในเครื่อง) — กลับมาออนไลน์มีปุ่มโหลดข้อมูลล่าสุด
+function showOfflineBar(saved){
+  let bar = document.getElementById('offlineBar');
+  if(!saved){ if(bar) bar.remove(); return; }
+  const d = new Date(saved);
+  const when = isNaN(d) ? '' : ' (บันทึกในเครื่องเมื่อ ' + d.toLocaleDateString('th-TH', {day:'numeric', month:'short', year:'2-digit'}) +
+    ' ' + d.toLocaleTimeString('th-TH', {hour:'2-digit', minute:'2-digit'}) + ' น.)';
+  if(!bar){
+    bar = document.createElement('div'); bar.id = 'offlineBar'; bar.setAttribute('role', 'status');
+    document.body.prepend(bar);
+  }
+  bar.innerHTML = '<span>📴 ไม่มีอินเทอร์เน็ต — แสดงข้อมูลล่าสุดที่เคยเปิดไว้' + when + '</span>' +
+    '<button type="button" hidden>🔄 โหลดข้อมูลล่าสุด</button>';
+  const btn = bar.querySelector('button');
+  btn.onclick = () => location.reload();
+  const on = () => { btn.hidden = !navigator.onLine; };
+  on(); window.addEventListener('online', on); window.addEventListener('offline', on);
+}
 function loadSnapshots(){
   if(!snapshotsPromise){
     snapshotsPromise = (async ()=>{
@@ -5597,6 +5619,8 @@ function loadSnapshots(){
         const detail = await res.text().catch(()=> '');
         throw new Error(`โหลดข้อมูลจาก Supabase ไม่สำเร็จ (HTTP ${res.status}) ${detail.slice(0,200)}`);
       }
+      // ออฟไลน์: service worker ส่งสำเนาข้อมูลล่าสุดที่เก็บในเครื่องมาให้ (header X-ACP-Offline = เวลาที่บันทึก)
+      showOfflineBar(res.headers.get('X-ACP-Offline'));
       const list = await res.json();
       if(!list.length){
         throw new Error('ยังไม่มีข้อมูลในฐานข้อมูล — กดเมนู "📁 เมนูระบบ > ส่งข้อมูลขึ้นเว็บ (Supabase) เดี๋ยวนี้" ใน Google Sheet ก่อน');
