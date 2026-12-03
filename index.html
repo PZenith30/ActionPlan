@@ -2365,15 +2365,20 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
   const stratCodes = Object.keys(stratAgg);
   // จอแคบ (มือถือ): ใช้ชื่อสั้น "ยุทธศาสตร์ที่ n" ชื่อเต็มอยู่ใน tooltip — ชื่อยาวถูกตัดเหลือ 1–2 ตัวอักษรบน iPhone (ผู้ใช้แจ้ง ธ.ค. 2569)
   const narrowChart = window.innerWidth < 700;
+  // ป้าย 2 บรรทัด ["ยุทธศาสตร์", "ที่ n"] — ไม่ใช้ตัวย่อ (ผู้ใช้ขอให้เป็นทางการ ธ.ค. 2569)
+  const stShort = (sl, n) => {
+    const m = String((sl && sl.label) || '').match(/^(ยุทธศาสตร์)\s*(ที่\s*\S+)/);
+    return m ? [m[1], m[2]] : (n.length > 12 ? n.slice(0, 11) + '…' : n);
+  };
   const stratLabels = stratCodes.map(c=>{
     const n = stratAgg[c].name || c;
     const sl = ((window.ACP_LINKS || {}).stName || {})[c];
-    if(narrowChart) return (sl && sl.label) || (n.length > 12 ? n.slice(0, 11) + '…' : n);
+    if(narrowChart) return stShort(sl, n);
     const LMAX = window.innerWidth < 600 ? 16 : 26;
     return n.length>LMAX ? n.slice(0,LMAX-2)+'…' : n;
   });
 
-  new Chart(document.getElementById('strategyChart'), {
+  const stratChart = new Chart(document.getElementById('strategyChart'), {
     type:'bar',
     data:{
       labels: stratLabels,
@@ -2399,13 +2404,15 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
     options:{
       indexAxis:'y',
       responsive:true, maintainAspectRatio:false,
+      layout:{padding:{right: narrowChart ? 18 : 0}},
       plugins:{
         legend:{position:'bottom', labels:{font:{family:'Sarabun', size:12}, boxWidth:12, usePointStyle:true, pointStyle:'circle'}},
         tooltip:{callbacks:{title:items=> items.length ? (stratAgg[stratCodes[items[0].dataIndex]].name || items[0].label) : '', label:ctx=> ctx.dataset.label+': '+fmtBaht(ctx.raw)+' บาท'}}
       },
       scales:{
         x:{ticks:{callback:v=> narrowChart ? (v>=1e9 ? +(v/1e9).toFixed(1)+' พันล.' : v>=1e6 ? Math.round(v/1e6)+' ล.' : v) : fmtBahtShort(v), font:{family:'JetBrains Mono', size:10.5}, maxRotation:0, autoSkip:true, maxTicksLimit: narrowChart ? 4 : 11}, grid:{color:'#eee6d4'}},
-        y:{ticks:{font:{family:'Sarabun', size:12}}, grid:{display:false}}
+        // มือถือ: กันที่ป้ายแกน y อย่างน้อย 86px — ฟอนต์ไทยโหลดทีหลังทำให้ป้ายกว้างกว่าที่วัดไว้และถูกตัดบน iPhone
+        y:{ticks:{font:{family:'Sarabun', size:12}}, grid:{display:false}, afterFit: s => { if(narrowChart) s.width = Math.max(s.width, 86); }}
       }
     }
   });
@@ -2512,12 +2519,12 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
   const compLabels = compCodes.map(c=>{
     const n = compByStrat[c].name || c;
     const sl = ((window.ACP_LINKS || {}).stName || {})[c];
-    if(narrowChart) return (sl && sl.label) ? String(sl.label).replace('ยุทธศาสตร์ที่ ', 'ยศ. ') : (n.length > 10 ? n.slice(0, 9) + '…' : n);   // มือถือ: ชื่อสั้น · ชื่อเต็มใน tooltip
+    if(narrowChart) return stShort(sl, n);   // มือถือ: "ยุทธศาสตร์ / ที่ n" 2 บรรทัด · ชื่อเต็มใน tooltip
     const LMAX = window.innerWidth < 600 ? 12 : 28;
     return n.length>LMAX ? n.slice(0,LMAX-2)+'…' : n;
   });
 
-  new Chart(document.getElementById('completionByStrategyChart'), {
+  const compChart = new Chart(document.getElementById('completionByStrategyChart'), {
     type:'bar',
     data:{
       labels: compLabels,
@@ -2538,6 +2545,9 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
       }
     }
   });
+
+  // วาดกราฟใหม่เมื่อฟอนต์ไทยโหลดเสร็จ (วัดความกว้างป้ายด้วยฟอนต์จริง)
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { [stratChart, compChart].forEach(ch => { try{ ch.update(); }catch(e){} }); });
 
   document.getElementById('completedListCount').textContent = `${doneList.length} โครงการ`;
   const completedListSorted = doneList.slice().sort((a,b)=>a.code.localeCompare(b.code));
