@@ -1374,14 +1374,14 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
   .kr-yt.kr-pre{color:#2c6a91; font-weight:600;}
   /* ปุ่มโหลดใหม่: เฉพาะแอปที่ติดตั้ง (ไม่มีแถบเบราว์เซอร์ให้รีเฟรช) */
   .app-reload{display:none;}
-  .is-app .app-reload{display:inline-flex; align-items:center; gap:6px; margin-left:auto; flex-shrink:0; padding:8px 12px; border-radius:999px;
+  .is-app .app-reload{position:absolute; z-index:2; top:12px; right:14px; display:inline-flex; align-items:center; gap:6px; margin:0; padding:8px 12px; border-radius:999px;
       border:1px solid rgba(255,255,255,0.35); background:rgba(255,255,255,0.12); color:#fff; font:600 13px 'Sarabun',sans-serif; cursor:pointer;}
   .is-app .app-reload:active{background:rgba(255,255,255,0.25);}
   @media (max-width:420px){ .is-app .app-reload span{display:none;} }
   /* คอม / จอกว้าง: ปุ่มโหลดใหม่ติดขอบล่างขวาของแถบสีเขียว (ผู้ใช้ขอ ธ.ค. 2569) */
   @media (min-width:701px){
     /* แท็บเล็ก ๆ ติดขอบล่างของแถบสีเขียว ไม่เพิ่มความสูงหัวเว็บ (หัวเว็บเว้นขอบล่าง 18px) */
-    .is-app .app-reload{position:absolute; right:40px; bottom:-18px; height:17px; margin:0; padding:0 12px; gap:4px; font-size:11.5px; line-height:17px;
+    .is-app .app-reload{top:auto; right:14px; bottom:0; height:17px; margin:0; padding:0 12px; gap:4px; font-size:11.5px; line-height:17px;
       border-radius:8px 8px 0 0; border-bottom:0; background:rgba(255,255,255,0.16);}
   }
   /* กราฟแท่งแบบ HTML บนมือถือ (แทน canvas ของ strategyChart / completionByStrategyChart) */
@@ -1566,6 +1566,8 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
 <div class="page">
 
 <header class="top">
+  <!-- แอปที่ติดตั้ง (standalone): ปุ่มโหลดใหม่ — ลูกของ header โดยตรง เพื่อชิดขอบขวาของแถบสีเขียวจริง (ไม่ติดกรอบความกว้างเนื้อหา) -->
+  <button type="button" class="app-reload" id="appReload" title="โหลดข้อมูลล่าสุด" aria-label="โหลดข้อมูลล่าสุด" onclick="location.reload()">🔄<span>โหลดใหม่</span></button>
   <div class="top-inner">
     <div class="brand">
       <div class="brand-mark">
@@ -1574,10 +1576,7 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
       <div>
         <h1><span class="t-long">ติดตามแผนปฏิบัติการ การยางแห่งประเทศไทย</span><span class="t-short">ติดตามแผนปฏิบัติการ กยท.</span></h1>
         <p>Corporate Action Plan Dashboard<span id="hdrFY"></span></p>
-      </div>
-      <!-- แอปที่ติดตั้ง (standalone) ไม่มีปุ่มรีเฟรช / ดึงลงเพื่อรีเฟรชไม่ได้ (iPhone) → ปุ่มโหลดใหม่ แสดงเฉพาะตอนเปิดแบบแอป -->
-      <button type="button" class="app-reload" id="appReload" title="โหลดข้อมูลล่าสุด" aria-label="โหลดข้อมูลล่าสุด" onclick="location.reload()">🔄<span>โหลดใหม่</span></button>
-    </div>
+      </div>    </div>
     <div class="top-actions">
       <div class="period-picker" role="group" aria-label="เลือกรอบข้อมูลของแดชบอร์ด">
         <span class="pp-lbl">📅 แสดงข้อมูล</span>
