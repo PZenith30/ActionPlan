@@ -2538,6 +2538,8 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
     });
   });
 
+  // ตรงตัว หรือขึ้นต้นด้วยหน่วยงานที่เลือกตามด้วย "/" (ฝกค. → ฝกค./กจก.) หรือต่อท้ายจุด (ฝทม. → ฝทม.กพน.)
+  const ownerMatches = (o, sel) => { o = String(o || '').trim(); return o === sel || o.startsWith(sel + '/') || (/\.$/.test(sel) && o.startsWith(sel)); };
   function getFiltered(){
     const strat = fStrategy.value;
     const owner = fOwner.value;
@@ -2548,7 +2550,8 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
     return ACTIVE_DATA.filter(p=>{
       if(cardPreset && !cardPreset.test(p)) return false;
       if(strat && p.strategy_code !== strat) return false;
-      if(owner && p.owner !== owner) return false;
+      // หน่วยงาน: เลือก "ฝกค." ได้ทุกโครงการที่ขึ้นต้นด้วย ฝกค. (ฝกค., ฝกค./กจก. …) — ผู้ใช้ขอ ธ.ค. 2569
+      if(owner && !ownerMatches(p.owner, owner)) return false;
       if(mp && !(p.master_plans||[]).some(m=>m.code===mp)) return false;
       if(activeStatus && (ye ? yeStat(p) : p.status) !== activeStatus) return false;
       if(onlyImportant && !p.important) return false;
