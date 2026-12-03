@@ -2595,7 +2595,7 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
 
   // มือถือ (< 700px): กราฟแท่ง 2 อันนี้แสดงเป็นแถบ HTML แทน canvas — Safari บน iPhone วาดข้อความไทยในกราฟเพี้ยน
   // (ป้ายถูกตัด / ไม่อยู่กลางแท่ง ผู้ใช้แจ้ง ธ.ค. 2569) · HTML แสดงชื่อยุทธศาสตร์เต็มและตัวเลขได้ชัด
-  if(narrowChart){
+  { // ทุกขนาดจอใช้แบบแถบ HTML (ผู้ใช้เลือก ธ.ค. 2569: คอม iPad โทรศัพท์เหมือนกัน — ชื่อเต็ม เห็นตัวเลขทันที)
     const escH = s => String(s ?? '').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
     const stLbl = c => { const sl = ((window.ACP_LINKS || {}).stName || {})[c]; return sl && sl.label ? sl.label : ''; };
     const swap = (canvasId, html, legend) => {
