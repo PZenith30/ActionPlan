@@ -1116,6 +1116,12 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
   .rm-field select:focus{outline:2px solid var(--forest-600); outline-offset:1px;}
   .rm-hint{font-size:12px; color:var(--ink-400); margin:-6px 0 16px; padding:8px 12px; background:var(--latex-50); border-radius:8px; border:1px dashed var(--line);}
   .rm-topics{display:flex; flex-direction:column; gap:8px;}
+  /* หน้าต่างสร้างรายงานแนวขวาง: หัวข้อ 2 คอลัมน์ เห็นครบในจอเดียว (ผู้ใช้ขอ ธ.ค. 2569) — มือถือกลับเป็นคอลัมน์เดียว */
+  .rm-dialog.rm-wide{max-width:980px;}
+  .rm-wide .rm-topics{display:grid; grid-template-columns:1fr 1fr; gap:8px; align-items:stretch;}
+  .rm-wide .rm-topics > .rm-level, .rm-wide .rm-topics > .rm-prj{grid-column:1 / -1; margin-left:0;}
+  .rm-wide .rm-topics > .rm-level{order:1;} .rm-wide .rm-topics > .rm-prj{order:2;}   /* กล่องตัวเลือกเพิ่ม (หัวข้อ 4 / 9) อยู่ใต้รายการหัวข้อ ไม่แทรกกลาง grid */
+  @media (max-width:760px){ .rm-wide .rm-topics{grid-template-columns:1fr;} }
   .rm-prj{border:1px solid var(--latex-200); border-radius:10px; padding:10px; background:var(--latex-50);}
   .rm-prj[hidden]{display:none;}
   .rm-prj-bar{display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:8px;}
@@ -1883,7 +1889,7 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
 </div>
 
 <div id="reportModal" class="rm-backdrop" hidden>
-  <div class="rm-dialog" role="dialog" aria-modal="true" aria-labelledby="rmTitle">
+  <div class="rm-dialog rm-wide" role="dialog" aria-modal="true" aria-labelledby="rmTitle">
     <button type="button" class="rm-x pd-x" id="rmClose" aria-label="ปิด">×</button>
     <div class="rm-head">
       <div>
@@ -1899,22 +1905,22 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
       <div class="rm-hint" id="rmPeriodHint"></div>
       <div class="rm-field">
         <span class="rm-lbl">หัวข้อในรายงาน</span>
-        <label class="rm-check all"><input type="checkbox" id="rmAll" checked> เลือกทุกหัวข้อ</label>
+        <label class="rm-check all"><input type="checkbox" id="rmAll"> เลือกทุกหัวข้อ</label>
         <div class="rm-topics">
-          <label class="rm-check"><input type="checkbox" name="rmTopic" value="exec" checked><span><b>สรุปผู้บริหาร (1 หน้า)</b><small>การ์ดสรุป · สรุปรายยุทธศาสตร์ · ประเด็นสำคัญ · กราฟสถานะ · โครงการที่ต้องเร่งติดตาม 5 อันดับ</small></span></label>
-          <label class="rm-check"><input type="checkbox" name="rmTopic" value="dashboard" checked><span><b>1. ภาพรวมแดชบอร์ด</b><small>KPI · กราฟงบประมาณ/การเบิกจ่าย · สถานะโครงการ · สรุปรายยุทธศาสตร์ · โครงการที่บรรลุเป้าหมาย</small></span></label>
-          <label class="rm-check"><input type="checkbox" name="rmTopic" value="strategy" checked><span><b>2. ผลการดำเนินงานตามยุทธศาสตร์</b><small>ยุทธศาสตร์ → ตัวชี้วัดองค์กร → กลยุทธ์/ตัวชี้วัดรายปี → โครงการ · สรุปรายตัวชี้วัด · รายชื่อโครงการที่ตอบแต่ละตัวชี้วัด</small></span></label>
-          <label class="rm-check"><input type="checkbox" name="rmTopic" value="annual" checked><span><b>3. ความก้าวหน้าแผนปฏิบัติการประจำปี</b><small>ตารางรายโครงการครบทุกคอลัมน์ ความก้าวหน้า และสถานะ</small></span></label>
-          <label class="rm-check"><input type="checkbox" name="rmTopic" value="masterplan" checked><span><b>4. ความก้าวหน้าแผนแม่บท</b><small>สรุปรายแผนแม่บท · กราฟ · โครงการที่เชื่อมโยงหลายแผน · กลยุทธ์แผนแม่บทและยุทธศาสตร์ที่สอดคล้อง · รายละเอียดรายแผน</small></span></label>
+          <label class="rm-check"><input type="checkbox" name="rmTopic" value="exec"><span><b>สรุปผู้บริหาร (1 หน้า)</b><small>การ์ดสรุป · สรุปรายยุทธศาสตร์ · ประเด็นสำคัญ · กราฟสถานะ · โครงการที่ต้องเร่งติดตาม 5 อันดับ</small></span></label>
+          <label class="rm-check"><input type="checkbox" name="rmTopic" value="dashboard"><span><b>1. ภาพรวมแดชบอร์ด</b><small>KPI · กราฟงบประมาณ/การเบิกจ่าย · สถานะโครงการ · สรุปรายยุทธศาสตร์ · โครงการที่บรรลุเป้าหมาย</small></span></label>
+          <label class="rm-check"><input type="checkbox" name="rmTopic" value="strategy"><span><b>2. ผลการดำเนินงานตามยุทธศาสตร์</b><small>ยุทธศาสตร์ → ตัวชี้วัดองค์กร → กลยุทธ์/ตัวชี้วัดรายปี → โครงการ · สรุปรายตัวชี้วัด · รายชื่อโครงการที่ตอบแต่ละตัวชี้วัด</small></span></label>
+          <label class="rm-check"><input type="checkbox" name="rmTopic" value="annual"><span><b>3. ความก้าวหน้าแผนปฏิบัติการประจำปี</b><small>ตารางรายโครงการครบทุกคอลัมน์ ความก้าวหน้า และสถานะ</small></span></label>
+          <label class="rm-check"><input type="checkbox" name="rmTopic" value="masterplan"><span><b>4. ความก้าวหน้าแผนแม่บท</b><small>สรุปรายแผนแม่บท · กราฟ · โครงการที่เชื่อมโยงหลายแผน · กลยุทธ์แผนแม่บทและยุทธศาสตร์ที่สอดคล้อง · รายละเอียดรายแผน</small></span></label>
           <div class="rm-level" id="rmMpLevelBox" role="radiogroup" aria-label="ระดับรายละเอียดของหัวข้อ 4">
-            <span>ระดับรายละเอียด:</span>
+            <span>ระดับรายละเอียดหัวข้อ 4:</span>
             <label><input type="radio" name="rmMpLevel" id="rmMpLevel1" value="1"> แผนแม่บท</label>
             <label><input type="radio" name="rmMpLevel" id="rmMpLevel2" value="2"> ถึงกลยุทธ์แผนแม่บท</label>
             <label><input type="radio" name="rmMpLevel" id="rmMpLevel3" value="3" checked> ถึงโครงการ</label>
           </div>
-          <label class="rm-check"><input type="checkbox" name="rmTopic" value="lineorg" checked><span><b>5. ความก้าวหน้าแผนปฏิบัติการตามสายงาน</b><small>สรุปรายสายงานผู้บริหาร · สรุปรายส่วนงานภายใต้แต่ละสายงาน · โครงการแยกตามส่วนงาน</small></span></label>
-          <label class="rm-check"><input type="checkbox" name="rmTopic" value="dgarea" checked><span><b>6. ความก้าวหน้า PA และ MOU</b><small>สรุปโครงการภายใต้ PA / MOU · รายชื่อโครงการแยกกลุ่ม</small></span></label>
-          <label class="rm-check"><input type="checkbox" name="rmTopic" value="kpi" checked><span><b>7. ผลการดำเนินงานตามตัวชี้วัดที่สำคัญ</b><small>ผลตัวชี้วัดองค์กรและตัวชี้วัดระดับยุทธศาสตร์ของปีงบประมาณที่เลือก · ค่าเป้าหมาย ผล % เทียบเป้า และสถานะ · ความก้าวหน้าตามแผนวิสาหกิจ 5 ปี</small></span></label>
+          <label class="rm-check"><input type="checkbox" name="rmTopic" value="lineorg"><span><b>5. ความก้าวหน้าแผนปฏิบัติการตามสายงาน</b><small>สรุปรายสายงานผู้บริหาร · สรุปรายส่วนงานภายใต้แต่ละสายงาน · โครงการแยกตามส่วนงาน</small></span></label>
+          <label class="rm-check"><input type="checkbox" name="rmTopic" value="dgarea"><span><b>6. ความก้าวหน้า PA และ MOU</b><small>สรุปโครงการภายใต้ PA / MOU · รายชื่อโครงการแยกกลุ่ม</small></span></label>
+          <label class="rm-check"><input type="checkbox" name="rmTopic" value="kpi"><span><b>7. ผลการดำเนินงานตามตัวชี้วัดที่สำคัญ</b><small>ผลตัวชี้วัดองค์กรและตัวชี้วัดระดับยุทธศาสตร์ของปีงบประมาณที่เลือก · ค่าเป้าหมาย ผล % เทียบเป้า และสถานะ · ความก้าวหน้าตามแผนวิสาหกิจ 5 ปี</small></span></label>
           <!-- หัวข้อ 9 รายงานรายโครงการ: ไม่ติ๊กเป็นค่าเริ่มต้น และ "เลือกทุกหัวข้อ" ไม่รวมหัวข้อนี้ (ผู้ใช้ขอ ธ.ค. 2569) -->
           <label class="rm-check rm-prj-topic"><input type="checkbox" name="rmTopic" value="project"><span><b>9. รายงานรายโครงการ</b><small>เลือกโครงการเอง · 1 โครงการเริ่มหน้าใหม่ · ข้อมูลโครงการและงบประมาณ (เบิกจ่ายบาท / %) · ผลตัวชี้วัด Output / Outcome · Milestone · แนวโน้มรายเดือน · ความเชื่อมโยงและการปรับแผน</small></span></label>
           <div class="rm-prj" id="rmPrjBox" hidden>
@@ -5156,9 +5162,20 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
     document.getElementById('rmPrjQ').value = ''; document.getElementById('rmPrjOwner').value = '';
     document.getElementById('rmPrjBox').hidden = false;
     fillPrjList();
+    syncBtns(true);
+  }
+  // ปุ่มดาวน์โหลด/พิมพ์กดได้เมื่อเลือกอย่างน้อย 1 หัวข้อ (หน้าต่างเปิดมาแบบไม่ติ๊กหัวข้อ — ผู้ใช้ขอ ธ.ค. 2569)
+  function syncBtns(msg){
+    const n = selectedTopics().length;
+    ['rmPdf','rmExcel','rmBoth','rmPrint'].forEach(id=>{ const b = document.getElementById(id); if(b) b.disabled = !n; });
+    if(msg) setStatus(n ? `เลือก ${n} หัวข้อ` : 'เลือกหัวข้อในรายงานอย่างน้อย 1 หัวข้อ');
   }
   function openModal(){
     const m = document.getElementById('reportModal');
+    // เริ่มแบบไม่ติ๊กหัวข้อทุกครั้ง ให้ผู้ใช้เห็นและเลือกหัวข้อเอง
+    document.querySelectorAll('input[name="rmTopic"]').forEach(x=> x.checked = false);
+    const all = document.getElementById('rmAll'); all.checked = false; all.indeterminate = false;
+    ['rmMpLevelBox','rmPrjBox'].forEach(id=>{ const b = document.getElementById(id); if(b) b.hidden = true; });
     const k = window.__dashPeriodKey;
     const p = k && listPeriods().find(x=>x.key===k);
     if(p){
@@ -5168,7 +5185,7 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
       updateHint();
     }
     m.hidden = false;
-    setStatus('');
+    syncBtns(true);
     setTimeout(()=>document.getElementById('rmYear').focus(), 30);
   }
   function closeModal(){ document.getElementById('reportModal').hidden = true; }
@@ -5189,7 +5206,7 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
     btn.innerHTML = '<span class="rm-spin"></span> กำลังสร้าง...';
     try{ await fn(); }
     catch(e){ console.error(e); setStatus('✕ ' + (e && e.message ? e.message : String(e)), 'err'); }
-    finally{ btns.forEach(b=>b.disabled = false); btn.innerHTML = old; }
+    finally{ btns.forEach(b=>b.disabled = false); btn.innerHTML = old; syncBtns(false); }
   }
 
   window.ACPReport = {
@@ -5229,6 +5246,8 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
       syncMpLevel();
     }));
     syncMpLevel();
+    // ติ๊ก/เลิกติ๊กหัวข้อ → เปิด/ปิดปุ่มดาวน์โหลด (ฟังที่ตัวหน้าต่าง ทำงานหลัง handler ของแต่ละช่อง)
+    document.getElementById('reportModal').addEventListener('change', e=>{ if(e.target.name === 'rmTopic' || e.target.id === 'rmAll') syncBtns(true); });
     // หัวข้อ 9: กล่องเลือกโครงการแสดงเมื่อติ๊กหัวข้อ
     const prjTopic = document.querySelector('input[name="rmTopic"][value="project"]'), prjPanel = document.getElementById('rmPrjBox');
     prjTopic.addEventListener('change', ()=>{ prjPanel.hidden = !prjTopic.checked; fillPrjList(); });
