@@ -1115,6 +1115,22 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
   .rm-field select:focus{outline:2px solid var(--forest-600); outline-offset:1px;}
   .rm-hint{font-size:12px; color:var(--ink-400); margin:-6px 0 16px; padding:8px 12px; background:var(--latex-50); border-radius:8px; border:1px dashed var(--line);}
   .rm-topics{display:flex; flex-direction:column; gap:8px;}
+  .rm-prj{border:1px solid var(--latex-200); border-radius:10px; padding:10px; background:var(--latex-50);}
+  .rm-prj[hidden]{display:none;}
+  .rm-prj-bar{display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:8px;}
+  .rm-prj-bar input{flex:1 1 200px; min-width:0; padding:6px 10px; border:1px solid var(--latex-200); border-radius:8px; font:inherit; font-size:13px;}
+  .rm-prj-bar select{flex:0 1 180px; min-width:0; padding:6px 8px; border:1px solid var(--latex-200); border-radius:8px; font:inherit; font-size:13px;}
+  .rm-mini{padding:5px 10px; border:1px solid var(--latex-200); border-radius:8px; background:#fff; font:inherit; font-size:12.5px; cursor:pointer;}
+  .rm-mini:hover{border-color:var(--forest-600);}
+  .rm-prj-n{font-size:12.5px; font-weight:600; color:var(--forest-800); margin-left:auto;}
+  .rm-prj-list{max-height:220px; overflow:auto; background:#fff; border:1px solid var(--latex-200); border-radius:8px;}
+  .rm-prj-list label{display:flex; gap:8px; align-items:flex-start; padding:5px 10px; font-size:12.5px; border-bottom:1px solid var(--latex-100, #f0ebdd); cursor:pointer;}
+  .rm-prj-list label:last-child{border-bottom:0;}
+  .rm-prj-list .c{font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--ink-500); flex:0 0 52px;}
+  .rm-prj-list .o{color:var(--ink-400); font-size:11.5px; white-space:nowrap; margin-left:auto; padding-left:8px;}
+  .rm-prj-empty{padding:12px; text-align:center; color:var(--ink-400); font-size:12.5px;}
+  .pd-rep{margin-top:8px; padding:5px 12px; border:1px solid var(--forest-600); border-radius:999px; background:#fff; color:var(--forest-800); font:600 12.5px 'Sarabun',sans-serif; cursor:pointer;}
+  .pd-rep:hover{background:var(--forest-600); color:#fff;}
   .rm-check{display:flex; align-items:flex-start; gap:10px; padding:10px 12px; border:1px solid var(--latex-200); border-radius:10px; cursor:pointer; font-size:13.5px;}
   .rm-check[hidden]{display:none !important;}
   .rm-check:hover{background:var(--latex-50);}
@@ -1167,6 +1183,11 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
   .rp-section h2{margin:0; font-family:'Kanit',sans-serif; font-weight:700; font-size:20px; color:#123423;}
   .rp-section p{margin:2px 0 0; font-size:12px; color:#4d5a52;}
   .rp-note{font-size:11px; color:#8a6418; background:#fbf3e1; border:1px solid #ecd9ab; border-radius:8px; padding:6px 10px; margin-bottom:10px;}
+  .rp-warn{font-size:11.5px; font-weight:700; color:#a1311f; background:#fdecea; border:1px solid #f1b7ad; border-radius:8px; padding:6px 10px; margin-bottom:10px;}
+  .rp-kv{display:grid; grid-template-columns:repeat(4, 1fr); gap:6px 14px; font-size:11px; margin-bottom:10px; border:1px solid #e3dccb; border-radius:10px; padding:8px 12px;}
+  .rp-kv > div > span:first-child{display:block; font-size:9.5px; color:#7d8b83;} .rp-kv div b{font-weight:600; color:#1b2420;}
+  .rp-kv .w2{grid-column:span 2;} .rp-kv .w4{grid-column:1 / -1;}
+  .rp-list{margin:0 0 10px; padding-left:16px; font-size:11px; line-height:1.5;} .rp-list li span{color:#7d8b83; font-size:10px;}
   .rp-foot-note{font-size:10.5px; color:#4d5a52; background:#f3efe3; border-radius:8px; padding:7px 10px; margin-top:4px;}
   .rp-kpis{display:flex; gap:10px; margin-bottom:12px;}
   .rp-kpi{flex:1; min-width:0; border:1px solid #dcd6c4; border-radius:10px; padding:10px 12px; border-top:4px solid #255c42;}
@@ -1893,6 +1914,18 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
           <label class="rm-check"><input type="checkbox" name="rmTopic" value="lineorg" checked><span><b>5. ความก้าวหน้าแผนปฏิบัติการตามสายงาน</b><small>สรุปรายสายงานผู้บริหาร · สรุปรายส่วนงานภายใต้แต่ละสายงาน · โครงการแยกตามส่วนงาน</small></span></label>
           <label class="rm-check"><input type="checkbox" name="rmTopic" value="dgarea" checked><span><b>6. ความก้าวหน้า PA และ MOU</b><small>สรุปโครงการภายใต้ PA / MOU · รายชื่อโครงการแยกกลุ่ม</small></span></label>
           <label class="rm-check"><input type="checkbox" name="rmTopic" value="kpi" checked><span><b>7. ผลการดำเนินงานตามตัวชี้วัดที่สำคัญ</b><small>ผลตัวชี้วัดองค์กรและตัวชี้วัดระดับยุทธศาสตร์ของปีงบประมาณที่เลือก · ค่าเป้าหมาย ผล % เทียบเป้า และสถานะ · ความก้าวหน้าตามแผนวิสาหกิจ 5 ปี</small></span></label>
+          <!-- หัวข้อ 9 รายงานรายโครงการ: ไม่ติ๊กเป็นค่าเริ่มต้น และ "เลือกทุกหัวข้อ" ไม่รวมหัวข้อนี้ (ผู้ใช้ขอ ธ.ค. 2569) -->
+          <label class="rm-check rm-prj-topic"><input type="checkbox" name="rmTopic" value="project"><span><b>9. รายงานรายโครงการ</b><small>เลือกโครงการเอง · 1 โครงการเริ่มหน้าใหม่ · ข้อมูลโครงการและงบประมาณ (เบิกจ่ายบาท / %) · ผลตัวชี้วัด Output / Outcome · Milestone · แนวโน้มรายเดือน · ความเชื่อมโยงและการปรับแผน</small></span></label>
+          <div class="rm-prj" id="rmPrjBox" hidden>
+            <div class="rm-prj-bar">
+              <input type="search" id="rmPrjQ" placeholder="ค้นหารหัสหรือชื่อโครงการ..." aria-label="ค้นหาโครงการ">
+              <select id="rmPrjOwner" aria-label="หน่วยงาน"><option value="">ทุกหน่วยงาน</option></select>
+              <button type="button" class="rm-mini" id="rmPrjAll">เลือกทั้งหมดที่แสดง</button>
+              <button type="button" class="rm-mini" id="rmPrjNone">ล้าง</button>
+              <span class="rm-prj-n" id="rmPrjN">เลือก 0 โครงการ</span>
+            </div>
+            <div class="rm-prj-list" id="rmPrjList"></div>
+          </div>
           <label class="rm-check" hidden><!-- ซ่อนหัวข้อความเสี่ยงไว้ก่อน (ผู้ใช้ขอ พ.ย. 2569) --><input type="checkbox" name="rmTopic" value="risk"><span><b>8. สัญญาณเตือนล่วงหน้า</b><small>ระดับปัจจุบันและคาดการณ์สิ้นปี (กิจกรรมสำคัญ × ตัวชี้วัด) · โครงการที่ต้องจับตา</small></span></label>
         </div>
       </div>
@@ -2538,8 +2571,6 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
     });
   });
 
-  // ตรงตัว หรือขึ้นต้นด้วยหน่วยงานที่เลือกตามด้วย "/" (ฝกค. → ฝกค./กจก.) หรือต่อท้ายจุด (ฝทม. → ฝทม.กพน.)
-  const ownerMatches = (o, sel) => { o = String(o || '').trim(); return o === sel || o.startsWith(sel + '/') || (/\.$/.test(sel) && o.startsWith(sel)); };
   function getFiltered(){
     const strat = fStrategy.value;
     const owner = fOwner.value;
@@ -2832,7 +2863,11 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
     const per = window.__dashPeriodLabel || ('ข้อมูลล่าสุด · ปีงบประมาณ ' + (window.__viewFY || ''));
     document.getElementById('pdTitle').textContent = p.name;
     document.getElementById('pdSub').innerHTML = `${esc(p.code)} · ${esc(p.owner)} · งบประมาณ ${fmtBaht(p.budget)} บาท · เบิกจ่าย ${p.budget > 0 ? ((p.disbursed || 0) / p.budget * 100).toFixed(1) + '%' : '-'}<br>${esc(per)}` +
-      (dl => dl ? `<span class="pd-disb-warn">⚠️ ${esc(dl.text)}</span>` : '')(disbLagInfo(p));
+      (dl => dl ? `<span class="pd-disb-warn">⚠️ ${esc(dl.text)}</span>` : '')(disbLagInfo(p)) +
+      // ทางลัดไปหน้าต่างรายงาน หัวข้อ 9 พร้อมเลือกโครงการนี้ (รอบข้อมูลตามที่ดูอยู่)
+      `<br><button type="button" class="pd-rep" data-code="${esc(p.code)}">📄 ออกรายงานโครงการนี้ (PDF / Excel)</button>`;
+    { const b = document.querySelector('#pdSub .pd-rep');
+      if(b) b.onclick = () => { if(!window.ACPReport || !window.ACPReport.openForProject) return; document.getElementById('prjModal').hidden = true; window.ACPReport.openForProject(b.dataset.code); }; }
     document.getElementById('pdBody').innerHTML = pdHtml(p);
     const m = document.getElementById('prjModal');
     m.hidden = false; m.dataset.from = code;
@@ -3564,6 +3599,7 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
     dgarea:     '6. ความก้าวหน้า PA และ MOU',
     kpi:        '7. ผลการดำเนินงานตามตัวชี้วัดที่สำคัญ',
     risk:       '8. สัญญาณเตือนล่วงหน้า',
+    project:    '9. รายงานรายโครงการ',
   };
   const REPORT_TITLE = 'รายงานผลการดำเนินงานตามแผนปฏิบัติการ การยางแห่งประเทศไทย';
   const STATUS_ORDER = ['ดีมาก','ดี','พอใช้','ต้องปรับปรุง'];
@@ -3668,7 +3704,7 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
         progress_year: h.progress_year ?? null,
         progress_year_oc: h.progress_year_oc ?? null,
         progress_pct_cum_oc: h.progress_pct_cum_oc ?? null,
-        ms_plan: h.ms_plan ?? null, ms_actual: h.ms_actual ?? null, ms_done: h.ms_done || '', ms_start: h.ms_start ?? null, lead: h.lead || null,
+        ms_plan: h.ms_plan ?? null, ms_actual: h.ms_actual ?? null, ms_done: h.ms_done || '', ms_start: h.ms_start ?? null, lead: h.lead || null, disb_last: h.disb_last ?? null,
         completion: h.completion || 'อยู่ระหว่างดำเนินการ',
         important: !!L.important,
         added: !!L.added,
@@ -3680,6 +3716,61 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
     });
     const outTP = applyTriggerPoint(out, per.fiscalYear, periodAsOf(per));   // ปีงบ ≥ 2570: สถานะ Trigger Point
     return isYearEndPeriod(per) ? applyYearEnd(outTP, per.fiscalYear) : outTP;
+  }
+
+  // ---------- หัวข้อ 9 รายงานรายโครงการ (ผู้ใช้ขอ ธ.ค. 2569) ----------
+  const selPrj = new Set();   // รหัสโครงการที่เลือกในกล่อง #rmPrjBox
+  // แนวโน้มรายเดือน: รอบของปีงบเดียวกันตั้งแต่ ต.ค. ถึงรอบที่เลือก · ข้อมูลล่าสุดใช้แทนเดือนเดียวกันของข้อมูลย้อนหลัง
+  // คืน Map(code → [{label, p}])
+  function projectTrend(per, codes){
+    const fy = per.fiscalYear, out = new Map();
+    codes.forEach(c => out.set(c, []));
+    const hist = listPeriods().filter(p => !p.isLive && p.fiscalYear === fy && FY_MONTHS.includes(p.monthName));
+    const liveFm = per.isLive ? fiscalMonthOf(periodAsOf(per)) : null;
+    const lastIdx = per.isLive ? (liveFm || 12) - 1 : FY_MONTHS.indexOf(per.monthName);
+    const seq = [];
+    FY_MONTHS.forEach((m, i) => {
+      if(i > lastIdx) return;
+      if(per.isLive && i === lastIdx){ seq.push({ label: m + ' ' + calYearOf(fy, m) + ' (ล่าสุด)', per }); return; }
+      const h = hist.find(x => x.monthName === m);
+      if(h) seq.push({ label: m + ' ' + calYearOf(fy, m), per: h });
+    });
+    seq.forEach(s => {
+      const P = projectsForPeriod(s.per), by = {};
+      P.forEach(p => { by[p.code] = p; });
+      codes.forEach(c => { if(by[c]) out.get(c).push({ label: s.label, p: by[c] }); });
+    });
+    return out;
+  }
+  // ข้อมูลต่อโครงการที่ใช้ทั้ง PDF และ Excel
+  function prjInfo(p, per){
+    const fy = per.fiscalYear, asOf = periodAsOf(per), tp = sch().key === 'tp';
+    const names = window.ACP_KPI_NAMES || {};
+    const chg = Number(fy) === Number(window.LIVE_FISCAL_YEAR) ? (window.ACP_KPI_STATUS || {}) : {};
+    const kpis = (p.kpis || []).map(k => {
+      const i = names[fy + '|' + k.code] || names['|' + k.code] || {};
+      const c0 = chg[k.code], c = c0 && !(p.added && c0.status === 'เพิ่ม') ? c0 : null;
+      const nd = tp && !(parseNum(k.cumTarget) || 0) && !(parseNum(k.actual) || 0);
+      return { k, name: i.name || k.code, unit: i.unit || '', oc: kpiIsOutcome(fy, k.code), nd,
+        st: k.cancelled ? '' : tp ? (nd ? TP_NOT_DUE : tpLevel(k.pctCum)) : k.status,
+        chg: k.cancelled ? 'ยกเลิก' : c ? c.status + (c.status === 'ปรับค่าเป้าหมาย' && c.oldTarget ? ` (เดิม ${c.oldTarget})` : '') : '' };
+    });
+    const L = window.ACP_LINKS || {}, ym = (L.prj || {})[p.code] || {};
+    const yearK = Object.keys(ym).map(c => { const y = (L.year || {})[c] || {}, o = y.org ? (L.org || {})[y.org] : null;
+      return { code: c, name: y.name || c, target: [y.target, y.unit].filter(Boolean).join(' '), org: o ? o.name || y.org : y.org || '' }; });
+    const changes = [];
+    if(p.added) changes.push('โครงการเพิ่มระหว่างปี');
+    if(p.budget_changed && p.budget_rev) changes.push(`ปรับงบตาม${p.budget_rev.edition || 'แผนปรับปรุง'}${p.budget_rev.dateText ? ' (' + p.budget_rev.dateText + ')' : ''}: ${fmtBaht(p.budget_orig)} → ${fmtBaht(p.budget)} บาท`);
+    if(p.kpi_changes && p.kpi_changes.detail) String(p.kpi_changes.detail).split('\n').forEach(t => changes.push('ตัวชี้วัด ' + t));
+    const pc = num(p.progress_cum);
+    return { fy, asOf, kpis, yearK, changes,
+      disbPct: p.budget > 0 ? (p.disbursed || 0) / p.budget : num(p.disburse_pct),
+      remain: p.budget > 0 ? p.budget - (p.disbursed || 0) : null,
+      lag: disbLagInfo(p, fy, asOf),
+      drv: projectDriverKpis(p.code, fy, asOf),
+      direct: (L.prjOrg || {})[p.code] || '',
+      msVar: pc == null ? '' : pc > 1 ? `เร็วกว่าแผน ${((pc - 1) * 100).toFixed(1)}%` : pc < 1 ? `ช้ากว่าแผน ${((1 - pc) * 100).toFixed(1)}%` : 'ตามแผน',
+      msStart: p.ms_start ? fiscalMonthLabel(p.ms_start, fy) : '' };
   }
 
   // ---------- คำนวณข้อมูลรายงาน ----------
@@ -4198,6 +4289,68 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
           rows:lst.map(({p, rk}) => `<tr><td class="mono">${esc(p.code)}</td><td>${nameCell(p)}<div class="rp-sub">${esc(p.owner)}</div></td><td>${rk.lead ? esc(rk.lead.name || '-') + `<div class="rp-sub">ผล ${Math.round(rk.lead.act * 100)}% / แผน ${Math.round(rk.lead.plan * 100)}%</div>` : rk.Lsrc === 'plan' ? '<span class="rp-sub">ความก้าวหน้าเทียบแผนรวม</span>' : '-'}</td><td class="c">${lv(rk.score, rk.L, rk.I)}</td><td class="c">${lv(rk.fscore, rk.Lf, rk.If)}</td><td class="c">${pill(hS(p))}</td></tr>`)});
       }
     }
+    // ---------- 9. รายงานรายโครงการ: 1 โครงการเริ่มหน้าใหม่ ----------
+    if(topics.includes('project') && R.selP){
+      const fmtN = s => { const x = parseNum(s); return x == null ? esc(s || '-') : x.toLocaleString('en-US', {maximumFractionDigits: 2}); };
+      R.selP.forEach((p, idx) => {
+        const X = prjInfo(p, per), st = hS(p);
+        B.push({kind:'section', title:`${TOPICS.project} · ${p.code}`, sub:`${p.name}${R.selP.length > 1 ? ` (โครงการที่ ${idx + 1} จาก ${R.selP.length})` : ''}`});
+        if(histNote && idx === 0) B.push({kind:'html', html:histNote});
+        // 1–2 ข้อมูลโครงการ + งบประมาณ (เบิกจ่ายทั้งยอดเงินและ %) + แจ้งไม่รายงานการเบิกจ่าย
+        B.push({kind:'html', html:`<div>${X.lag ? `<div class="rp-warn">⚠️ ${esc(X.lag.text)}</div>` : ''}<div class="rp-kv">
+          <div class="w2"><span>ชื่อโครงการ</span><b>${p.important ? '<span class="rp-star">★</span>' : ''}${esc(p.name)}</b></div>
+          <div><span>หน่วยงานรับผิดชอบ</span><b>${esc(p.owner || '-')}</b></div>
+          <div><span>${esc(T(sch().labels.status, 'ผลสิ้นปี'))}</span>${pill(st)}${p.phase === 'late' ? ' <span class="rp-pill poor">ล่าช้า</span>' : ''}</div>
+          <div class="w2"><span>ยุทธศาสตร์</span><b>${esc(p.strategy || '-')}</b></div>
+          <div><span>สายงาน</span><b>${esc(p.dg_area_label || '-')}</b></div>
+          <div><span>PA / MOU</span><b>${[p.is_pa ? 'PA' : '', p.is_mou ? 'MOU' : ''].filter(Boolean).join(' · ') || '-'}</b></div>
+          <div><span>งบประมาณ (บาท)</span><b>${fmtBaht(p.budget)}</b>${p.budget_changed ? `<div class="rp-sub">เดิม ${fmtBaht(p.budget_orig)} บาท${p.budget_rev && p.budget_rev.edition ? ' · ' + esc(p.budget_rev.edition) : ''}</div>` : ''}</div>
+          <div><span>เบิกจ่ายสะสม (บาท)</span><b>${fmtBaht(p.disbursed)}</b></div>
+          <div><span>% เบิกจ่าย</span>${bar(X.disbPct)}</div>
+          <div><span>งบประมาณคงเหลือ (บาท)</span><b>${X.remain == null ? '-' : fmtBaht(X.remain)}</b></div>
+        </div></div>`});
+        // 3 ผลตัวชี้วัด แยก Output / Outcome
+        const kRow = x => `<tr${x.k.cancelled ? ' style="color:#9a9488"' : ''}><td><div class="rp-nm">${esc(x.name)}</div><div class="rp-sub">${esc(x.k.code)}${x.chg ? ` · <b style="color:${x.chg === 'ยกเลิก' ? '#b5533c' : '#6b4fa0'}">${esc(x.chg)}</b>` : ''}</div></td>` +
+          `<td>${esc(x.unit || '-')}</td><td class="r">${fmtN(x.k.target)}</td>` +
+          (x.k.cancelled ? `<td colspan="5" class="rp-small">ยกเลิกตามแผนปรับปรุง · ไม่นับในการคำนวณ</td></tr>`
+            : `<td class="r">${x.nd ? '–' : fmtN(x.k.cumTarget)}</td><td class="r">${x.nd ? '–' : fmtN(x.k.actual)}</td>` +
+              `<td>${x.nd ? '<span class="rp-small">ยังไม่ถึงกำหนด</span>' : bar(x.k.pctCum)}</td><td>${bar(x.k.pctYear)}</td><td class="c">${x.st ? pill(x.st) : '-'}</td></tr>`);
+        const kCols = [['ตัวชี้วัด',30],['หน่วยนับ',8],['เป้าหมายทั้งปี',9,'r'],['เป้าหมายสะสม',9,'r'],['ผลจริงสะสม',9,'r'],['% เทียบเป้าสะสม',13],['% เทียบเป้าทั้งปี',13],['สถานะ',9,'c']];
+        const outK = X.kpis.filter(x => !x.oc), ocK = X.kpis.filter(x => x.oc);
+        const live = l => l.filter(x => !x.k.cancelled).length;
+        const tot = (lbl, l, cum, yr) => live(l) > 1 ? [`<tr class="rp-total"><td>${lbl} (${live(l)} ตัวชี้วัด)</td><td></td><td></td><td></td><td></td><td>${bar(cum)}</td><td>${bar(yr)}</td><td></td></tr>`] : [];
+        const hasOut = live(outK) > 0;
+        if(outK.length) B.push({kind:'table', title:'01 ผลผลิต (Output)', cols:kCols,
+          rows: outK.map(kRow).concat(tot('รวมผลผลิต', outK, p.progress_pct_cum, p.progress_year))});
+        if(ocK.length) B.push({kind:'table', title:'02 ผลลัพธ์ (Outcome)', cols:kCols,
+          rows: ocK.map(kRow).concat(tot('รวมผลลัพธ์', ocK, hasOut ? p.progress_pct_cum_oc : p.progress_pct_cum, hasOut ? p.progress_year_oc : p.progress_year))});
+        if(!X.kpis.length) B.push({kind:'html', html:'<div class="rp-note">ไม่มีข้อมูลตัวชี้วัดของโครงการนี้ในรอบที่เลือก</div>'});
+        // 4 Milestone
+        const pc = num(p.progress_cum);
+        B.push({kind:'html', html:`<div><div class="rp-ttl">03 Milestone (ความก้าวหน้าตามแผนการดำเนินงาน)</div><div class="rp-kv">
+          <div><span>แผนสะสม ณ เดือนที่รายงาน</span><b>${pc == null ? '-' : '100%'}</b></div>
+          <div><span>ผลจริงเทียบแผนสะสม</span>${pc == null ? '<b>ยังไม่ถึงกำหนดตามแผน</b>' : bar(pc)}</div>
+          <div><span>เทียบกับแผน</span><b>${esc(X.msVar || '-')}</b></div>
+          <div><span>ขั้นตอนที่แล้วเสร็จ</span><b>${esc(p.ms_done || '-')}</b>${X.msStart ? `<div class="rp-sub">เริ่มตามแผน ${esc(X.msStart)}</div>` : ''}</div>
+        </div></div>`});
+        // 5 แนวโน้มรายเดือน
+        const tr = (R.trend && R.trend.get(p.code)) || [];
+        B.push({kind:'table', title:`04 แนวโน้มรายเดือน ปีงบประมาณ ${per.fiscalYear}`,
+          cols:[['รอบข้อมูล',16],['% เทียบแผนสะสม',17],['% เทียบเป้าสะสม (ผลผลิต)',17],['สถานะ',12,'c'],['เบิกจ่ายสะสม (บาท)',14,'r'],['% เบิกจ่าย',17]],
+          rows: tr.map(t => `<tr><td>${esc(t.label)}</td><td>${bar(t.p.progress_cum)}</td><td>${bar(t.p.progress_pct_cum)}</td><td class="c">${pill(t.p.status)}</td>` +
+            `<td class="r">${fmtBaht(t.p.disbursed)}</td><td>${bar(t.p.budget > 0 ? (t.p.disbursed || 0) / t.p.budget : num(t.p.disburse_pct))}</td></tr>`)});
+        // 6 ความเชื่อมโยง + การปรับแผน
+        const li = (k, v) => `<li><b>${k}:</b> ${v}</li>`;
+        const drvTxt = X.drv.length ? X.drv.map(x => `${esc(x.name)} <span>(${x.level === 'org' ? 'ตัวชี้วัดองค์กร' : 'ตัวชี้วัดระดับยุทธศาสตร์'}${x.state === 'added' ? ' · เพิ่มระหว่างปี' : x.state === 'off' ? ' · ยกเลิกแล้ว' : ''}${x.date ? ' ' + fmtThaiDateShort(x.date) : ''})</span>`).join(' · ') : '-';
+        B.push({kind:'html', html:`<div><div class="rp-ttl">05 ความเชื่อมโยงและการปรับแผน</div><ul class="rp-list">` +
+          li('ตัวชี้วัดสำคัญที่โครงการขับเคลื่อน', drvTxt) +
+          li('ตัวชี้วัดรายปีที่โครงการตอบ', X.yearK.length ? X.yearK.map(y => `${esc(y.name)}${y.target ? ' ' + esc(y.target) : ''} <span>(${esc(y.code)}${y.org ? ' → ' + esc(y.org) : ''})</span>`).join(' · ') : '-') +
+          (X.direct ? li('ตอบตัวชี้วัดองค์กรโดยตรง', esc(X.direct)) : '') +
+          li('แผนแม่บท', esc((p.master_plans || []).map(m => m.name).join(' · ') || p.master_plans_label || '-')) +
+          li('การปรับแผนระหว่างปี', X.changes.length ? X.changes.map(esc).join('<br>') : 'ไม่มี') +
+          `</ul></div>`});
+      });
+    }
     return B;
   }
 
@@ -4287,6 +4440,7 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
     if(!per) throw new Error('ไม่มีข้อมูลในเดือนที่เลือก กรุณาเลือกเดือนอื่น');
     const topics = selectedTopics();
     if(!topics.length) throw new Error('กรุณาเลือกอย่างน้อย 1 หัวข้อ');
+    if(topics.includes('project') && !selPrj.size) throw new Error('กรุณาเลือกโครงการอย่างน้อย 1 โครงการ (หัวข้อ 9 รายงานรายโครงการ)');
     if(document.fonts && document.fonts.load){
       try{ await Promise.all([document.fonts.load('16px Sarabun'), document.fonts.load('600 16px Sarabun'), document.fonts.load('700 16px Kanit')]); }catch(e){}
     }
@@ -4304,6 +4458,11 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
     R.yearBands = yearPctBandCounts(P);
     R.L_DONE = R.yearEnd ? 'บรรลุเป้าหมาย' : 'สำเร็จ';
     R.L_REST = R.yearEnd ? 'ไม่บรรลุเป้าหมาย' : 'อยู่ระหว่างดำเนินการ';
+    if(topics.includes('project')){
+      R.selP = R.P.filter(p => selPrj.has(p.code)).sort(byCode);
+      if(!R.selP.length) throw new Error('โครงการที่เลือกไม่มีข้อมูลในรอบที่เลือก');
+      R.trend = projectTrend(per, R.selP.map(p => p.code));
+    }
     const charts = buildCharts(R, topics);
     const meta = { fy: per.fiscalYear, label: periodLabel(per), generatedAt: nowThai() };
     // ใช้ชื่อไฟล์ภาษาอังกฤษ/ตัวเลข เพื่อให้ทุกเบราว์เซอร์บันทึกชื่อไฟล์ได้ถูกต้อง
@@ -4312,7 +4471,10 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
     const fileBase = per.isLive
       ? `ACP_Report_FY${per.fiscalYear}_Latest_${new Date().toISOString().slice(0,10)}`
       : `ACP_Report_FY${per.fiscalYear}_${mi>=0 ? (calYearOf(per.fiscalYear, per.monthName)-543)+'-'+calMonth : 'P'+per.idx}`;
-    return {per, topics, R, charts, meta, fileBase};
+    // รายงานรายโครงการอย่างเดียว: ชื่อไฟล์ขึ้นต้นด้วยรหัสโครงการ (1 โครงการ) หรือ ACP_Projects (หลายโครงการ)
+    const onlyPrj = topics.length === 1 && topics[0] === 'project';
+    return {per, topics, R, charts, meta,
+      fileBase: !onlyPrj ? fileBase : fileBase.replace('ACP_Report_', R.selP.length === 1 ? `ACP_Project_${R.selP[0].code}_` : `ACP_Projects_${R.selP.length}_`)};
   }
 
   // ดาวน์โหลดไฟล์ (PDF / Excel ใช้วิธีเดียวกัน) — คืน URL ช้า ๆ เพราะบางเบราว์เซอร์ (เช่น เบราว์เซอร์ในแอป LINE) ยังเขียนไฟล์ไม่เสร็จหลังกดดาวน์โหลด
@@ -4842,6 +5004,63 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
       ], rows, {title:`สัญญาณเตือน ปีงบประมาณ ${fy}: ปัจจุบัน (${RK.withRk.length} จาก ${R.P.length} โครงการ) → คาดการณ์สิ้นปี · เล่มแผนเป็นข้อมูลอ้างอิง (ประเมินคนละวิธี) · คะแนน 1–5: ${RISK_SCALE.map(x => x.t + ' = ' + x.s).join(' · ')} · * ยังไม่ถึงรอบวัดผลด้านนี้ นับเป็น 1`, filter:true});
     }
 
+    // ---------- 9. รายงานรายโครงการ: 3 ชีต ----------
+    if(topics.includes('project') && R.selP){
+      const XS = R.selP.map(p => ({p, X: prjInfo(p, per)}));
+      const nz = v => { const x = parseNum(v); return x == null ? (v === '' || v == null ? null : String(v)) : x; };
+      const {ws: w1, row: a0} = newSheet('รายโครงการ', [12,46,18,30,16,16,16,12,16,14,18,14,16,40,40,30,44], TOPICS.project);
+      table(w1, a0, [
+        {h:'รหัสโครงการ', get:x => x.p.code},
+        {h:'ชื่อโครงการ', get:x => (x.p.important ? '★ ' : '') + x.p.name},
+        {h:'หน่วยงาน', get:x => x.p.owner},
+        {h:'ยุทธศาสตร์', get:x => x.p.strategy},
+        {h:'งบประมาณ (บาท)', get:x => x.p.budget, fmt:F_BAHT},
+        {h:'งบประมาณตั้งต้น (บาท)', get:x => x.p.budget_changed ? x.p.budget_orig : null, fmt:F_BAHT},
+        {h:'เบิกจ่ายสะสม (บาท)', get:x => x.p.disbursed, fmt:F_BAHT},
+        {h:'% เบิกจ่าย', get:x => x.X.disbPct, fmt:F_PCT},
+        {h:'งบประมาณคงเหลือ (บาท)', get:x => x.X.remain, fmt:F_BAHT},
+        {h:'ไม่รายงานการเบิกจ่าย (เดือน)', get:x => x.X.lag ? x.X.lag.lag : null, fmt:'0', align:'center'},
+        {h:T(sch().labels.status, 'ผลสิ้นปี'), get:x => hS(x.p), status:true},
+        {h:'% เทียบแผนสะสม (Milestone)', get:x => num(x.p.progress_cum), fmt:F_PCT},
+        {h:'ขั้นตอนที่แล้วเสร็จ', get:x => x.p.ms_done || ''},
+        {h:'ตัวชี้วัดสำคัญที่โครงการขับเคลื่อน', get:x => x.X.drv.filter(d => d.state !== 'off').map(d => d.name).join('\n')},
+        {h:'ตัวชี้วัดรายปีที่โครงการตอบ', get:x => x.X.yearK.map(y => y.name + (y.target ? ' ' + y.target : '')).join('\n')},
+        {h:'แผนแม่บท', get:x => (x.p.master_plans || []).map(m => m.name).join('\n') || x.p.master_plans_label || ''},
+        {h:'การปรับแผนระหว่างปี', get:x => x.X.changes.join('\n')},
+      ], XS, {title:`${TOPICS.project}: ${XS.length} โครงการ`, filter:true, freeze:true, freezeCols:2});
+      const kr = [];
+      XS.forEach(({p, X}) => X.kpis.forEach(x => kr.push({p, x})));
+      const {ws: w2, row: b0} = newSheet('ตัวชี้วัดรายโครงการ', [12,40,10,14,50,12,14,14,14,12,12,14,22], TOPICS.project);
+      table(w2, b0, [
+        {h:'รหัสโครงการ', get:r => r.p.code},
+        {h:'ชื่อโครงการ', get:r => r.p.name},
+        {h:'ประเภท', get:r => r.x.oc ? 'Outcome' : 'Output', align:'center'},
+        {h:'รหัสตัวชี้วัด', get:r => r.x.k.code},
+        {h:'ชื่อตัวชี้วัด', get:r => r.x.name},
+        {h:'หน่วยนับ', get:r => r.x.unit},
+        {h:'เป้าหมายทั้งปี', get:r => nz(r.x.k.target), fmt:'#,##0.00##'},
+        {h:'เป้าหมายสะสม', get:r => r.x.k.cancelled || r.x.nd ? null : nz(r.x.k.cumTarget), fmt:'#,##0.00##'},
+        {h:'ผลจริงสะสม', get:r => r.x.k.cancelled || r.x.nd ? null : nz(r.x.k.actual), fmt:'#,##0.00##'},
+        {h:'% เทียบเป้าสะสม', get:r => r.x.k.cancelled || r.x.nd ? null : num(r.x.k.pctCum), fmt:F_PCT},
+        {h:'% เทียบเป้าทั้งปี', get:r => r.x.k.cancelled ? null : num(r.x.k.pctYear), fmt:F_PCT},
+        {h:'สถานะ', get:r => r.x.st || '', status:true},
+        {h:'การปรับตามแผนปรับปรุง', get:r => r.x.chg},
+      ], kr, {title:'ผลตัวชี้วัดรายโครงการ (ผลผลิต / ผลลัพธ์)', filter:true, freeze:true, freezeCols:1});
+      const tr = [];
+      XS.forEach(({p}) => ((R.trend && R.trend.get(p.code)) || []).forEach(t => tr.push({p, t})));
+      const {ws: w3, row: c0} = newSheet('แนวโน้มรายเดือน', [12,40,22,16,18,14,18,14], TOPICS.project);
+      table(w3, c0, [
+        {h:'รหัสโครงการ', get:r => r.p.code},
+        {h:'ชื่อโครงการ', get:r => r.p.name},
+        {h:'รอบข้อมูล', get:r => r.t.label},
+        {h:'% เทียบแผนสะสม', get:r => num(r.t.p.progress_cum), fmt:F_PCT},
+        {h:'% เทียบเป้าสะสม (ผลผลิต)', get:r => num(r.t.p.progress_pct_cum), fmt:F_PCT},
+        {h:'สถานะ', get:r => r.t.p.status, status:true},
+        {h:'เบิกจ่ายสะสม (บาท)', get:r => r.t.p.disbursed, fmt:F_BAHT},
+        {h:'% เบิกจ่าย', get:r => r.t.p.budget > 0 ? (r.t.p.disbursed || 0) / r.t.p.budget : num(r.t.p.disburse_pct), fmt:F_PCT},
+      ], tr, {title:`แนวโน้มรายเดือน ปีงบประมาณ ${per.fiscalYear} (ต.ค. ถึงรอบที่เลือก)`, filter:true, freeze:true, freezeCols:1});
+    }
+
     const buf = await wb.xlsx.writeBuffer();
     const blob = new Blob([buf], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
     saveBlob(blob, job.fileBase + '.xlsx');
@@ -4891,6 +5110,51 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
     el.innerHTML = per.isLive
       ? `ใช้ข้อมูลปัจจุบันจาก Google Sheet · ${n} โครงการ`
       : `ใช้ข้อมูลจากชีต "ผลการดำเนินงานย้อนหลัง" · บันทึกเมื่อ ${esc(per.timestamp||'-')} · ${n} โครงการ`;
+    fillPrjList();
+  }
+  // ---------- กล่องเลือกโครงการ (หัวข้อ 9) — รายการตามรอบที่เลือก · กรองหน่วยงานแบบขึ้นต้นด้วยส่วนงาน ----------
+  let prjCache = {key:null, list:[]};
+  function prjListForPeriod(){
+    const per = currentPeriod();
+    if(!per) return [];
+    if(prjCache.key !== per.key) prjCache = {key: per.key, list: projectsForPeriod(per).slice().sort(byCode)};
+    return prjCache.list;
+  }
+  function shownPrj(){
+    const q = document.getElementById('rmPrjQ').value.trim().toLowerCase(), o = document.getElementById('rmPrjOwner').value;
+    return prjListForPeriod().filter(p => (!o || ownerMatches(p.owner, o)) && (!q || (p.code + ' ' + p.name).toLowerCase().includes(q)));
+  }
+  function updPrjN(){
+    const avail = new Set(prjListForPeriod().map(p => p.code));
+    const n = [...selPrj].filter(c => avail.has(c)).length;
+    document.getElementById('rmPrjN').textContent = `เลือก ${n} โครงการ` + (selPrj.size > n ? ` (อีก ${selPrj.size - n} โครงการไม่มีในรอบนี้)` : '');
+  }
+  function renderPrjList(){
+    const list = shownPrj();
+    document.getElementById('rmPrjList').innerHTML = list.length
+      ? list.map(p => `<label><input type="checkbox" value="${esc(p.code)}"${selPrj.has(p.code) ? ' checked' : ''}><span class="c">${esc(p.code)}</span><span>${p.important ? '★ ' : ''}${esc(p.name)}</span><span class="o">${esc(p.owner || '')}</span></label>`).join('')
+      : '<div class="rm-prj-empty">ไม่พบโครงการ</div>';
+    updPrjN();
+  }
+  function fillPrjList(){
+    const box = document.getElementById('rmPrjBox');
+    if(!box || box.hidden) return;
+    const osel = document.getElementById('rmPrjOwner'), ov = osel.value;
+    const owners = [...new Set(prjListForPeriod().map(p => String(p.owner || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'th'));
+    osel.innerHTML = '<option value="">ทุกหน่วยงาน</option>' + owners.map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join('');
+    osel.value = owners.includes(ov) ? ov : '';
+    renderPrjList();
+  }
+  // ปุ่ม "ออกรายงานโครงการนี้" ในหน้ารายละเอียดโครงการ: เปิดหน้าต่างรายงานที่หัวข้อ 9 + โครงการนั้น
+  function openForProject(code){
+    openModal();
+    document.querySelectorAll('input[name="rmTopic"]').forEach(x => { x.checked = x.value === 'project'; });
+    const all = document.getElementById('rmAll'); all.checked = false; all.indeterminate = false;
+    const lv = document.getElementById('rmMpLevelBox'); if(lv) lv.hidden = true;
+    selPrj.clear(); selPrj.add(code);
+    document.getElementById('rmPrjQ').value = ''; document.getElementById('rmPrjOwner').value = '';
+    document.getElementById('rmPrjBox').hidden = false;
+    fillPrjList();
   }
   function openModal(){
     const m = document.getElementById('reportModal');
@@ -4929,12 +5193,13 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
 
   window.ACPReport = {
     listPeriods: ()=> listPeriods(), projectsForPeriod: p=> projectsForPeriod(p), periodLabel: p=> periodLabel(p),
-    calYearOf, FY_MONTHS, liveFY: ()=> LIVE_FISCAL_YEAR,
+    calYearOf, FY_MONTHS, liveFY: ()=> LIVE_FISCAL_YEAR, openForProject,
   };
 
   let wired = false;
   window.initReportBuilder = function(ctx){
     CTX = ctx;
+    prjCache = {key:null, list:[]};   // ข้อมูลใหม่ → สร้างรายการโครงการใหม่
     if(window.LIVE_FISCAL_YEAR) LIVE_FISCAL_YEAR = Number(window.LIVE_FISCAL_YEAR);
     // ย้าย printArea ออกมาเป็นลูกของ body เพื่อให้การพิมพ์ไม่มีหน้าว่างจากเนื้อหาที่ซ่อน
     const pa = document.getElementById('printArea');
@@ -4951,7 +5216,7 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
     document.getElementById('rmMonth').addEventListener('change', updateHint);
     const all = document.getElementById('rmAll');
     // hidden topics are not ticked by select-all (เช็กเฉพาะป้ายหัวข้อที่ซ่อน — ตอนผูก event หน้าต่างรายงานยังซ่อนอยู่ทั้งหน้าต่าง)
-    const topicBoxes = ()=> Array.from(document.querySelectorAll('input[name="rmTopic"]')).filter(x=> !x.closest('.rm-check[hidden]'));
+    const topicBoxes = ()=> Array.from(document.querySelectorAll('input[name="rmTopic"]')).filter(x=> !x.closest('.rm-check[hidden]') && x.value !== 'project');   // หัวข้อ 9 เลือกเอง ไม่รวมใน "เลือกทุกหัวข้อ"
     // ตัวเลือกระดับรายละเอียดของหัวข้อ 4 แสดงเฉพาะเมื่อเลือกหัวข้อนั้น
     const mpBox = document.querySelector('input[name="rmTopic"][value="masterplan"]'), mpLevelBox = document.getElementById('rmMpLevelBox');
     const syncMpLevel = ()=>{ if(mpBox && mpLevelBox) mpLevelBox.hidden = !mpBox.checked; };
@@ -4963,6 +5228,14 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
       syncMpLevel();
     }));
     syncMpLevel();
+    // หัวข้อ 9: กล่องเลือกโครงการแสดงเมื่อติ๊กหัวข้อ
+    const prjTopic = document.querySelector('input[name="rmTopic"][value="project"]'), prjPanel = document.getElementById('rmPrjBox');
+    prjTopic.addEventListener('change', ()=>{ prjPanel.hidden = !prjTopic.checked; fillPrjList(); });
+    document.getElementById('rmPrjQ').addEventListener('input', renderPrjList);
+    document.getElementById('rmPrjOwner').addEventListener('change', renderPrjList);
+    document.getElementById('rmPrjList').addEventListener('change', e=>{ const c = e.target.value; if(!c) return; if(e.target.checked) selPrj.add(c); else selPrj.delete(c); updPrjN(); });
+    document.getElementById('rmPrjAll').addEventListener('click', ()=>{ shownPrj().forEach(p=> selPrj.add(p.code)); renderPrjList(); });
+    document.getElementById('rmPrjNone').addEventListener('click', ()=>{ selPrj.clear(); renderPrjList(); });
     const pdfBtn = document.getElementById('rmPdf'), xlsBtn = document.getElementById('rmExcel'), prBtn = document.getElementById('rmPrint');
     pdfBtn.addEventListener('click', ()=> run(exportPdf, pdfBtn));
     xlsBtn.addEventListener('click', ()=> run(exportExcel, xlsBtn));
@@ -5545,6 +5818,9 @@ function execFor(fy){
 }
 // หน่วยงานเจ้าของโครงการ → ชื่อหน่วยงานในชีต "ส่วนงานภายใต้ผู้บริหาร" (ตั้งแต่ปีงบ 2570 ช่อง Owner ใส่ "ฝ่าย/กอง" เช่น ฝสผ./กยท.ข.):
 // ตรงตัว → ไล่ทีละส่วนที่คั่นด้วย "/" ใช้ส่วนแรกที่ตรงหรือขึ้นต้นด้วยชื่อหน่วยงานในชีต (หน่วยงานหลัก = หน่วยงานแรกที่ระบุ) → ไม่พบ = ชื่อเดิม
+// หน่วยงานตรงตัว หรือขึ้นต้นด้วยหน่วยงานที่เลือกตามด้วย "/" (ฝกค. → ฝกค./กจก.) หรือต่อท้ายจุด (ฝทม. → ฝทม.กพน.)
+// ใช้ในตัวกรองตารางประจำปี และกล่องเลือกโครงการของรายงานหัวข้อ 9 (ผู้ใช้ขอ ธ.ค. 2569)
+function ownerMatches(o, sel){ o = String(o || '').trim(); return o === sel || o.startsWith(sel + '/') || (/\.$/.test(sel) && o.startsWith(sel)); }
 function ownerUnitKey(owner, known){
   const k = normOwner(owner);
   if(!known || known[k] !== undefined) return k;
