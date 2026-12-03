@@ -95,11 +95,11 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
       if(document.hidden){ hiddenAt = Date.now(); return; }
       if(hiddenAt && Date.now() - hiddenAt > 30 * 60 * 1000 && navigator.onLine !== false) location.reload();
     });
-    // ตำแหน่งปุ่มโหลดใหม่: คอม (> 1180px) = แท็บมุมขวาล่างของหัวเว็บ · iPad / โทรศัพท์ = ข้างกล่อง "ข้อมูล ณ …" (ผู้ใช้ขอ ธ.ค. 2569)
+    // ตำแหน่งปุ่มโหลดใหม่: คอม / iPad (> 700px) = แท็บมุมขวาล่างของหัวเว็บ · โทรศัพท์ = ไอคอนข้างกล่อง "ข้อมูล ณ …" (ผู้ใช้ขอ ธ.ค. 2569)
     const placeReload = function(){
       const b = document.getElementById('appReload'), hdr = document.querySelector('header.top'), acts = document.querySelector('.top-actions');
       if(!b || !hdr || !acts) return;
-      const inRow = window.innerWidth <= 1180;
+      const inRow = window.innerWidth <= 700;   // โทรศัพท์เท่านั้น — iPad ใช้แท็บติดขอบเหมือนคอม (ผู้ใช้เลือก ธ.ค. 2569)
       if(inRow && b.parentElement !== acts) acts.appendChild(b);
       else if(!inRow && b.parentElement !== hdr) hdr.insertBefore(b, hdr.firstChild);
     };
