@@ -6220,11 +6220,14 @@ function ownerMatches(o, sel){ o = String(o || '').trim(); return o === sel || o
 function ownerUnitKey(owner, known){
   const k = normOwner(owner);
   if(!known || known[k] !== undefined) return k;
-  const keys = Object.keys(known).filter(Boolean).sort((a, b) => b.length - a.length);
+  // ชื่อส่วนงานในชีตที่มี "/" (เช่น "กยท.ข.อนบ./ศรย.") เทียบด้วยส่วนแรก ("กยท.ข.อนบ.") ด้วย และเลือกชื่อที่เจาะจงที่สุด (ยาวสุด)
+  // ไม่ให้โครงการของเขตไปรวมที่ "กยท.ข." (ผู้ใช้ขอให้แยกทุกเขต ธ.ค. 2569)
+  const head = u => normOwner(String(u).split('/')[0]);
+  const keys = Object.keys(known).filter(Boolean).sort((a, b) => head(b).length - head(a).length || b.length - a.length);
   for(const part of String(owner || '').split('/').map(normOwner).filter(Boolean)){
     if(known[part] !== undefined) return part;
-    const pre = keys.find(u => part.startsWith(u));
-    if(pre) return pre;
+    const hit = keys.find(u => part === head(u)) || keys.find(u => part.startsWith(u) || part.startsWith(head(u)));
+    if(hit) return hit;
   }
   return k;
 }
@@ -6235,7 +6238,8 @@ function lineUnits(label, projs){
   ((window.ACP_EXEC_UNITS || {})[label] || []).forEach(u => add(u, normOwner(u)));
   (projs || []).forEach(p => add(p.owner, ownerUnitKey(p.owner, known)));
   (projs || []).forEach(p => { const u = seen[ownerUnitKey(p.owner, known)]; if(u){ u.n++; u.projects.push(p); } });
-  return units.map((u,i)=>({u,i})).sort((a,b)=> (b.u.n - a.u.n) || (a.i - b.i)).map(x=>x.u);
+  // ส่วนงานที่ไม่มีโครงการไม่แสดง (ผู้ใช้ขอ ธ.ค. 2569 — เดิมแสดงเป็นปุ่มเส้นประกดไม่ได้)
+  return units.map((u,i)=>({u,i})).filter(x => x.u.n > 0).sort((a,b)=> (b.u.n - a.u.n) || (a.i - b.i)).map(x=>x.u);
 }
 
 function yearPctBandCounts(projects){
