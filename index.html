@@ -4076,7 +4076,7 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
         added: !!L.added,
         master_plans: L.master_plans || [], mp_links: L.mp_links || [],
         master_plans_label: L.master_plans_label || 'ไม่เกี่ยวข้องกับแผนแม่บท',
-        dg_area_label: (m => m[ownerUnitKey(y.owner || h.owner || L.owner || '', m)])(execFor(per.fiscalYear).ownerToExec) || L.dg_area_label || 'ไม่ระบุ',   // สายงานตามปีงบของรอบนั้น
+        dg_area_label: (m => m[ownerUnitKey(y.owner || h.owner || L.owner || '', m)])(execFor(per.fiscalYear, periodAsOf(per)).ownerToExec) || L.dg_area_label || 'ไม่ระบุ',   // สายงานตามปีงบของรอบนั้น
         is_pa: !!L.is_pa, is_mou: !!L.is_mou,
       };
     });
@@ -4818,7 +4818,7 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
     SCHr = statusScheme(per.fiscalYear);
     YE = isYearEndPeriod(per);          // ต้องตั้งก่อน computeReport (ค่าเฉลี่ย/จำนวนตามสถานะขึ้นกับโหมด)
     const exSaved = window.ACP_EXEC_UNITS;   // ส่วนงานภายใต้สายงานตามปีงบของรอบรายงาน (ไม่เปลี่ยนสิ่งที่แสดงบนแดชบอร์ด)
-    if(window.ACP_EXEC_BY_FY) window.ACP_EXEC_UNITS = execFor(per.fiscalYear).units;
+    if(window.ACP_EXEC_BY_FY) window.ACP_EXEC_UNITS = execFor(per.fiscalYear, periodAsOf(per)).units;
     const R = computeReport(P);
     window.ACP_EXEC_UNITS = exSaved;
     R.fiscalYear = per.fiscalYear;
@@ -5692,7 +5692,7 @@ window.ACPDash = (function(){
     window.__yearEndFY = isYearEndPeriod(per) ? String(per.fiscalYear) : null;
     window.__viewFY = per.fiscalYear;   // ปีงบของรอบที่กำลังดู (ใช้ในหัวรายงานแบบพิมพ์)
     window.__viewAsOf = periodAsOf(per);   // วันตัดยอดของรอบที่ดู (โครงการขับเคลื่อนที่เพิ่ม/ยกเลิกระหว่างปี)
-    if(window.ACP_EXEC_BY_FY){ const ex = execFor(per.fiscalYear); window.ACP_EXEC_UNITS = ex.units; window.ACP_EXEC_ORDERS = ex.orders; }   // สายงานตามปีงบของรอบที่ดู
+    if(window.ACP_EXEC_BY_FY){ const ex = execFor(per.fiscalYear, periodAsOf(per)); window.ACP_EXEC_UNITS = ex.units; window.ACP_EXEC_ORDERS = ex.orders; }   // สายงานตามปีงบของรอบที่ดู
 
     renderDashboard(projects, LIVE.strategies, LIVE.orgKpis, LIVE.historyPeriods, LIVE.masterPlans);
     // หน้าตัวชี้วัดอยู่ในส่วนที่ถูกวาดใหม่ จึงต้องวาดซ้ำทุกครั้งที่เปลี่ยนรอบ (เปิดปีตามรอบที่เลือก)
@@ -6193,11 +6193,24 @@ const YEAR_PCT_BANDS = [
 // รายชื่อจากชีต "ส่วนงานภายใต้ผู้บริหาร" (window.ACP_EXEC_UNITS) + ส่วนงานที่มีโครงการแต่ไม่อยู่ในชีต
 // เรียงตามจำนวนโครงการ มากไปน้อย (เท่ากันคงลำดับตามชีต) — ส่วนงานที่ไม่มีโครงการอยู่ท้ายสุด
 // การจัดสายงานของปีงบหนึ่ง (ชีต "ส่วนงานภายใต้ผู้บริหาร" คอลัมน์ ปีงบ): ปีนั้นพอดี → ปีล่าสุดที่ไม่เกินปีนั้น → แถวที่ไม่ระบุปี → ปีแรกที่มี
-function execFor(fy){
+// ภายในปีงบ: ชุดที่มี "มีผลตั้งแต่" (คีย์ "ปี@yyyy-mm-dd") ใช้เมื่อวันตัดยอด asOf ถึงวันนั้น เลือกชุดล่าสุดที่ถึงแล้ว · ยังไม่ถึง = ชุดไม่มีวันที่ของปีนั้น
+// ปีก่อนหน้า (ใช้แทนปีที่ไม่มีแถว) = ชุดล่าสุดของปีนั้น · ไม่ส่ง asOf = วันนี้
+function execFor(fy, asOf){
   const M = window.ACP_EXEC_BY_FY || {};
-  const yrs = Object.keys(M).filter(k => k).map(Number).sort((a, b) => a - b);
+  const yearOf = k => k ? Number(k.split('@')[0]) : NaN;
+  const yrs = [...new Set(Object.keys(M).filter(k => k && !isNaN(yearOf(k))).map(yearOf))].sort((a, b) => a - b);
+  const versions = y => Object.keys(M).filter(k => k.split('@')[0] === String(y)).map(k => ({ k, d: M[k].from || null }))
+    .sort((a, b) => (a.d ? +a.d : -Infinity) - (b.d ? +b.d : -Infinity));   // ชุดไม่มีวันที่ก่อน แล้วเรียงตามวันที่
+  const pickVersion = (y, at) => {
+    const vs = versions(y);
+    if(!vs.length) return null;
+    const ok = at ? vs.filter(v => !v.d || v.d <= at) : vs;
+    return M[(ok.length ? ok[ok.length - 1] : vs[0]).k];
+  };
   const pick = yrs.filter(y => y <= Number(fy)).pop();
-  return (pick != null ? M[pick] : M['']) || (yrs.length ? M[yrs[0]] : null) || { ownerToExec:{}, units:{}, orders:[] };
+  const at = asOf || new Date();
+  return (pick != null ? pickVersion(pick, pick === Number(fy) ? at : null) : M['']) ||
+    (yrs.length ? pickVersion(yrs[0], null) : null) || { ownerToExec:{}, units:{}, orders:[] };
 }
 // หน่วยงานเจ้าของโครงการ → ชื่อหน่วยงานในชีต "ส่วนงานภายใต้ผู้บริหาร" (ตั้งแต่ปีงบ 2570 ช่อง Owner ใส่ "ฝ่าย/กอง" เช่น ฝสผ./กยท.ข.):
 // ตรงตัว → ไล่ทีละส่วนที่คั่นด้วย "/" ใช้ส่วนแรกที่ตรงหรือขึ้นต้นด้วยชื่อหน่วยงานในชีต (หน่วยงานหลัก = หน่วยงานแรกที่ระบุ) → ไม่พบ = ชื่อเดิม
@@ -7557,12 +7570,19 @@ async function loadAndRender(){
       const fDate  = fields.find(f => /ลงวันที่/.test(f));
       const clean = v => String(v ?? '').replace(/\s+/g, ' ').trim();
       // ช่องติ๊ก "ใช้อยู่" = คำสั่งที่ยึดปัจจุบัน (หัวคอลัมน์ ใช้อยู่/ปัจจุบัน/ยึด/มีผล หรือคอลัมน์ไม่มีหัว)
-      let fActive = fields.find(f => /ใช้อยู่|ปัจจุบัน|ยึด|มีผล/.test(f));
+      let fActive = fields.find(f => /ใช้อยู่|ปัจจุบัน|ยึด|มีผล/.test(f) && !/ตั้งแต่|วันที่/.test(f));
       if(fActive == null && fields.includes('')) fActive = '';
+      // คอลัมน์ "มีผลตั้งแต่" (ไม่บังคับ, dd/mm/พ.ศ.): เปลี่ยนสายงานกลางปีงบ — แถวชุดที่มีวันที่ใช้ตั้งแต่รอบที่วันตัดยอดถึงวันนั้น
+      // รอบก่อนหน้ายังใช้ชุดเดิม (เช่น คำสั่ง 354/2569 มีผล 2 ธ.ค. 2569 ไม่มีรองผวก.ด้านปฏิบัติการ — ผู้ใช้ขอ ธ.ค. 2569)
+      const fEff = fields.find(f => /มีผล\s*ตั้งแต่|วันที่มีผล/.test(f));
+      const effDate = s => { const m = clean(s).match(/(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/); if(!m) return null;
+        let yy = Number(m[3]); if(yy < 100) yy += 2500; if(yy > 2400) yy -= 543; const d = new Date(yy, Number(m[2]) - 1, Number(m[1])); return isNaN(d) ? null : d; };
       const byFY = {};
       execRows.forEach(r=>{
         const y = fFY ? parseInt(String(r[fFY] || '').replace(/[^0-9]/g, ''), 10) : NaN;
-        const g = byFY[isNaN(y) ? '' : String(y)] || (byFY[isNaN(y) ? '' : String(y)] = { ownerToExec:{}, units:{}, ordersAll:[] });
+        const ed = fEff ? effDate(r[fEff]) : null;
+        const key = (isNaN(y) ? '' : String(y)) + (ed ? '@' + ed.getFullYear() + '-' + String(ed.getMonth() + 1).padStart(2, '0') + '-' + String(ed.getDate()).padStart(2, '0') : '');
+        const g = byFY[key] || (byFY[key] = { ownerToExec:{}, units:{}, ordersAll:[], from: ed });
         const o = normOwner(r[ownerCol]);
         const hit = o ? execCols.find(f => isYes(r[f])) : null;
         if(hit){
@@ -7577,7 +7597,7 @@ async function loadAndRender(){
       // ติ๊กไว้อย่างน้อย 1 คำสั่ง → แสดงเฉพาะที่ติ๊ก · ไม่ได้ติ๊กเลย → แสดงทุกคำสั่งที่กรอกไว้ (แยกตามปี)
       Object.values(byFY).forEach(g=>{ g.orders = g.ordersAll.some(o => o.active) ? g.ordersAll.filter(o => o.active) : g.ordersAll; });
       window.ACP_EXEC_BY_FY = byFY;
-      const ex = execFor(window.LIVE_FISCAL_YEAR);
+      const ex = execFor(window.LIVE_FISCAL_YEAR, liveAsOfDate(window.LIVE_FISCAL_YEAR, window.ACP_SYNCED_AT));
       window.ACP_EXEC_ORDERS = ex.orders;
       window.ACP_EXEC_UNITS = ex.units;
       execCols.map(normExecLabel).forEach(l=>{ if(l && !DG_ORDER_GLOBAL.includes(l)) DG_ORDER_GLOBAL.push(l); });
