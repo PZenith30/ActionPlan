@@ -2254,7 +2254,13 @@ function activateView(viewId){
 }
 document.addEventListener('click', e=>{
   const btn = e.target.closest && e.target.closest('.nav-item');
-  if(btn) activateView(btn.dataset.view);
+  if(!btn) return;
+  activateView(btn.dataset.view);
+  // เปลี่ยนหน้าแล้วเริ่มดูจากต้นหน้าใหม่ (เดิมค้างตำแหน่งที่เลื่อนไว้ของหน้าก่อน — ผู้ใช้แจ้ง ธ.ค. 2569)
+  // จอเล็ก (แถบแท็บอยู่บน): เลื่อนให้แถบแท็บชิดขอบบน ไม่ต้องเห็นหัวเว็บสีเขียวซ้ำ · จอใหญ่: ขึ้นบนสุด
+  const shell = document.querySelector('.app-shell');   // แถบแท็บติดบน (sticky) จึงวัดจากกล่องที่ครอบแทน
+  const top = window.innerWidth <= 900 && shell ? Math.max(0, Math.round(shell.getBoundingClientRect().top + window.scrollY)) : 0;
+  if(window.scrollY > top) window.scrollTo({top, behavior:'auto'});
 });
 // ลิงก์ตรงไปหน้าย่อย: …/#strategy #annual #masterplan #lineorg #dgarea (#method เปิดหน้าต่างนิยามฯ ดู initMethodModal)
 function activateViewFromHash(){
