@@ -287,6 +287,16 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
   .install-app[hidden]{display:none;}
   .pd-disb-warn{display:block; width:fit-content; margin-top:8px; padding:5px 12px; border-radius:8px; background:#fdecea; border:1px solid #f1b7ad;
     color:#a1311f; font-size:13px; font-weight:600; line-height:1.45;}
+  /* สาเหตุที่ไม่เป็นไปตามเป้าหมาย/แผน + การดำเนินการแก้ไข (หน้ารายละเอียดโครงการ) */
+  .pd-cause{margin-top:10px; padding:8px 12px; border-radius:10px; background:#fff8ec; border:1px solid #f0d9ae; font-size:13px; line-height:1.55;}
+  .pd-cz-n{font-weight:700; color:var(--ink-700, #2b3a33); margin-top:6px;}
+  .pd-cz-n:first-child{margin-top:0;}
+  .pd-cz-r{display:flex; gap:8px; align-items:flex-start; margin-top:3px;}
+  .pd-cz-r > span:last-child{white-space:pre-line; flex:1; min-width:0;}
+  .pd-cz-l{flex:none; padding:0 8px; border-radius:999px; font-size:11.5px; font-weight:700; background:#f6e0b8; color:#8a5a12;}
+  .pd-cz-l.fix{background:rgba(47,122,79,0.14); color:var(--forest-600);}
+  .pd-cz-h{margin-top:12px; font-size:13px; font-weight:700; color:#8a5a12;}
+  .tag-cause{display:inline-block; margin-left:4px; padding:1px 8px; border-radius:999px; font-size:10.5px; font-weight:600; background:#fff1d6; color:#8a5a12; border:1px solid #f0d9ae; white-space:nowrap;}
   #offlineBar{position:sticky; top:0; z-index:9999; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px 12px;
     padding:7px 16px; background:#fff4d6; color:#6b4e00; border-bottom:1px solid #e9cf86; font:500 13px 'Sarabun',sans-serif; text-align:center;}
   #offlineBar button{padding:3px 12px; border:1px solid #c9a33d; border-radius:999px; background:#fff; color:#6b4e00; font:600 12.5px 'Sarabun',sans-serif; cursor:pointer;}
@@ -1276,6 +1286,10 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
   .rp-tbl td{padding:3px 5px; border:1px solid #e3dccb; vertical-align:middle; word-wrap:break-word; overflow-wrap:anywhere;}
   .rp-tbl tbody tr:nth-child(even) td{background:#faf8f2;}
   .rp-tbl tr.rp-total td{background:#f3efe3 !important; font-weight:700;}
+  .rp-tbl tr.rp-cz td{background:#fff8ec !important; font-size:10.5px; line-height:1.5; white-space:pre-line; padding-left:18px;}
+  .rp-czl{display:inline-block; margin-right:6px; padding:0 7px; border-radius:999px; font-size:9.5px; font-weight:700; background:#f6e0b8; color:#8a5a12;}
+  .rp-czl.fix{background:#dcebe2; color:#2f6b47;}
+  .rp-tbl td.rp-pre{white-space:pre-line;}
   .rp-tbl .r{text-align:right;} .rp-tbl .c{text-align:center;}
   .rp-tbl .mono{font-family:'JetBrains Mono',monospace; font-size:9.5px; color:#4d5a52;}
   .rp-tbl .rp-small{font-size:9px; color:#4d5a52; line-height:1.25;}
@@ -2050,6 +2064,7 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
           <dt>ข้อมูล ณ วันที่</dt><dd><b id="mdAsOf">-</b><br>วันตัดยอดผลการดำเนินงาน = วันสิ้นเดือนก่อนเดือนที่ส่งข้อมูลขึ้นแดชบอร์ด และไม่เกินวันสิ้นปีงบประมาณของข้อมูล · ข้อมูลย้อนหลังใช้วันสิ้นเดือนของรอบนั้น</dd>
           <dt>ส่งข้อมูลขึ้นแดชบอร์ดล่าสุด</dt><dd id="mdSynced">-</dd>
           <dt>ข้อมูลย้อนหลัง</dt><dd>เลือกปีงบประมาณและเดือนที่หัวเว็บ เพื่อดูผล ณ สิ้นเดือนนั้น</dd>
+          <dt>สาเหตุและการดำเนินการแก้ไข</dt><dd>หน่วยงานระบุในแบบฟอร์มรายงานผลประจำเดือน สำหรับตัวชี้วัดที่ไม่เป็นไปตามเป้าหมาย และขั้นตอนที่ไม่เป็นไปตามแผน · แสดงเฉพาะของเดือนที่รายงานในรอบที่เลือก (ไม่นำของเดือนก่อนมาแสดงแทน) ในรายละเอียดโครงการ รายงานรายโครงการ และไฟล์ Excel</dd>
         </dl>
       </section>
       <section>
@@ -3021,7 +3036,7 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
         <tr class="prj-row" data-code="${p.code}" tabindex="0" title="กดเพื่อดูรายละเอียดโครงการ">
           <td class="code">${p.code}</td>
           <td class="name">
-            <div class="nm">${p.important ? '<span class="star">★</span>' : ''}${p.name}${p.added ? ` <span class="tag-added"${p.budget_rev ? ` title="ตามแผน${p.budget_rev.edition}"` : ''}>เพิ่มระหว่างปี</span>` : ''}${p.budget_changed ? ` <span class="tag-budget" title="งบตามแผน${p.budget_rev.edition}${p.budget_rev.dateText ? ' (' + p.budget_rev.dateText + ')' : ''}: เดิม ${fmtBaht(p.budget_orig)} → ${fmtBaht(p.budget)} บาท">ปรับงบ</span>` : ''}${p.kpi_changes ? ` <span class="tag-kpi" title="${String(p.kpi_changes.detail).replace(/"/g, '&quot;')}">ปรับตัวชี้วัด</span>` : ''}${(rk => isHighRisk(rk) ? ` <span class="tag-risk" title="สัญญาณเตือน (ปัจจุบัน): ${ewBand(rk.score).label} ${rk.score} (กิจกรรมสำคัญ ${rk.L} × ตัวชี้วัด ${rk.I})${rk.fscore != null ? ' · คาดการณ์สิ้นปี ' + ewBand(rk.fscore).label + ' ' + rk.fscore : ''}">${ewBand(rk.score).label}</span>` : '')(riskEval(p, Number(window.__viewFY || window.LIVE_FISCAL_YEAR), yeData()))}</div>${driverTagHtml(p.code)}
+            <div class="nm">${p.important ? '<span class="star">★</span>' : ''}${p.name}${p.added ? ` <span class="tag-added"${p.budget_rev ? ` title="ตามแผน${p.budget_rev.edition}"` : ''}>เพิ่มระหว่างปี</span>` : ''}${p.budget_changed ? ` <span class="tag-budget" title="งบตามแผน${p.budget_rev.edition}${p.budget_rev.dateText ? ' (' + p.budget_rev.dateText + ')' : ''}: เดิม ${fmtBaht(p.budget_orig)} → ${fmtBaht(p.budget)} บาท">ปรับงบ</span>` : ''}${p.kpi_changes ? ` <span class="tag-kpi" title="${String(p.kpi_changes.detail).replace(/"/g, '&quot;')}">ปรับตัวชี้วัด</span>` : ''}${(rk => isHighRisk(rk) ? ` <span class="tag-risk" title="สัญญาณเตือน (ปัจจุบัน): ${ewBand(rk.score).label} ${rk.score} (กิจกรรมสำคัญ ${rk.L} × ตัวชี้วัด ${rk.I})${rk.fscore != null ? ' · คาดการณ์สิ้นปี ' + ewBand(rk.fscore).label + ' ' + rk.fscore : ''}">${ewBand(rk.score).label}</span>` : '')(riskEval(p, Number(window.__viewFY || window.LIVE_FISCAL_YEAR), yeData()))}${(c => c ? ` <span class="tag-cause" title="หน่วยงานระบุสาเหตุ/การดำเนินการแก้ไขในรอบนี้ ${c.n} รายการ (ดูในรายละเอียดโครงการ)">มีสาเหตุ/การแก้ไข</span>` : '')(causesFor(p.code))}</div>${driverTagHtml(p.code)}
             <div class="strat">${p.strategy || ''}</div>
             <span class="prj-open">ดูรายละเอียด ›</span>
           </td>
@@ -3109,6 +3124,12 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
     // การ์ดตัวชี้วัด: ค่าเป้าหมาย · ผลจริง · % เป้าสะสม · % เป้าทั้งปี — ยังไม่ถึงรอบวัดผล (เป้าสะสมและผลเป็น 0) = "–" / N/A ไม่ใช่ 0% สีแดง
     // โครงการที่ยังไม่เริ่ม (รอตามแผน / รอเริ่มดำเนินการ) แสดงค่าเป็นสีกลาง และติดป้ายระยะของโครงการแทนระดับ วิกฤต
     const waitPh = p.phase === 'wait' || p.phase === 'pending';
+    // สาเหตุที่ไม่เป็นไปตามเป้าหมาย/แผน + การดำเนินการแก้ไข ของเดือนรายงานนี้ (จากแบบฟอร์มหน่วยงาน)
+    const cz = causesFor(p.code, vfy);
+    const czBox = (list, withName) => !list || !list.length ? '' : `<div class="pd-cause">` + list.map(x =>
+      (withName ? `<div class="pd-cz-n">${esc(x.name || '-')}</div>` : '') +
+      (x.cause ? `<div class="pd-cz-r"><span class="pd-cz-l">สาเหตุ</span><span>${esc(x.cause)}</span></div>` : '') +
+      (x.fix ? `<div class="pd-cz-r"><span class="pd-cz-l fix">การแก้ไข</span><span>${esc(x.fix)}</span></div>` : '')).join('') + `</div>`;
     const fmtN = s => { const x = parseNum(s); return x == null ? esc(s || '-') : x.toLocaleString('en-US', { maximumFractionDigits: 2 }); };
     const kBlock = k => { const i = info(k), u = i.unit || '', nd = cumND(k) || p.phase === 'wait';
       const cls = v => nd || waitPh ? ' pd-nd' : pcCls(v);
@@ -3121,7 +3142,8 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
         (nd || waitPh || k.pctCum == null ? '' : `<div class="pd-kwhy">ถึงเดือนนี้ควรได้ <b>${fmtN(k.cumTarget)}</b> ${esc(u)} ทำได้จริง <b>${fmtN(k.actual)}</b> ${esc(u)} = <b>${pct(k.pctCum)}</b> ของเป้าหมายสะสม` +
           (SCH.key === 'tp' && tpLevel(k.pctCum) ? ` → <span class="badge ${statusClass(tpLevel(k.pctCum))}">${tpLevel(k.pctCum)}</span> <span class="pd-kwhy-rule">(เกณฑ์: ≥ 90% ปกติ · 70–&lt;90% เฝ้าระวัง · &lt; 70% วิกฤต)</span>` : '') + `</div>`) +
         (nd ? '' : `<div class="pd-bl"><span>ความสำเร็จเทียบเป้าหมายทั้งปี (${fmtN(k.actual)} / ${fmtN(k.target)} ${esc(u)})</span><b>${pct(k.pctYear)}</b></div>${bar(k.pctYear, waitPh ? 'none' : '')}`) +
-        `<div class="pd-tags">${waitPh ? `<span class="badge ${statusClass(p.status)}">${esc(p.status)}</span>` + (k.completion ? `<span class="badge none">${esc(k.completion)}</span>` : '') : kBadges(k)}</div></div>`; };
+        `<div class="pd-tags">${waitPh ? `<span class="badge ${statusClass(p.status)}">${esc(p.status)}</span>` + (k.completion ? `<span class="badge none">${esc(k.completion)}</span>` : '') : kBadges(k)}</div>` +
+        czBox(cz && cz.kpi[k.code]) + `</div>`; };
     const section = (no, title, list, cum, yr, totalLbl) => {
       if(!list.length) return '';
       const allND = list.every(cumND);
@@ -3158,7 +3180,8 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
         card('ความก้าวหน้าจริง (เทียบแผนสะสม)', actV == null ? '–' : pct(actV), actV == null ? 'ยังไม่ถึงกำหนดตามแผน' : 'ผลสะสม ÷ แผนสะสม (ตามแบบฟอร์มหน่วยงาน)', actV == null || ph === 'pending' ? ' pd-nd' : ' pd-' + actCls) + `</div>` +
       (planV == null ? '' : `<div class="pd-bl"><span>แผนสะสม ${pct(planV)}</span><span>ผลจริง ${pct(actV)}</span></div>${bar(planV, 'pd-plan')}${bar(actV, ph === 'pending' ? 'none' : actCls)}`) +
       `<div class="pd-bl pd-foot"><span>${p.ms_done ? 'ดำเนินการแล้ว ' + esc(p.ms_done) + ' ขั้นตอน' : PH ? PH[2] : ''}</span>${phBadge}</div>` +
-      (startTxt ? `<div class="pd-start">📅 กำหนดเริ่มดำเนินงานตามแผน: <b>${esc(startTxt)}</b></div>` : '') + `</div>`;
+      (startTxt ? `<div class="pd-start">📅 กำหนดเริ่มดำเนินงานตามแผน: <b>${esc(startTxt)}</b></div>` : '') +
+      (cz && cz.plan.length ? `<div class="pd-cz-h">สาเหตุที่ไม่เป็นไปตามแผนและการดำเนินการแก้ไข (${cz.plan.length} ขั้นตอน)</div>` + czBox(cz.plan, true) : '') + `</div>`;
     // สัญญาณเตือนล่วงหน้า: ปัจจุบัน → คาดการณ์สิ้นปี (L กิจกรรมสำคัญ × I ตัวชี้วัด)
     // ความเสี่ยงตามเล่มแผน = ข้อมูลอ้างอิงแยกกล่อง ไม่นำมาเทียบ เพราะส่วนงานประเมินคนละวิธี (ผู้ใช้กำหนด พ.ย. 2569)
     const rkE = riskEval(p, vfy, ye), rk = rkE.book;
@@ -3422,6 +3445,10 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
       'ฉบับแผนที่ใช้': p.budget_rev ? p.budget_rev.edition : '',
       'การปรับตัวชี้วัด': p.kpi_changes ? p.kpi_changes.text : '',
       'ขับเคลื่อนตัวชี้วัดสำคัญ': driverKpisOn(p.code, window.__viewFY || window.LIVE_FISCAL_YEAR).map(x => x.name).join(' / '),
+      ...(c => ({   // สาเหตุ / การแก้ไขของเดือนรายงานนี้ (ชื่อตัวชี้วัด/ขั้นตอนนำหน้า)
+        'สาเหตุที่ไม่เป็นไปตามเป้าหมาย/แผน': causeText(c, 'cause', kpiNameOf),
+        'การดำเนินการแก้ไข': causeText(c, 'fix', kpiNameOf),
+      }))(causesFor(p.code)),
       ...(rk => ({   // สัญญาณเตือน: ปัจจุบัน / คาดการณ์สิ้นปี (L × I) · เล่มแผน = อ้างอิง ประเมินคนละวิธี
         'สัญญาณเตือน (ปัจจุบัน)': rk.score != null ? `${ewLv(rk.score)} L${rk.L}×I${rk.I}` : 'ยังไม่ถึงกำหนด',
         'สัญญาณเตือน (คาดการณ์สิ้นปี)': rk.fscore != null ? `${ewLv(rk.fscore)} L${rk.Lf}×I${rk.If}` : '',
@@ -4129,7 +4156,10 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
     if(p.budget_changed && p.budget_rev) changes.push(`ปรับงบตาม${p.budget_rev.edition || 'แผนปรับปรุง'}${p.budget_rev.dateText ? ' (' + p.budget_rev.dateText + ')' : ''}: ${fmtBaht(p.budget_orig)} → ${fmtBaht(p.budget)} บาท`);
     if(p.kpi_changes && p.kpi_changes.detail) String(p.kpi_changes.detail).split('\n').forEach(t => changes.push('ตัวชี้วัด ' + t));
     const pc = num(p.progress_cum);
-    return { fy, asOf, kpis, yearK, changes,
+    const cz = causesFor(p.code, fy, asOf);
+    kpis.forEach(x => { x.cz = cz && cz.kpi[x.k.code] || []; });
+    return { fy, asOf, kpis, yearK, changes, cz,
+      czPlan: cz ? cz.plan : [],
       disbPct: p.budget > 0 ? (p.disbursed || 0) / p.budget : num(p.disburse_pct),
       remain: p.budget > 0 ? p.budget - (p.disbursed || 0) : null,
       lag: disbLagInfo(p, fy, asOf),
@@ -4684,15 +4714,17 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
           (x.k.cancelled ? `<td colspan="5" class="rp-small">ยกเลิกตามแผนปรับปรุง · ไม่นับในการคำนวณ</td></tr>`
             : `<td class="r">${x.nd ? '–' : fmtN(x.k.cumTarget)}</td><td class="r">${x.nd ? '–' : fmtN(x.k.actual)}</td>` +
               `<td>${x.nd ? '<span class="rp-small">ยังไม่ถึงกำหนด</span>' : bar(x.k.pctCum)}</td><td>${bar(x.k.pctYear)}</td><td class="c">${x.st ? pill(x.st) : '-'}</td></tr>`);
+        // สาเหตุ / การแก้ไขของตัวชี้วัด (เดือนรายงานของรอบที่เลือก) — แถวย่อยใต้ตัวชี้วัด (paginate รับ 1 <tr> ต่อรายการ จึงคืนเป็น array)
+        const kRows = x => [kRow(x)].concat(x.cz.map(c => `<tr class="rp-cz"><td colspan="8">${c.cause ? `<span class="rp-czl">สาเหตุ</span>${esc(c.cause)}` : ''}${c.cause && c.fix ? '<br>' : ''}${c.fix ? `<span class="rp-czl fix">การแก้ไข</span>${esc(c.fix)}` : ''}</td></tr>`));
         const kCols = [['ตัวชี้วัด',30],['หน่วยนับ',8],['เป้าหมายทั้งปี',9,'r'],['เป้าหมายสะสม',9,'r'],['ผลจริงสะสม',9,'r'],['% เทียบเป้าสะสม',13],['% เทียบเป้าทั้งปี',13],['สถานะ',9,'c']];
         const outK = X.kpis.filter(x => !x.oc), ocK = X.kpis.filter(x => x.oc);
         const live = l => l.filter(x => !x.k.cancelled).length;
         const tot = (lbl, l, cum, yr) => live(l) > 1 ? [`<tr class="rp-total"><td>${lbl} (${live(l)} ตัวชี้วัด)</td><td></td><td></td><td></td><td></td><td>${bar(cum)}</td><td>${bar(yr)}</td><td></td></tr>`] : [];
         const hasOut = live(outK) > 0;
         if(outK.length) B.push({kind:'table', title:'01 ผลผลิต (Output)', cols:kCols,
-          rows: outK.map(kRow).concat(tot('รวมผลผลิต', outK, p.progress_pct_cum, p.progress_year))});
+          rows: outK.flatMap(kRows).concat(tot('รวมผลผลิต', outK, p.progress_pct_cum, p.progress_year))});
         if(ocK.length) B.push({kind:'table', title:'02 ผลลัพธ์ (Outcome)', cols:kCols,
-          rows: ocK.map(kRow).concat(tot('รวมผลลัพธ์', ocK, hasOut ? p.progress_pct_cum_oc : p.progress_pct_cum, hasOut ? p.progress_year_oc : p.progress_year))});
+          rows: ocK.flatMap(kRows).concat(tot('รวมผลลัพธ์', ocK, hasOut ? p.progress_pct_cum_oc : p.progress_pct_cum, hasOut ? p.progress_year_oc : p.progress_year))});
         if(!X.kpis.length) B.push({kind:'html', html:'<div class="rp-note">ไม่มีข้อมูลตัวชี้วัดของโครงการนี้ในรอบที่เลือก</div>'});
         // 4 Milestone
         const pc = num(p.progress_cum);
@@ -4702,6 +4734,9 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
           <div><span>เทียบกับแผน</span><b>${esc(X.msVar || '-')}</b></div>
           <div><span>ขั้นตอนที่แล้วเสร็จ</span><b>${esc(p.ms_done || '-')}</b>${X.msStart ? `<div class="rp-sub">เริ่มตามแผน ${esc(X.msStart)}</div>` : ''}</div>
         </div></div>`});
+        if(X.czPlan.length) B.push({kind:'table', title:'สาเหตุที่ไม่เป็นไปตามแผนและการดำเนินการแก้ไข (รายขั้นตอน)',
+          cols:[['ขั้นตอนตามแผน',30],['สาเหตุ',35],['การดำเนินการแก้ไข',35]],
+          rows: X.czPlan.map(c => `<tr><td>${esc(c.name || '-')}</td><td class="rp-pre">${esc(c.cause || '-')}</td><td class="rp-pre">${esc(c.fix || '-')}</td></tr>`)});
         // 5 แนวโน้มรายเดือน
         const tr = (R.trend && R.trend.get(p.code)) || [];
         B.push({kind:'table', title:`04 แนวโน้มรายเดือน ปีงบประมาณ ${per.fiscalYear}`,
@@ -5428,6 +5463,21 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
         {h:'เบิกจ่ายสะสม (บาท)', get:r => r.t.p.disbursed, fmt:F_BAHT},
         {h:'% เบิกจ่าย', get:r => r.t.p.budget > 0 ? (r.t.p.disbursed || 0) / r.t.p.budget : num(r.t.p.disburse_pct), fmt:F_PCT},
       ], tr, {title:`แนวโน้มรายเดือน ปีงบประมาณ ${per.fiscalYear} (ต.ค. ถึงรอบที่เลือก)`, filter:true, freeze:true, freezeCols:1});
+      // สาเหตุที่ไม่เป็นไปตามเป้าหมาย/แผน + การดำเนินการแก้ไข (เดือนรายงานของรอบที่เลือก)
+      const cr = [];
+      XS.forEach(({p, X}) => {
+        X.kpis.forEach(x => x.cz.forEach(c => cr.push({p, type:'ตัวชี้วัด', name:x.name, c})));
+        X.czPlan.forEach(c => cr.push({p, type:'ขั้นตอนตามแผน', name:c.name, c}));
+      });
+      const {ws: w4, row: d0} = newSheet('สาเหตุและการแก้ไข', [12,40,16,44,50,50], TOPICS.project);
+      table(w4, d0, [
+        {h:'รหัสโครงการ', get:r => r.p.code},
+        {h:'ชื่อโครงการ', get:r => r.p.name},
+        {h:'ประเภท', get:r => r.type, align:'center'},
+        {h:'ตัวชี้วัด / ขั้นตอน', get:r => r.name || ''},
+        {h:'สาเหตุที่ไม่เป็นไปตามเป้าหมาย/แผน', get:r => r.c.cause || ''},
+        {h:'การดำเนินการแก้ไข', get:r => r.c.fix || ''},
+      ], cr, {title:`สาเหตุและการดำเนินการแก้ไข (${periodLabel(per)})`, filter:true, freeze:true, freezeCols:1});
     }
 
     const buf = await wb.xlsx.writeBuffer();
@@ -5783,6 +5833,7 @@ const SHEET_SPECS = {
   plan5:     { names:['เป้าหมาย 5 ปี','เป้าหมาย5ปี'],                  required:['ลำดับในแผน'], optional:true },
   drivers:   { names:['โครงการขับเคลื่อน'],                       required:['PRJ_Code'], optional:true },
   budgetRev: { names:['งบประมาณแผนปรับปรุง'],                 required:['PRJ_Code'], optional:true },
+  causes:    { names:['สาเหตุและการแก้ไข'],                    required:['PRJ_Code'], optional:true },
   risk:      { names:['ความเสี่ยงโครงการ'],                  required:['PRJ_Code'], optional:true },
 };
 
@@ -6146,6 +6197,27 @@ function disbLagInfo(p, fy, asOf){
     ? `ไม่มีการรายงานการเบิกจ่ายงบประมาณมาแล้ว ${lag} เดือน (รายงานล่าสุดเดือน ${mName(last)} · เดือนที่รายงาน ${mName(rm)})`
     : lag === 1 ? `ยังไม่มีการรายงานการเบิกจ่ายงบประมาณเดือน ${mName(rm)}`
     : `ยังไม่มีการรายงานการเบิกจ่ายงบประมาณ ${lag} เดือน (${mName(1)} – ${mName(rm)})` };
+}
+// สาเหตุที่ไม่เป็นไปตามเป้าหมาย/แผน + การดำเนินการแก้ไข (ชีต สาเหตุและการแก้ไข, ผู้ใช้ขอ ธ.ค. 2569)
+// ใช้เฉพาะเดือนรายงานของรอบที่ดู (เดือนของวันตัดยอด) ไม่ดึงเดือนเก่ามาแทน → { kpi: {code: [{cause, fix}]}, plan: [{name, cause, fix}], n } หรือ null
+function causesFor(code, fy, asOf){
+  fy = Number(fy || window.__viewFY || window.LIVE_FISCAL_YEAR);
+  const d = asOf || window.__viewAsOf || liveAsOfDate(fy, window.ACP_SYNCED_AT);
+  if(!d || !window.ACP_CAUSES) return null;
+  return window.ACP_CAUSES[fy + '|' + TH_MONTHS[d.getMonth()] + '|' + normCode(code)] || null;
+}
+function kpiNameOf(code, fy){
+  fy = Number(fy || window.__viewFY || window.LIVE_FISCAL_YEAR);
+  const n = window.ACP_KPI_NAMES || {}, i = n[fy + '|' + code] || n['|' + code];
+  return i && i.name ? i.name : code;
+}
+// ข้อความรวมสำหรับ Excel: "ชื่อตัวชี้วัด/ขั้นตอน: ข้อความ" ทีละบรรทัด (which = 'cause' | 'fix')
+function causeText(c, which, kName){
+  if(!c) return '';
+  const out = [];
+  Object.keys(c.kpi).forEach(code => c.kpi[code].forEach(x => { if(x[which]) out.push((kName ? kName(code) : x.name || code) + ': ' + x[which]); }));
+  c.plan.forEach(x => { if(x[which]) out.push('ขั้นตอน ' + (x.name || '-') + ': ' + x[which]); });
+  return out.join('\n');
 }
 function applyTriggerPoint(projects, fy, asOf){
   if(!(Number(fy) >= TP_FROM_FY)) return projects;
@@ -7143,6 +7215,30 @@ function buildBudgetRevisions(rows){
   Object.values(out).forEach(list => list.sort((a, b) => ((a.date ? +a.date : 0) - (b.date ? +b.date : 0)) || (a.order - b.order)));
   return out;
 }
+// ---------- สาเหตุและการแก้ไข (ชีต "สาเหตุและการแก้ไข" ที่เมนูดึงผลจากแบบฟอร์มเขียนให้ทุกเดือน) ----------
+// key = "ปีงบ|เดือนรายงาน|PRJ_Code" → { kpi: {รหัสตัวชี้วัด: [{name, cause, fix}]}, plan: [{name, cause, fix}], n } · อ่านผ่าน causesFor()
+window.ACP_CAUSES = {};
+function buildCauses(rows){
+  const out = {};
+  if(!rows || !rows.length) return out;
+  const fields = (rows.__fields || Object.keys(rows[0])).map(f => String(f).replace(/\s+/g, ' ').trim());
+  const raw = rows.__raw || rows.map(o => fields.map(f => o[f]));
+  const idx = re => fields.findIndex(f => re.test(f));
+  const C = { fy: idx(/^Fiscal_Year|^ปีงบ/i), m: idx(/^เดือน/), prj: idx(/^PRJ_Code/i), type: idx(/^ประเภท/), kpi: idx(/^รหัสตัวชี้วัด|^KPI/i),
+              name: idx(/^ชื่อ/), cause: idx(/^สาเหตุ/), fix: idx(/แก้ไข/) };
+  const txt = v => String(v ?? '').replace(/[ \t]+/g, ' ').trim();
+  raw.forEach(r => {
+    const at = c => c >= 0 ? r[c] : '';
+    const code = normCode(at(C.prj)), fy = parseInt(txt(at(C.fy)).replace(/[^0-9]/g, ''), 10), m = txt(at(C.m));
+    const x = { name: txt(at(C.name)), cause: txt(at(C.cause)), fix: txt(at(C.fix)) };
+    if(!code || isNaN(fy) || !m || (!x.cause && !x.fix)) return;
+    const g = out[fy + '|' + m + '|' + code] = out[fy + '|' + m + '|' + code] || { kpi: {}, plan: [], n: 0 };
+    const k = txt(at(C.kpi));
+    if(k && !/แผน|ขั้นตอน/.test(txt(at(C.type)))) (g.kpi[k] = g.kpi[k] || []).push(x); else g.plan.push(x);
+    g.n++;
+  });
+  return out;
+}
 // ฉบับล่าสุดที่อนุมัติแล้ว ณ asOf (null = ล่าสุดทั้งหมด) · ฉบับที่ไม่ระบุวันที่ถือว่าใช้ได้ทุกรอบของปีนั้น
 function revisedBudget(code, fy, asOf){
   const list = (window.ACP_BUDGET_REV || {})[fy + '|' + code];
@@ -7509,6 +7605,7 @@ async function loadAndRender(){
     console.log('[Dashboard] จำนวนโครงการหลังประมวลผล:', records.length);
     // งบประมาณตามแผนฉบับปรับปรุง (ฉบับล่าสุด) — ฐานของงบรวมและ % เบิกจ่าย
     try{ window.ACP_BUDGET_REV = buildBudgetRevisions(await fetchSheetBySpec('budgetRev')); }catch(bErr){ console.warn('[Dashboard] อ่านงบประมาณแผนปรับปรุงไม่สำเร็จ:', bErr); }
+    try{ window.ACP_CAUSES = buildCauses(await fetchSheetBySpec('causes')); }catch(cErr){ console.warn('[Dashboard] อ่านสาเหตุและการแก้ไขไม่สำเร็จ:', cErr); }
     try{ window.ACP_RISK = buildProjectRisks(await fetchSheetBySpec('risk')); }catch(rErr){ console.warn('[Dashboard] อ่านความเสี่ยงโครงการไม่สำเร็จ:', rErr); }
     applyBudgetRevisions(records, window.LIVE_FISCAL_YEAR, null);
     applyKpiChanges(records);
