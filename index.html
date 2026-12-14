@@ -981,7 +981,7 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
   @page{size:A4 landscape; margin:0;}
   @media print{
     body{background:#fff !important;}
-    body > .page, #reportModal, #cancelModal, #prjModal, #methodModal, #reportStage, #reportChartHolder{display:none !important;}
+    body > .page, #reportModal, #rpPreview, #cancelModal, #prjModal, #methodModal, #reportStage, #reportChartHolder{display:none !important;}
     #printArea{display:block !important;}
     #printArea.legacy{padding:10mm;}
     #printArea.report .rp-page{break-after:page; page-break-after:always;}
@@ -1244,6 +1244,33 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
   .rm-btn:disabled{opacity:.55; cursor:wait;}
   .rm-spin{width:13px; height:13px; border:2px solid currentColor; border-right-color:transparent; border-radius:50%; display:inline-block; animation:spin .7s linear infinite;}
   @media (max-width:560px){ .rm-row{grid-template-columns:1fr;} .rm-btn{flex:1 1 auto; justify-content:center;} .rm-btn.ghost{margin-right:0;} }
+  /* สไลด์รายไตรมาสเสนอ คกก.กยท. (ผู้ใช้ขอ ธ.ค. 2569) */
+  .rm-slides{margin:14px 0 4px; padding:12px 14px; border:1px dashed var(--forest-600); border-radius:12px; background:var(--latex-50); display:flex; gap:12px; align-items:center; flex-wrap:wrap;}
+  .rm-slides > div{flex:1 1 320px; font-size:12.5px; color:var(--ink-600); line-height:1.5;}
+  .rm-slides b{display:block; font-family:'Kanit',sans-serif; font-size:14px; color:var(--forest-900); font-weight:600;}
+  /* พรีวิวก่อนดาวน์โหลด (ผู้ใช้ขอ ธ.ค. 2569) */
+  #rpPreview{z-index:1100;}
+  .pv-dialog{max-width:1240px; display:flex; flex-direction:column; height:calc(100vh - 32px);}
+  .pv-tabs{display:flex; gap:6px; flex-wrap:wrap; padding:10px 26px 0;}
+  .pv-tabs button{font-family:'Sarabun',sans-serif; font-size:13px; font-weight:600; border:1px solid var(--line); background:#fff; color:var(--ink-600); border-radius:999px; padding:6px 14px; cursor:pointer;}
+  .pv-tabs button.on{background:var(--forest-800); border-color:var(--forest-800); color:#fff;}
+  .pv-body{flex:1 1 auto; overflow:auto; padding:16px 26px; background:#e9e6dc;}
+  .pv-pw{margin:0 auto 14px; box-shadow:0 2px 10px rgba(0,0,0,0.18); background:#fff; overflow:hidden; position:relative;}
+  .pv-pw > *{transform-origin:top left; position:absolute; left:0; top:0;}
+  .pv-no{text-align:center; font-size:11.5px; color:var(--ink-400); margin:-8px 0 14px;}
+  .pv-sheet{background:#fff; border-radius:10px; padding:12px 14px; margin-bottom:14px; box-shadow:0 1px 4px rgba(0,0,0,0.1);}
+  .pv-sheet h4{margin:0 0 8px; font-family:'Kanit',sans-serif; font-size:14px; color:var(--forest-900);}
+  .pv-sheet h4 span{font-family:'Sarabun',sans-serif; font-weight:400; font-size:12px; color:var(--ink-400); margin-left:6px;}
+  .pv-sheet .pv-x{overflow:auto; max-height:340px;}
+  .pv-sheet table{border-collapse:collapse; font-size:11.5px; min-width:100%;}
+  .pv-sheet td{border:1px solid var(--latex-200); padding:3px 6px; white-space:nowrap; max-width:320px; overflow:hidden; text-overflow:ellipsis; vertical-align:top;}
+  .pv-sheet tr:nth-child(-n+3) td{background:var(--latex-50); font-weight:600;}
+  /* สไลด์ 16:9 (1280×720px = 13.333×7.5 นิ้ว ที่ 96px/นิ้ว) — ใช้ทั้งพรีวิว */
+  .sl{width:1280px; height:720px; position:relative; overflow:hidden; font-family:'Sarabun',sans-serif; color:#1b2420; background:#f6f4ec;}
+  .sl > *{position:absolute; box-sizing:border-box;}
+  .sl .st{display:flex; flex-direction:column; white-space:pre-wrap; line-height:1.3; overflow:hidden;}
+  .sl table{border-collapse:collapse; table-layout:fixed;}
+  .sl td{border:1px solid #c9d3cc; padding:4px 8px; vertical-align:middle; white-space:pre-wrap; line-height:1.3; overflow:hidden;}
 
   /* ================= หน้ารายงาน (A4 แนวนอน) ================= */
   #reportChartHolder{position:fixed; left:-12000px; top:0; width:1200px; pointer-events:none;}
@@ -2241,7 +2268,11 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
           <label class="rm-check" hidden><!-- ซ่อนหัวข้อความเสี่ยงไว้ก่อน (ผู้ใช้ขอ พ.ย. 2569) --><input type="checkbox" name="rmTopic" value="risk"><span><b>8. สัญญาณเตือนล่วงหน้า</b><small>ระดับปัจจุบันและคาดการณ์สิ้นปี (กิจกรรมสำคัญ × ตัวชี้วัด) · โครงการที่ต้องจับตา</small></span></label>
         </div>
       </div>
-      <div class="rm-orient"><span class="pg"></span> รูปแบบหน้า: กระดาษ A4 แนวนอน (Landscape) ทั้ง PDF และ Excel</div>
+      <div class="rm-orient"><span class="pg"></span> รูปแบบหน้า: กระดาษ A4 แนวนอน (Landscape) ทั้ง PDF และ Excel · กดดาวน์โหลดแล้วจะแสดงตัวอย่างให้ตรวจก่อนยืนยัน</div>
+      <div class="rm-slides">
+        <div><b>🎞️ สไลด์รายไตรมาสเสนอ คกก.กยท.</b>ใช้รอบข้อมูลที่เลือกด้านบน (ไม่ต้องเลือกหัวข้อ) · ภาพรวมตามแผน/ไม่ตามแผนรายยุทธศาสตร์ · โครงการสถานะวิกฤต (รายชื่อ + รายโครงการพร้อมสาเหตุ) · ผลตัวชี้วัดที่สำคัญ · ประเด็นเสนอ — ไฟล์ PowerPoint (.pptx) นำเข้า Canva แก้ไขต่อได้</div>
+        <button type="button" class="rm-btn" id="rmSlides">🎞️ สร้างสไลด์</button>
+      </div>
     </div>
     <div class="rm-foot">
       <div class="rm-status" id="rmStatus" aria-live="polite"></div>
@@ -2249,6 +2280,19 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
       <button type="button" class="rm-btn" id="rmExcel">📊 ดาวน์โหลด Excel</button>
       <button type="button" class="rm-btn" id="rmBoth" title="สร้าง Excel แล้วต่อด้วย PDF จากหัวข้อและรอบข้อมูลเดียวกัน">📦 ทั้ง Excel + PDF</button>
       <button type="button" class="rm-btn primary" id="rmPdf">📄 ดาวน์โหลด PDF</button>
+    </div>
+  </div>
+</div>
+<!-- พรีวิวก่อนดาวน์โหลด (PDF / Excel / สไลด์) — ผู้ใช้ขอ ธ.ค. 2569 -->
+<div id="rpPreview" class="rm-backdrop" hidden>
+  <div class="rm-dialog pv-dialog" role="dialog" aria-modal="true" aria-labelledby="pvTitle">
+    <div class="rm-head"><div><h2 id="pvTitle">ตัวอย่างก่อนดาวน์โหลด</h2><p id="pvSub"></p></div></div>
+    <div class="pv-tabs" id="pvTabs"></div>
+    <div class="pv-body" id="pvBody"></div>
+    <div class="rm-foot">
+      <div class="rm-status" id="pvStatus" aria-live="polite"></div>
+      <button type="button" class="rm-btn ghost" id="pvBack">← กลับไปแก้ไข</button>
+      <button type="button" class="rm-btn primary" id="pvGo">ยืนยันดาวน์โหลด</button>
     </div>
   </div>
 </div>
@@ -3997,6 +4041,8 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
     exceljs:     'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js',
     html2canvas: 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
     jspdf:       'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+    // สร้างไฟล์ PowerPoint (สไลด์เสนอ คกก.) — ไม่มีบน cdnjs จึงใช้ jsDelivr (sw.js เก็บสำเนาไว้ด้วย)
+    pptx:        'https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js',
   };
   const TOPICS = {
     exec:       'สรุปผู้บริหาร',
@@ -4911,32 +4957,36 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
   }
 
   // ---------- PDF ----------
-  async function exportPdf(){
-    const job = await prepare();
-    setStatus('กำลังโหลดเครื่องมือสร้าง PDF...');
-    await Promise.all([loadScript(LIBS.html2canvas), loadScript(LIBS.jspdf)]);
+  // จัดหน้ารายงานลง #reportStage (ค้างไว้จนกว่าจะบันทึกหรือปิดพรีวิว — clearStage)
+  async function buildPdfPages(job){
     setStatus('กำลังจัดหน้ารายงาน...');
     const stage = document.getElementById('reportStage');
     stage.classList.add('active');
-    try{
-      const pages = paginate(buildBlocks(job.R, job.topics, job.charts, job.per), stage, job.meta);
-      await waitImages(stage);
-      const { jsPDF } = window.jspdf;
-      const pdf = new jsPDF({orientation:'landscape', unit:'mm', format:'a4', compress:true});
-      pdf.setProperties({title: REPORT_TITLE + ' — ' + job.meta.label, creator:'ACP Dashboard'});
-      for(let i=0;i<pages.length;i++){
-        setStatus(`กำลังสร้าง PDF หน้า ${i+1} / ${pages.length}...`);
-        await nextFrame();
-        const canvas = await html2canvas(pages[i].el, {scale:1.6, backgroundColor:'#ffffff', useCORS:true, logging:false, scrollX:0, scrollY:0, windowWidth:1400});
-        if(i>0) pdf.addPage('a4','landscape');
-        pdf.addImage(canvas.toDataURL('image/jpeg', 0.85), 'JPEG', 0, 0, 297, 210, undefined, 'FAST');
-      }
-      saveBlob(pdf.output('blob'), job.fileBase + '.pdf');
-      setStatus(`✓ สร้าง PDF สำเร็จ (${pages.length} หน้า)`, 'ok');
-    } finally {
-      stage.classList.remove('active');
-      stage.innerHTML = '';
+    const pages = paginate(buildBlocks(job.R, job.topics, job.charts, job.per), stage, job.meta);
+    await waitImages(stage);
+    return pages;
+  }
+  function clearStage(){
+    const stage = document.getElementById('reportStage');
+    stage.classList.remove('active');
+    stage.innerHTML = '';
+  }
+  async function savePdf(job, pages, st){
+    st = st || setStatus;
+    st('กำลังโหลดเครื่องมือสร้าง PDF...');
+    await Promise.all([loadScript(LIBS.html2canvas), loadScript(LIBS.jspdf)]);
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({orientation:'landscape', unit:'mm', format:'a4', compress:true});
+    pdf.setProperties({title: REPORT_TITLE + ' — ' + job.meta.label, creator:'ACP Dashboard'});
+    for(let i=0;i<pages.length;i++){
+      st(`กำลังสร้าง PDF หน้า ${i+1} / ${pages.length}...`);
+      await nextFrame();
+      const canvas = await html2canvas(pages[i].el, {scale:1.6, backgroundColor:'#ffffff', useCORS:true, logging:false, scrollX:0, scrollY:0, windowWidth:1400});
+      if(i>0) pdf.addPage('a4','landscape');
+      pdf.addImage(canvas.toDataURL('image/jpeg', 0.85), 'JPEG', 0, 0, 297, 210, undefined, 'FAST');
     }
+    saveBlob(pdf.output('blob'), job.fileBase + '.pdf');
+    return `สร้าง PDF สำเร็จ (${pages.length} หน้า)`;
   }
   function waitImages(root){
     return Promise.all(Array.from(root.querySelectorAll('img')).map(img=> img.complete ? (img.decode ? img.decode().catch(()=>{}) : null) : new Promise(r=>{ img.onload = img.onerror = r; })));
@@ -4961,8 +5011,12 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
   }
 
   // ---------- Excel ----------
-  async function exportExcel(){
-    const job = await prepare();
+  async function saveExcel(job, wb){
+    const buf = await wb.xlsx.writeBuffer();
+    saveBlob(new Blob([buf], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}), job.fileBase + '.xlsx');
+    return `สร้าง Excel สำเร็จ (${wb.worksheets.length} ชีต)`;
+  }
+  async function buildExcel(job){
     setStatus('กำลังโหลดเครื่องมือสร้าง Excel...');
     await loadScript(LIBS.exceljs);
     setStatus('กำลังสร้างไฟล์ Excel...');
@@ -5502,10 +5556,7 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
       ], cr, {title:`สาเหตุและการดำเนินการแก้ไข (${periodLabel(per)})`, filter:true, freeze:true, freezeCols:1});
     }
 
-    const buf = await wb.xlsx.writeBuffer();
-    const blob = new Blob([buf], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
-    saveBlob(blob, job.fileBase + '.xlsx');
-    setStatus(`✓ สร้าง Excel สำเร็จ (${wb.worksheets.length} ชีต)`, 'ok');
+    return wb;
   }
 
   // ---------- UI ----------
@@ -5624,13 +5675,399 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
   }
   function closeModal(){ document.getElementById('reportModal').hidden = true; }
 
-  // ดาวน์โหลดทั้ง 2 แบบ: Excel ก่อน (เร็ว) แล้ว PDF — เบราว์เซอร์อาจถามครั้งแรกว่าอนุญาตให้ดาวน์โหลดหลายไฟล์หรือไม่
-  async function exportBoth(){
-    await exportExcel();
-    const xl = document.getElementById('rmStatus').textContent.replace(/^✓\s*/, '');
-    await exportPdf();
-    const pd = document.getElementById('rmStatus').textContent.replace(/^✓\s*/, '');
-    setStatus(`✓ ${xl} และ ${pd} — ถ้าได้ไฟล์เดียว ให้กดอนุญาตการดาวน์โหลดหลายไฟล์ที่แถบที่อยู่ของเบราว์เซอร์`, 'ok');
+  // ---------- พรีวิวก่อนดาวน์โหลด (ผู้ใช้ขอ ธ.ค. 2569) ----------
+  // kind: 'pdf' | 'excel' | 'both' → สร้างไฟล์ไว้ก่อน แสดงตัวอย่าง แล้วดาวน์โหลดเมื่อกดยืนยัน
+  let PV = null;
+  const pvStatus = (msg, kind) => { const el = document.getElementById('pvStatus'); el.textContent = msg || ''; el.className = 'rm-status' + (kind ? ' ' + kind : ''); };
+  // ย่อหน้ากระดาษ/สไลด์ให้พอดีความกว้างพรีวิว (สำเนาของหน้าจริง — หน้าจริงใน #reportStage ใช้สร้าง PDF)
+  function pvScaled(el, w, h){
+    const body = document.getElementById('pvBody');
+    const s = Math.min(0.92, Math.max(0.25, (body.clientWidth - 56) / w));
+    const wrap = document.createElement('div');
+    wrap.className = 'pv-pw';
+    wrap.style.width = Math.round(w * s) + 'px'; wrap.style.height = Math.round(h * s) + 'px';
+    el.style.transform = `scale(${s})`;
+    wrap.appendChild(el);
+    return wrap;
+  }
+  function pvCloneNode(src){
+    const c = src.cloneNode(true);
+    const a = src.querySelectorAll('canvas'), b = c.querySelectorAll('canvas');
+    a.forEach((cv, i) => { try{ const img = document.createElement('img'); img.src = cv.toDataURL(); img.style.cssText = cv.style.cssText; img.width = cv.width; img.height = cv.height; b[i].replaceWith(img); }catch(e){} });
+    return c;
+  }
+  function pvPdfTab(pages){
+    return { label: `PDF (${pages.length} หน้า)`, render(body){
+      pages.forEach((p, i) => { body.appendChild(pvScaled(pvCloneNode(p.el), 1122, 793)); const n = document.createElement('div'); n.className = 'pv-no'; n.textContent = `หน้า ${i + 1} / ${pages.length}`; body.appendChild(n); });
+    } };
+  }
+  function pvCellText(v){
+    if(v == null) return '';
+    if(v instanceof Date) return v.toLocaleDateString('th-TH');
+    if(typeof v === 'object'){
+      if(v.richText) return v.richText.map(t => t.text).join('');
+      if('result' in v) return pvCellText(v.result);
+      if(v.text) return String(v.text);
+      if(v.formula) return '';
+    }
+    if(typeof v === 'number') return Math.abs(v) < 10 && v % 1 ? (v * 100).toFixed(1) + '%' : v.toLocaleString('th-TH', {maximumFractionDigits: 2});
+    return String(v);
+  }
+  function pvExcelTab(wb){
+    return { label: `Excel (${wb.worksheets.length} ชีต)`, render(body){
+      wb.worksheets.forEach(ws => {
+        const box = document.createElement('div');
+        box.className = 'pv-sheet';
+        const rows = [];
+        const n = Math.min(ws.rowCount, 18);
+        for(let r = 1; r <= n; r++){
+          const vals = ws.getRow(r).values || [];
+          rows.push('<tr>' + Array.from({length: Math.min(ws.columnCount, 14)}, (_, i) => `<td>${esc(pvCellText(vals[i + 1]))}</td>`).join('') + '</tr>');
+        }
+        box.innerHTML = `<h4>📄 ${esc(ws.name)}<span>${ws.rowCount} แถว · ${ws.columnCount} คอลัมน์${ws.rowCount > n ? ` · แสดง ${n} แถวแรก` : ''}</span></h4><div class="pv-x"><table>${rows.join('')}</table></div>`;
+        body.appendChild(box);
+      });
+    } };
+  }
+  function openPreview(o){
+    PV = o;
+    document.getElementById('pvTitle').textContent = o.title || 'ตัวอย่างก่อนดาวน์โหลด';
+    document.getElementById('pvSub').textContent = o.sub || '';
+    document.getElementById('pvGo').textContent = o.goLabel || 'ยืนยันดาวน์โหลด';
+    document.getElementById('pvGo').disabled = false; document.getElementById('pvBack').disabled = false;
+    const tabs = document.getElementById('pvTabs'), body = document.getElementById('pvBody');
+    document.getElementById('rpPreview').hidden = false;
+    const show = i => {
+      tabs.querySelectorAll('button').forEach((b, j) => b.classList.toggle('on', j === i));
+      body.innerHTML = ''; body.scrollTop = 0;
+      o.tabs[i].render(body);
+    };
+    tabs.innerHTML = o.tabs.length > 1 ? o.tabs.map((t, i) => `<button type="button" data-i="${i}">${esc(t.label)}</button>`).join('') : '';
+    tabs.onclick = e => { const b = e.target.closest('button[data-i]'); if(b) show(Number(b.dataset.i)); };
+    show(0);
+    pvStatus(o.note || 'ตรวจความถูกต้อง แล้วกด "ยืนยันดาวน์โหลด" · กด "กลับไปแก้ไข" เพื่อเปลี่ยนหัวข้อหรือรอบข้อมูล');
+  }
+  function closePreview(){
+    document.getElementById('rpPreview').hidden = true;
+    document.getElementById('pvBody').innerHTML = '';
+    if(PV && PV.cleanup) PV.cleanup();
+    PV = null;
+  }
+  async function pvConfirm(){
+    if(!PV) return;
+    const go = document.getElementById('pvGo'), back = document.getElementById('pvBack');
+    go.disabled = back.disabled = true;
+    const old = go.innerHTML; go.innerHTML = '<span class="rm-spin"></span> กำลังสร้างไฟล์...';
+    try{
+      const msg = await PV.go(pvStatus);
+      closePreview();
+      setStatus('✓ ' + msg, 'ok');
+    }catch(e){
+      console.error(e); pvStatus('✕ ' + (e && e.message ? e.message : String(e)), 'err');
+      go.disabled = back.disabled = false;
+    }finally{ go.innerHTML = old; }
+  }
+  async function previewReport(kind){
+    const job = await prepare();
+    const wantX = kind !== 'pdf', wantP = kind !== 'excel';
+    let wb = null, pages = null;
+    try{
+      wb = wantX ? await buildExcel(job) : null;
+      pages = wantP ? await buildPdfPages(job) : null;
+    }catch(e){ clearStage(); throw e; }
+    const tabs = [];
+    if(pages) tabs.push(pvPdfTab(pages));
+    if(wb) tabs.push(pvExcelTab(wb));
+    setStatus('');
+    openPreview({
+      title: 'ตัวอย่างรายงานก่อนดาวน์โหลด',
+      sub: `ปีงบประมาณ ${job.meta.fy} · ${job.meta.label} · ${job.topics.map(t => TOPICS[t]).join(' · ')}`,
+      goLabel: kind === 'both' ? '📦 ยืนยันดาวน์โหลด Excel + PDF' : kind === 'excel' ? '📊 ยืนยันดาวน์โหลด Excel' : '📄 ยืนยันดาวน์โหลด PDF',
+      tabs,
+      cleanup: clearStage,
+      async go(st){
+        const out = [];
+        if(wb) out.push(await saveExcel(job, wb));
+        if(pages) out.push(await savePdf(job, pages, st));
+        // ดาวน์โหลด 2 ไฟล์: เบราว์เซอร์อาจถามครั้งแรกว่าอนุญาตให้ดาวน์โหลดหลายไฟล์หรือไม่
+        return out.join(' และ ') + (out.length > 1 ? ' — ถ้าได้ไฟล์เดียว ให้กดอนุญาตการดาวน์โหลดหลายไฟล์ที่แถบที่อยู่ของเบราว์เซอร์' : '');
+      },
+    });
+  }
+
+  // ===================================================================
+  // สไลด์รายไตรมาสเสนอ คกก.กยท. (ผู้ใช้ขอ ธ.ค. 2569, ตามตัวอย่าง "ผลการดำเนินงานตามแผนปฏิบัติการ ประจำปี 2569 ณ ไตรมาสที่ 4")
+  // ไฟล์ .pptx (PptxGenJS) ให้นำเข้า Canva / PowerPoint แก้ไขต่อได้ · โครงสร้างสไลด์ชุดเดียว วาดได้ 2 แบบ: HTML (พรีวิว) และ pptx
+  // หน่วยเป็นนิ้ว บนสไลด์ 16:9 ขนาด 13.333 × 7.5 นิ้ว · ไม่เป็นไปตามแผน = สถานะวิกฤต (ปีงบ 2569 = ต้องปรับปรุง · รอบสิ้นปี = ไม่บรรลุเป้าหมาย; ผู้ใช้เลือก ธ.ค. 2569)
+  // ===================================================================
+  const SL = { forest:'14331F', green:'2E7D4F', slate:'2C4A5A', gold:'E3B55B', bg:'F6F4EC', ink:'1B2420', muted:'6B7A71', red:'B5533C', line:'C9D3CC', white:'FFFFFF',
+    rowOk:'CDEBDD', rowBad:'F2D3D0', rowWait:'EFE6C2', head:'26332C', soft:'E8EFE9' };
+  const SL_H = 'Kanit', SL_B = 'Sarabun';
+  function slideDeck(per){
+    const P = projectsForPeriod(per);
+    if(!P.length) throw new Error('ไม่พบข้อมูลโครงการในรอบที่เลือก');
+    SCHr = statusScheme(per.fiscalYear);
+    YE = isYearEndPeriod(per);
+    const fy = per.fiscalYear, asOf = periodAsOf(per);
+    const q = asOf ? fiscalQuarter(asOf) : null;
+    const qEnd = asOf && [11, 2, 5, 8].includes(asOf.getMonth());
+    const qTxt = q ? (qEnd ? `ณ ไตรมาสที่ ${q}` : `ไตรมาสที่ ${q} (ข้อมูล ณ ${fmtThaiDate(asOf)})`) : periodLabel(per);
+    const logo = ((document.querySelector('.brand-mark img') || {}).src || '');
+    const poor = p => YE ? hS(p) === YE_FAIL : sch().poor.includes(hS(p));
+    const poorLbl = YE ? YE_FAIL : sch().poor[0];
+    const S = [];
+    const header = (title, sub) => {
+      const a = [{t:'rect', x:0, y:0, w:13.333, h:0.12, fill:SL.forest}];
+      if(logo) a.push({t:'img', x:0.35, y:0.3, w:0.85, h:0.85, data:logo});
+      a.push({t:'text', x:1.4, y:0.3, w:10.5, h:sub ? 0.62 : 0.85, text:title, font:SL_H, size:sub ? 26 : 28, bold:true, color:SL.forest, align:'center', valign:'middle'});
+      if(sub) a.push({t:'text', x:1.4, y:0.9, w:10.5, h:0.4, text:sub, font:SL_H, size:17, color:SL.green, align:'center', valign:'middle'});
+      return a;
+    };
+    const foot = n => ({t:'text', x:0.4, y:7.08, w:12.5, h:0.3, text:`แผนปฏิบัติการ การยางแห่งประเทศไทย ปีงบประมาณ ${fy} · ${qTxt} · กองประเมินผล ฝ่ายยุทธศาสตร์องค์กร`, font:SL_B, size:9, color:SL.muted, align:'left'});
+
+    // 1) ปก
+    S.push({ bg:SL.bg, els:[
+      {t:'rect', x:0, y:0, w:0.22, h:7.5, fill:SL.forest},
+      ...(logo ? [{t:'img', x:0.7, y:0.5, w:1.15, h:1.15, data:logo}] : []),
+      {t:'text', x:0.7, y:2.1, w:7.6, h:1.9, text:`ผลการดำเนินงานตามแผน\nปฏิบัติการ ประจำปี ${fy}`, font:SL_H, size:40, bold:true, color:SL.forest, valign:'top'},
+      {t:'rect', x:0.75, y:4.32, w:0.26, h:0.26, fill:SL.forest, round:true},
+      {t:'rect', x:1.0, y:4.42, w:6.6, h:0.06, fill:SL.forest},
+      {t:'text', x:0.7, y:4.7, w:7.6, h:0.7, text:qTxt, font:SL_H, size:28, bold:true, color:SL.green},
+      {t:'text', x:0.7, y:5.6, w:4.8, h:0.55, text:'ฝ่ายยุทธศาสตร์องค์กร กองประเมินผล', font:SL_H, size:15, color:SL.white, fill:SL.green, align:'center', valign:'middle', round:true},
+      {t:'rect', x:8.7, y:0.7, w:4.0, h:6.1, fill:SL.white, line:SL.line, round:true},
+      {t:'text', x:9.0, y:1.1, w:3.4, h:0.9, text:'แผนปฏิบัติการ', font:SL_H, size:28, bold:true, color:SL.forest},
+      {t:'text', x:9.0, y:1.95, w:3.4, h:0.9, text:`ประจำปีงบประมาณ ${fy}\nของการยางแห่งประเทศไทย`, font:SL_H, size:14, color:SL.green},
+      {t:'rect', x:9.0, y:3.1, w:3.4, h:2.0, fill:SL.soft, round:true},
+      {t:'text', x:9.0, y:3.1, w:3.4, h:2.0, text:'(ใส่ภาพปกใน Canva)', font:SL_B, size:12, color:SL.muted, align:'center', valign:'middle'},
+      {t:'text', x:9.0, y:5.3, w:3.4, h:0.9, text:String(fy), font:SL_H, size:44, bold:true, color:SL.forest, align:'right', valign:'middle'},
+      {t:'text', x:9.0, y:6.15, w:3.4, h:0.4, text:'ฝ่ายยุทธศาสตร์องค์กร', font:SL_B, size:11, color:SL.ink, align:'right'},
+    ]});
+
+    // 2) ภาพรวม: ตามแผน / ไม่ตามแผน รายยุทธศาสตร์ + สัดส่วนรวม
+    const strat = {};
+    (CTX.STRATEGIES || []).forEach(s => strat[s.code] = {code:s.code, name:s.name, n:0, bad:0});
+    P.forEach(p => { const k = p.strategy_code || '__none__'; const g = strat[k] || (strat[k] = {code:k, name:p.strategy || 'ไม่ระบุยุทธศาสตร์', n:0, bad:0}); g.n++; if(poor(p)) g.bad++; });
+    const G = Object.values(strat).filter(g => g.n);
+    const stNo = g => { const m = String(g.code).match(/(\d+)\s*$/); return m ? 'ยุทธศาสตร์ที่ ' + Number(m[1]) : g.name; };
+    const bad = P.filter(poor).sort(byCode), nAll = P.length;
+    const r1 = v => Math.round(v * 10) / 10;
+    S.push({ bg:SL.bg, els:[
+      ...header(`ผลการดำเนินงานตามแผนปฏิบัติการ ประจำปี ${fy}`, qTxt),
+      {t:'rect', x:0.45, y:1.55, w:7.6, h:5.3, fill:SL.white, line:SL.slate, round:true},
+      {t:'bars', x:0.65, y:1.75, w:7.2, h:4.75, cats:G.map(stNo),
+        series:[{name:'ตามแผน', color:SL.slate, values:G.map(g => r1((g.n - g.bad) / g.n * 100))},
+                {name:'ไม่ตามแผน', color:SL.gold, values:G.map(g => r1(g.bad / g.n * 100))}]},
+      {t:'text', x:0.65, y:6.45, w:7.2, h:0.35, text:G.map(g => `${stNo(g)}: ${g.n - g.bad}/${g.n}`).join(' · '), font:SL_B, size:10, color:SL.muted, align:'center'},
+      {t:'rect', x:8.35, y:1.55, w:4.55, h:5.3, fill:SL.white, line:SL.slate, round:true},
+      {t:'text', x:8.45, y:1.65, w:4.35, h:0.45, text:'ระดับความสำเร็จในภาพรวม (ร้อยละ)', font:SL_H, size:15, color:SL.ink, align:'center'},
+      {t:'pie', x:8.65, y:2.2, w:3.95, h:3.6, labels:['ตามแผน', 'ไม่ตามแผน'], values:[r1((nAll - bad.length) / nAll * 100), r1(bad.length / nAll * 100)], colors:[SL.slate, SL.gold]},
+      {t:'text', x:8.45, y:5.85, w:4.35, h:0.9, text:`ตามแผน ${nAll - bad.length} โครงการ · ไม่ตามแผน ${bad.length} โครงการ\nจากทั้งหมด ${nAll} โครงการ`, font:SL_H, size:13, color:SL.ink, align:'center', valign:'middle'},
+      {t:'text', x:0.45, y:6.9, w:12.45, h:0.35, text: YE ? `ไม่ตามแผน = ไม่บรรลุเป้าหมายทั้งปี (ผลสิ้นปี) · ตามแผน = บรรลุเป้าหมาย`
+        : sch().key === 'tp' ? `ไม่ตามแผน = สถานะวิกฤตตามเกณฑ์ Trigger Point (ผลเทียบแผนสะสม หรือผลเทียบเป้าหมายสะสม < 70%) · ตามแผน = โครงการอื่นทั้งหมด รวมโครงการที่ยังไม่ถึงกำหนดดำเนินการ`
+        : `ไม่ตามแผน = สถานะ "${poorLbl}" · ตามแผน = โครงการอื่นทั้งหมด`, font:SL_B, size:10, color:SL.muted, align:'left'},
+    ]});
+
+    // 3) รายชื่อโครงการที่ไม่เป็นไปตามแผน (11 แถวต่อสไลด์)
+    const per11 = 11, nPg = Math.max(1, Math.ceil(bad.length / per11));
+    for(let pg = 0; pg < nPg; pg++){
+      const part = bad.slice(pg * per11, pg * per11 + per11);
+      const rows = [[{text:'โครงการ', fill:SL.head, color:SL.white, bold:true, align:'center'}, {text:'ส่วนงานที่รับผิดชอบ', fill:SL.head, color:SL.white, bold:true, align:'center'}]];
+      part.forEach((p, i) => rows.push([{text:`${pg * per11 + i + 1}. ${p.name}`}, {text:p.owner || '-', align:'center'}]));
+      if(!bad.length) rows.push([{text:'ไม่มีโครงการที่ไม่เป็นไปตามแผนในรอบนี้', align:'center'}, {text:'-', align:'center'}]);
+      S.push({ bg:SL.bg, els:[
+        ...header(`โครงการที่ไม่เป็นไปตามแผน ${bad.length} โครงการ${nPg > 1 ? ` (${pg + 1}/${nPg})` : ''}`),
+        {t:'table', x:0.45, y:1.4, w:12.45, colW:[10.2, 2.25], rows, size:12, rowH:0.46},
+        foot(),
+      ]});
+    }
+
+    // 4) รายโครงการ (ตัวชี้วัด 5 ตัวต่อสไลด์) + สาเหตุ / การแก้ไข ของเดือนรายงาน
+    const names = window.ACP_KPI_NAMES || {};
+    const kInfo = code => names[fy + '|' + code] || names['|' + code] || {};
+    const fmtN = s => { const x = parseNum(s); return x == null ? (s || '-') : x.toLocaleString('en-US', {maximumFractionDigits: 2}); };
+    const pctT = v => v == null ? '-' : (v * 100).toFixed(1) + '%';
+    const clip = (s, n) => s.length > n ? s.slice(0, n - 1) + '…' : s;
+    bad.forEach(p => {
+      const ks = (p.kpis || []).filter(k => !k.cancelled);
+      const cz = causesFor(p.code, fy, asOf);
+      const czK = [], czF = [];
+      if(cz){
+        Object.keys(cz.kpi).forEach(c => cz.kpi[c].forEach(x => { if(x.cause) czK.push(`${kInfo(c).name || c}: ${x.cause}`); if(x.fix) czF.push(`${kInfo(c).name || c}: ${x.fix}`); }));
+        causeSorted(cz.plan).filter(causeBehind).forEach(x => { if(x.cause) czK.push(`ขั้นตอน ${x.name || '-'}: ${x.cause}`); if(x.fix) czF.push(`ขั้นตอน ${x.name || '-'}: ${x.fix}`); });
+      }
+      const czTxt = (czK.length ? 'สาเหตุ : ' + clip(czK.join('\n'), 520) : 'สาเหตุ : หน่วยงานยังไม่ได้ระบุในแบบฟอร์มของเดือนที่รายงาน') +
+        (czF.length ? '\nการดำเนินการแก้ไข : ' + clip(czF.join('\n'), 360) : '');
+      const chunks = [];
+      for(let i = 0; i < Math.max(1, ks.length); i += 5) chunks.push(ks.slice(i, i + 5));
+      chunks.forEach((part, ci) => {
+        const hd = {fill:SL.slate, color:SL.white, bold:true, align:'center'};
+        const rows = [[{text:`โครงการ : ${p.name}\nส่วนงาน : ${p.owner || '-'}`, fill:SL.slate, color:SL.white, bold:true, size:13}, {text:'เป้าหมายทั้งปี', ...hd}, {text:'เป้าหมายสะสม', ...hd}, {text:'ผลการดำเนินงาน', ...hd}, {text:'% เทียบเป้าสะสม', ...hd}]];
+        part.forEach((k, i) => {
+          const u = kInfo(k.code).unit || '', nd = !(parseNum(k.cumTarget) || 0) && !(parseNum(k.actual) || 0);
+          const lo = !nd && k.pctCum != null && k.pctCum < (sch().key === 'tp' ? 0.9 : 1);
+          rows.push([{text:`${ci * 5 + i + 1}. ${kInfo(k.code).name || k.code}${kpiIsOutcome(fy, k.code) ? ' (Outcome)' : ''}`, fill:'EAF3F7'},
+            {text:`${fmtN(k.target)} ${u}`.trim(), align:'center'}, {text:nd ? '-' : `${fmtN(k.cumTarget)} ${u}`.trim(), align:'center'},
+            {text:nd ? 'ยังไม่ถึงกำหนด' : `${fmtN(k.actual)} ${u}`.trim(), align:'center', color: lo ? SL.red : SL.ink, bold:lo},
+            {text:nd ? '-' : pctT(k.pctCum), align:'center', color: lo ? SL.red : SL.ink, bold:lo}]);
+        });
+        if(!part.length) rows.push([{text:'ไม่มีข้อมูลตัวชี้วัด'}, {text:'-'}, {text:'-'}, {text:'-'}, {text:'-'}]);
+        const els = [...header('โครงการที่ไม่สามารถดำเนินการได้ตามแผน' + (chunks.length > 1 ? ` (${ci + 1}/${chunks.length})` : '')),
+          {t:'table', x:0.45, y:1.4, w:9.75, colW:[4.35, 1.35, 1.35, 1.4, 1.3], rows, size:11.5, rowH:0.5}];
+        // ด้านขวา: วงกลมผลเทียบแผนสะสม / ผลเทียบเป้าหมายสะสม (ระดับโครงการ)
+        // แผงวงกลมอยู่เหนือกล่องสาเหตุ (y 1.4–4.85) ไม่ทับกัน
+        const dn = (y, lbl, v) => [
+          {t:'text', x:10.4, y, w:2.45, h:0.32, text:lbl, font:SL_H, size:12, color:SL.ink, align:'center'},
+          {t:'donut', x:11.0, y:y + 0.34, w:1.25, h:1.25, value:v == null ? null : Math.max(0, Math.min(1, v)), colors:[SL.slate, SL.gold]},
+          {t:'text', x:11.0, y:y + 0.34, w:1.25, h:1.25, text:v == null ? '-' : Math.round(v * 100) + '%', font:SL_H, size:16, bold:true, color:SL.ink, align:'center', valign:'middle'}];
+        els.push({t:'rect', x:10.35, y:1.4, w:2.55, h:3.45, fill:SL.white, line:SL.line, round:true});
+        els.push(...dn(1.48, 'เทียบแผนสะสม', p.progress_cum), ...dn(3.12, 'เทียบเป้าหมายสะสม', p.progress_pct_cum != null ? p.progress_pct_cum : p.progress_pct_cum_oc));
+        if(ci === chunks.length - 1) els.push({t:'text', x:0.45, y:5.0, w:12.45, h:1.95, text:czTxt, font:SL_B, size:11, color:SL.ink, fill:SL.white, line:SL.line, valign:'top', pad:true});
+        els.push(foot());
+        S.push({ bg:SL.bg, els });
+      });
+    });
+
+    // 5) ผลตัวชี้วัดที่สำคัญ (รอบไตรมาสของสไลด์ หรือรอบล่าสุดที่ไม่เกินไตรมาสนั้น) — 7 แถวต่อสไลด์
+    const kps = kpiPeriods(fy).filter(x => q == null || x <= q);   // รอบ 1–3 = ไตรมาส · 4 (KR_FULL) = ทั้งปี/ไตรมาส 4
+    const kp = kps.length ? kps[kps.length - 1] : null;
+    const KL = kp == null ? [] : kpiResultList(fy, kp);
+    const rowFill = s => [KR_PASS, KR_LIKELY].includes(s) ? SL.rowOk : [KR_FAIL, KR_RISK].includes(s) ? SL.rowBad : SL.rowWait;
+    for(let i = 0; i < KL.length; i += 7){
+      const part = KL.slice(i, i + 7);
+      const hd = {fill:SL.head, color:SL.white, bold:true, align:'center'};
+      const rows = [[{text:'ตัวชี้วัดที่สำคัญ', ...hd}, {text:'ค่าเป้าหมาย', ...hd}, {text:'ผลการดำเนินงาน', ...hd}, {text:'ค่าคาดการณ์', ...hd}, {text:'หมายเหตุ', ...hd}]];
+      part.forEach((k, j) => { const f = rowFill(k.status);
+        rows.push([{text:`${i + j + 1}. ${k.name}${k.unit ? ` (${k.unit})` : ''}`, fill:f}, {text:k.targetText || '-', fill:f, align:'center'},
+          {text:k.resultText || '-', fill:f, align:'center'}, {text:k.forecastText || '-', fill:f, align:'center'},
+          {text:k.note || (k.status && ![KR_PASS].includes(k.status) ? k.status : '-'), fill:f, align:'center', size:10.5}]); });
+      S.push({ bg:SL.bg, els:[
+        ...header(`ผลการดำเนินงานตัวชี้วัดที่สำคัญ ณ สิ้นไตรมาส ${Math.min(kp, KR_FULL)}/${fy}${i ? ' (ต่อ)' : ''}`),
+        {t:'table', x:0.45, y:1.4, w:12.45, colW:[4.6, 1.75, 1.85, 1.75, 2.5], rows, size:11.5, rowH:0.68},
+        {t:'text', x:0.45, y:6.75, w:12.45, h:0.3, text:'สีเขียว = บรรลุ / คาดว่าบรรลุ · สีแดง = ไม่บรรลุ / เสี่ยงไม่บรรลุ · สีเหลือง = รอผล / อยู่ระหว่างดำเนินการ', font:SL_B, size:10, color:SL.muted},
+        foot(),
+      ]});
+    }
+
+    // 6) ประเด็นเสนอ
+    S.push({ bg:SL.bg, els:[
+      ...(logo ? [{t:'img', x:0.4, y:0.3, w:0.85, h:0.85, data:logo}] : []),
+      {t:'text', x:1.0, y:1.6, w:6.6, h:0.9, text:'ประเด็นเสนอ', font:SL_H, size:36, bold:true, color:SL.forest},
+      {t:'text', x:1.0, y:2.5, w:6.6, h:2.6, text:`จึงเสนอที่ประชุมเพื่อโปรดทราบและให้ข้อเสนอแนะผลการดำเนินงานตามแผนปฏิบัติการของการยางแห่งประเทศไทย ปีงบประมาณ ${fy} ${qTxt}`, font:SL_H, size:20, color:SL.green, valign:'top'},
+      {t:'rect', x:8.2, y:0.9, w:4.4, h:4.3, fill:SL.soft, line:SL.line, round:true},
+      {t:'text', x:8.2, y:0.9, w:4.4, h:4.3, text:'(ใส่ภาพใน Canva)', font:SL_B, size:12, color:SL.muted, align:'center', valign:'middle'},
+      {t:'rect', x:0, y:5.85, w:13.333, h:1.65, fill:SL.forest},
+      {t:'text', x:0.6, y:6.3, w:12.1, h:0.7, text:'ฝ่ายยุทธศาสตร์องค์กร กองประเมินผล   ·   โทร 02-433-2222 ต่อ 343   ·   VoIP 10605   ·   LINE OA lin.ee/qaGihYx', font:SL_H, size:15, color:SL.white, align:'center', valign:'middle'},
+    ]});
+    const mi = FY_MONTHS.indexOf(per.monthName);
+    const tag = per.isLive ? `Q${q || ''}_${new Date().toISOString().slice(0, 10)}` : `Q${q || ''}_${(calYearOf(fy, per.monthName) - 543)}-${String(((mi + 9) % 12) + 1).padStart(2, '0')}`;
+    return { slides:S, fy, qTxt, nBad:bad.length, nAll, kpiN:KL.length, fileBase:`ACP_Board_FY${fy}_${tag}` };
+  }
+
+  // ---------- วาดสไลด์เป็น HTML (พรีวิว) ----------
+  const PX = 96, PT = 96 / 72;
+  const hx = c => '#' + c;
+  function slideHtml(sd){
+    const el = document.createElement('div');
+    el.className = 'sl';
+    el.style.background = hx(sd.bg || SL.bg);
+    const pos = e => `left:${e.x * PX}px;top:${e.y * PX}px;width:${e.w * PX}px;height:${e.h * PX}px;`;
+    el.innerHTML = sd.els.map(e => {
+      if(e.t === 'rect') return `<div style="${pos(e)}background:${hx(e.fill)};${e.line ? `border:1px solid ${hx(e.line)};` : ''}${e.round ? 'border-radius:14px;' : ''}"></div>`;
+      if(e.t === 'img') return `<img src="${e.data}" style="${pos(e)}object-fit:contain" alt="">`;
+      if(e.t === 'text') return `<div class="st" style="${pos(e)}font-family:'${e.font || SL_B}';font-size:${(e.size || 14) * PT}px;font-weight:${e.bold ? 700 : 400};color:${hx(e.color || SL.ink)};text-align:${e.align || 'left'};justify-content:${{middle:'center', bottom:'flex-end'}[e.valign] || 'flex-start'};${e.fill ? `background:${hx(e.fill)};` : ''}${e.line ? `border:1px solid ${hx(e.line)};` : ''}${e.round ? 'border-radius:999px;' : ''}${e.pad ? 'padding:10px 14px;' : ''}">${esc(e.text)}</div>`;
+      if(e.t === 'table'){
+        const tot = e.colW.reduce((a, b) => a + b, 0);
+        return `<table style="left:${e.x * PX}px;top:${e.y * PX}px;width:${e.w * PX}px;font-size:${(e.size || 12) * PT}px"><colgroup>${e.colW.map(w => `<col style="width:${w / tot * 100}%">`).join('')}</colgroup>` +
+          e.rows.map(r => `<tr style="height:${(e.rowH || 0.45) * PX}px">${r.map(c => `<td style="background:${hx(c.fill || SL.white)};color:${hx(c.color || SL.ink)};font-weight:${c.bold ? 700 : 400};text-align:${c.align || 'left'};${c.size ? `font-size:${c.size * PT}px;` : ''}">${esc(c.text)}</td>`).join('')}</tr>`).join('') + '</table>';
+      }
+      if(e.t === 'bars'){
+        const n = e.cats.length, rowH = (e.h - 0.55) / Math.max(1, n);
+        let h = `<div style="${pos(e)}font-family:'${SL_B}'"><div style="display:flex;justify-content:center;gap:18px;font-size:${12 * PT}px;margin-bottom:8px">${e.series.map(s => `<span><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${hx(s.color)};margin-right:6px"></span>${esc(s.name)}</span>`).join('')}</div>`;
+        e.cats.forEach((c, i) => {
+          h += `<div style="display:flex;align-items:center;height:${rowH * PX}px"><div style="width:${1.5 * PX}px;font-size:${12 * PT}px;text-align:right;padding-right:10px">${esc(c)}</div><div style="flex:1;display:flex;height:${rowH * PX * 0.62}px">` +
+            e.series.map(s => { const v = s.values[i] || 0; return v ? `<div style="width:${v}%;background:${hx(s.color)};color:#fff;font-size:${12 * PT}px;display:flex;align-items:center;justify-content:center">${v >= 6 ? v + '%' : ''}</div>` : ''; }).join('') + `</div></div>`;
+        });
+        return h + '</div>';
+      }
+      if(e.t === 'pie' || e.t === 'donut'){
+        const vals = e.t === 'pie' ? e.values : [e.value == null ? 0 : e.value * 100, e.value == null ? 100 : 100 - e.value * 100];
+        const cols = e.t === 'donut' && e.value == null ? ['D9DED9', 'D9DED9'] : e.colors;
+        let acc = 0;
+        const stops = vals.map((v, i) => { const a = acc; acc += v; return `${hx(cols[i])} ${a}% ${acc}%`; }).join(',');
+        const d = Math.min(e.w, e.h) * PX;
+        const hole = e.t === 'donut' ? `<div style="position:absolute;inset:${d * 0.2}px;border-radius:50%;background:#fff"></div>` : '';
+        const lbl = e.t === 'pie' ? `<div style="position:absolute;left:0;right:0;bottom:-26px;text-align:center;font-size:${12 * PT}px">${e.labels.map((l, i) => `<span style="margin:0 8px"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${hx(e.colors[i])};margin-right:5px"></span>${esc(l)} ${e.values[i]}%</span>`).join('')}</div>` : '';
+        return `<div style="left:${(e.x + (e.w * PX - d) / 2 / PX) * PX}px;top:${e.y * PX}px;width:${d}px;height:${d}px;border-radius:50%;background:conic-gradient(${stops})">${hole}${lbl}</div>`;
+      }
+      return '';
+    }).join('');
+    return el;
+  }
+
+  // ---------- เขียนไฟล์ .pptx ----------
+  function slidesPptx(deck){
+    const pptx = new PptxGenJS();
+    pptx.layout = 'LAYOUT_WIDE';   // 13.333 × 7.5 นิ้ว
+    pptx.title = `ผลการดำเนินงานตามแผนปฏิบัติการ ประจำปี ${deck.fy} ${deck.qTxt}`;
+    pptx.company = 'การยางแห่งประเทศไทย';
+    const imgData = d => String(d).replace(/^data:/, '');
+    deck.slides.forEach(sd => {
+      const s = pptx.addSlide();
+      s.background = { color: sd.bg || SL.bg };
+      sd.els.forEach(e => {
+        const box = { x:e.x, y:e.y, w:e.w, h:e.h };
+        if(e.t === 'rect') s.addShape(e.round ? pptx.ShapeType.roundRect : pptx.ShapeType.rect, { ...box, fill:{color:e.fill}, line: e.line ? {color:e.line, width:0.75} : {type:'none'}, rectRadius: e.round ? 0.15 : undefined });
+        else if(e.t === 'img'){ if(/^data:image\//.test(e.data)) s.addImage({ ...box, data:imgData(e.data), sizing:{type:'contain', w:e.w, h:e.h} }); }
+        else if(e.t === 'text'){ if(e.text === '') return;
+          s.addText(e.text, { ...box, fontFace:e.font || SL_B, fontSize:e.size || 14, bold:!!e.bold, color:e.color || SL.ink, align:e.align || 'left', valign:e.valign || 'top',
+            fill: e.fill ? {color:e.fill} : undefined, line: e.line ? {color:e.line, width:0.75} : undefined, rectRadius: e.round ? 0.27 : undefined,
+            shape: e.round ? pptx.ShapeType.roundRect : undefined, margin: e.pad ? 8 : 2, paraSpaceAfter: 2, breakLine:false }); }
+        else if(e.t === 'table'){
+          const rows = e.rows.map(r => r.map(c => ({ text:c.text, options:{ fill:{color:c.fill || SL.white}, color:c.color || SL.ink, bold:!!c.bold, align:c.align || 'left', fontSize:c.size || e.size || 12 } })));
+          s.addTable(rows, { x:e.x, y:e.y, w:e.w, colW:e.colW, rowH:e.rowH || 0.45, fontFace:SL_B, fontSize:e.size || 12, valign:'middle', border:{type:'solid', pt:0.75, color:SL.line}, margin:0.06, autoPage:false });
+        }
+        else if(e.t === 'bars'){
+          s.addChart(pptx.ChartType.bar, e.series.map(x => ({ name:x.name, labels:e.cats, values:x.values })), { ...box, barDir:'bar', barGrouping:'stacked',
+            chartColors:e.series.map(x => x.color), valAxisMaxVal:100, valAxisMinVal:0, valAxisLabelFormatCode:'0"%"', catAxisOrientation:'maxMin',
+            showValue:true, dataLabelFormatCode:'0.0"%"', dataLabelColor:SL.white, dataLabelFontSize:12, dataLabelFontFace:SL_B,
+            catAxisLabelFontFace:SL_B, catAxisLabelFontSize:12, valAxisLabelFontSize:10, showLegend:true, legendPos:'t', legendFontFace:SL_B, legendFontSize:12 });
+        }
+        else if(e.t === 'pie'){
+          s.addChart(pptx.ChartType.pie, [{ name:'สัดส่วน', labels:e.labels, values:e.values }], { ...box, chartColors:e.colors, showPercent:false, showValue:true, showLabel:true,
+            dataLabelFormatCode:'0.0"%"', dataLabelPosition:'bestFit', dataLabelFontFace:SL_B, dataLabelFontSize:12, showLegend:true, legendPos:'b', legendFontFace:SL_B, legendFontSize:12 });
+        }
+        else if(e.t === 'donut'){
+          const v = e.value == null ? 0 : Math.round(e.value * 1000) / 10;
+          s.addChart(pptx.ChartType.doughnut, [{ name:'ร้อยละ', labels:['ผล', 'ส่วนที่เหลือ'], values:[v, Math.max(0, 100 - v)] }], { ...box, chartColors: e.value == null ? ['D9DED9', 'D9DED9'] : e.colors,
+            holeSize:62, showLegend:false, showValue:false, showPercent:false, showLabel:false });
+        }
+      });
+    });
+    return pptx;
+  }
+
+  async function previewSlides(){
+    const per = currentPeriod();
+    if(!per) throw new Error('ไม่มีข้อมูลในเดือนที่เลือก กรุณาเลือกเดือนอื่น');
+    if(document.fonts && document.fonts.load){ try{ await Promise.all([document.fonts.load('700 16px Kanit'), document.fonts.load('16px Sarabun')]); }catch(e){} }
+    setStatus('กำลังจัดสไลด์...');
+    const deck = slideDeck(per);
+    setStatus('');
+    openPreview({
+      title: 'ตัวอย่างสไลด์เสนอ คกก.กยท.',
+      sub: `ปีงบประมาณ ${deck.fy} · ${deck.qTxt} · ${deck.slides.length} สไลด์ · ไม่เป็นไปตามแผน ${deck.nBad} จาก ${deck.nAll} โครงการ · ตัวชี้วัดที่สำคัญ ${deck.kpiN} ตัว`,
+      goLabel: '🎞️ ยืนยันดาวน์โหลด PowerPoint (.pptx)',
+      note: 'ไฟล์ .pptx เปิดใน PowerPoint หรือนำเข้า Canva (สร้างดีไซน์ → นำเข้าไฟล์) แล้วใส่ภาพประกอบ/ปรับข้อความต่อได้ · กราฟอาจแสดงต่างจากตัวอย่างเล็กน้อย',
+      tabs: [{ label:'สไลด์', render(body){ deck.slides.forEach((sd, i) => { body.appendChild(pvScaled(slideHtml(sd), 1280, 720)); const n = document.createElement('div'); n.className = 'pv-no'; n.textContent = `สไลด์ ${i + 1} / ${deck.slides.length}`; body.appendChild(n); }); } }],
+      async go(st){
+        st('กำลังโหลดเครื่องมือสร้าง PowerPoint...');
+        await loadScript(LIBS.pptx);
+        st('กำลังสร้างไฟล์ PowerPoint...');
+        const blob = await slidesPptx(deck).write({ outputType:'blob' });
+        saveBlob(blob, deck.fileBase + '.pptx');
+        return `สร้างสไลด์สำเร็จ (${deck.slides.length} สไลด์)`;
+      },
+    });
   }
 
   async function run(fn, btn){
@@ -5663,7 +6100,11 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
     document.querySelectorAll('.js-open-report').forEach(b=> b.addEventListener('click', openModal));
     document.getElementById('rmClose').addEventListener('click', closeModal);
     document.getElementById('reportModal').addEventListener('click', e=>{ if(e.target.id==='reportModal') closeModal(); });
-    document.addEventListener('keydown', e=>{ if(e.key==='Escape' && !document.getElementById('reportModal').hidden) closeModal(); });
+    document.addEventListener('keydown', e=>{
+      if(e.key !== 'Escape') return;
+      if(!document.getElementById('rpPreview').hidden){ if(!document.getElementById('pvBack').disabled) closePreview(); return; }   // ปิดพรีวิวก่อน
+      if(!document.getElementById('reportModal').hidden) closeModal();
+    });
     document.getElementById('rmYear').addEventListener('change', fillMonths);
     document.getElementById('rmMonth').addEventListener('change', updateHint);
     const all = document.getElementById('rmAll');
@@ -5691,11 +6132,17 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
     document.getElementById('rmPrjAll').addEventListener('click', ()=>{ shownPrj().forEach(p=> selPrj.add(p.code)); renderPrjList(); });
     document.getElementById('rmPrjNone').addEventListener('click', ()=>{ selPrj.clear(); renderPrjList(); });
     const pdfBtn = document.getElementById('rmPdf'), xlsBtn = document.getElementById('rmExcel'), prBtn = document.getElementById('rmPrint');
-    pdfBtn.addEventListener('click', ()=> run(exportPdf, pdfBtn));
-    xlsBtn.addEventListener('click', ()=> run(exportExcel, xlsBtn));
+    // ดาวน์โหลด = แสดงตัวอย่างก่อน แล้วกดยืนยันในหน้าต่างพรีวิว (ผู้ใช้ขอ ธ.ค. 2569) · พิมพ์ใช้หน้าตัวอย่างของเบราว์เซอร์อยู่แล้ว
+    pdfBtn.addEventListener('click', ()=> run(()=> previewReport('pdf'), pdfBtn));
+    xlsBtn.addEventListener('click', ()=> run(()=> previewReport('excel'), xlsBtn));
     prBtn.addEventListener('click', ()=> run(printReport, prBtn));
     const bothBtn = document.getElementById('rmBoth');
-    bothBtn.addEventListener('click', ()=> run(exportBoth, bothBtn));
+    bothBtn.addEventListener('click', ()=> run(()=> previewReport('both'), bothBtn));
+    const slBtn = document.getElementById('rmSlides');
+    slBtn.addEventListener('click', ()=> run(previewSlides, slBtn));
+    document.getElementById('pvGo').addEventListener('click', pvConfirm);
+    document.getElementById('pvBack').addEventListener('click', closePreview);
+    document.getElementById('rpPreview').addEventListener('click', e=>{ if(e.target.id === 'rpPreview' && !document.getElementById('pvBack').disabled) closePreview(); });
     window.addEventListener('afterprint', ()=>{
       const area = document.getElementById('printArea');
       if(area.classList.contains('report')){ area.innerHTML = ''; area.className = ''; }
