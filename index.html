@@ -398,6 +398,7 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
   .kpi-card .value .unit{font-size:15px; font-weight:500; color:var(--ink-600); margin-inline-start:4px;}
   .kpi-card .sub{margin-top:8px; font-size:12.8px; color:var(--ink-600);}
   .kpi-card .sub .sub-note{margin-top:4px; font-size:12px; color:#3d7ea6;}
+  .kpi-card .sub .sub-warn{color:var(--status-poor); font-weight:600;}
   .kpi-card .accent-bar{position:absolute; left:0; top:0; bottom:0; width:4px;}
   .kpi-card.c1 .accent-bar{background:var(--forest-700);}
   .kpi-card.c2 .accent-bar{background:var(--amber-500);}
@@ -2444,13 +2445,13 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
       <div class="accent-bar"></div>
       <span class="eyebrow">${goodLabel}</span>
       <div class="value">${nGreat}<span class="unit">/ ${nProjects} โครงการ</span></div>
-      <div class="sub">${((nGreat/nProjects)*100).toFixed(0)}% ของโครงการทั้งหมด${(!YE_MODE && SCH.key==='tp') ? ` · เฝ้าระวัง ${nWatch} โครงการ` : ''}${(!YE_MODE && (nWaitPh || nPendPh)) ? `<div class="sub-note" title="ยังไม่ถึงกำหนดเริ่มตามแผน และยังไม่มีตัวชี้วัดถึงรอบวัดผล">ยังไม่ถึงระยะเวลาดำเนินการ ${nWaitPh} โครงการ${nPendPh ? ` · รอเริ่มดำเนินการ ${nPendPh} โครงการ` : ''}</div>` : ''}</div>
+      <div class="sub">${((nGreat/nProjects)*100).toFixed(0)}% ของโครงการทั้งหมด${(!YE_MODE && SCH.key==='tp') ? `<br><span class="sub-warn">เฝ้าระวัง ${nWatch} โครงการ</span>` : ''}${(!YE_MODE && (nWaitPh || nPendPh)) ? `<div class="sub-note" title="ยังไม่ถึงกำหนดเริ่มตามแผน และยังไม่มีตัวชี้วัดถึงรอบวัดผล">ยังไม่ถึงระยะเวลาดำเนินการ ${nWaitPh} โครงการ${nPendPh ? ` · รอเริ่มดำเนินการ ${nPendPh} โครงการ` : ''}</div>` : ''}</div>
     </div>
     <div class="kpi-card c4${cardAttr('c4')}">
       <div class="accent-bar"></div>
       <span class="eyebrow">${poorLabel}</span>
       <div class="value">${nPoor}<span class="unit">โครงการ</span></div>
-      <div class="sub">${nProjects ? ((nPoor/nProjects)*100).toFixed(0) : 0}% ของโครงการทั้งหมด · เป็นโครงการสำคัญ ${nPoorImportant} โครงการ</div>
+      <div class="sub">${nProjects ? ((nPoor/nProjects)*100).toFixed(0) : 0}% ของโครงการทั้งหมด<br>เป็นโครงการสำคัญ ${nPoorImportant} โครงการ</div>
     </div>
     ${cancelledCardHtml()}
   `;
