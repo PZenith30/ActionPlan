@@ -1261,10 +1261,13 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
   .pv-sheet{background:#fff; border-radius:10px; padding:12px 14px; margin-bottom:14px; box-shadow:0 1px 4px rgba(0,0,0,0.1);}
   .pv-sheet h4{margin:0 0 8px; font-family:'Kanit',sans-serif; font-size:14px; color:var(--forest-900);}
   .pv-sheet h4 span{font-family:'Sarabun',sans-serif; font-weight:400; font-size:12px; color:var(--ink-400); margin-left:6px;}
-  .pv-sheet .pv-x{overflow:auto; max-height:340px;}
-  .pv-sheet table{border-collapse:collapse; font-size:11.5px; min-width:100%;}
-  .pv-sheet td{border:1px solid var(--latex-200); padding:3px 6px; white-space:nowrap; max-width:320px; overflow:hidden; text-overflow:ellipsis; vertical-align:top;}
-  .pv-sheet tr:nth-child(-n+3) td{background:var(--latex-50); font-weight:600;}
+  .pv-sheet .pv-x{overflow:auto; max-height:560px; border:1px solid #c8c8c8; background:#fff;}
+  .pv-xl{border-collapse:collapse; table-layout:fixed; font-family:Tahoma,'Sarabun',sans-serif; font-size:13.3px; color:#1B2420;}
+  .pv-xl td{padding:2px 4px; white-space:nowrap; overflow:hidden; text-overflow:clip; line-height:1.3;}
+  .pv-xl th{background:#f3f3f3; color:#666; font:400 11px Tahoma,sans-serif; border:1px solid #d4d4d4; padding:1px 3px; text-align:center;}
+  .pv-xl tr > th:first-child{position:sticky; left:0; z-index:1;}
+  .pv-xl tr.pv-ch th{position:sticky; top:0; z-index:2;}
+  .pv-xl tr.pv-ch th:first-child{z-index:3;}
   /* สไลด์ 16:9 (1280×720px = 13.333×7.5 นิ้ว ที่ 96px/นิ้ว) — ใช้ทั้งพรีวิว */
   .sl{width:1280px; height:720px; position:relative; overflow:hidden; font-family:'Sarabun',sans-serif; color:#1b2420; background:#f6f4ec;}
   .sl > *{position:absolute; box-sizing:border-box;}
@@ -5701,30 +5704,75 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
       pages.forEach((p, i) => { body.appendChild(pvScaled(pvCloneNode(p.el), 1122, 793)); const n = document.createElement('div'); n.className = 'pv-no'; n.textContent = `หน้า ${i + 1} / ${pages.length}`; body.appendChild(n); });
     } };
   }
-  function pvCellText(v){
+  function pvCellText(v, fmt){
     if(v == null) return '';
     if(v instanceof Date) return v.toLocaleDateString('th-TH');
     if(typeof v === 'object'){
       if(v.richText) return v.richText.map(t => t.text).join('');
-      if('result' in v) return pvCellText(v.result);
+      if('result' in v) return pvCellText(v.result, fmt);
       if(v.text) return String(v.text);
       if(v.formula) return '';
     }
-    if(typeof v === 'number') return Math.abs(v) < 10 && v % 1 ? (v * 100).toFixed(1) + '%' : v.toLocaleString('th-TH', {maximumFractionDigits: 2});
+    if(typeof v === 'number'){
+      const f = String(fmt || ''), dec = (f.split('.')[1] || '').replace(/[^0#]/g, '').length;
+      if(f.includes('%')) return (v * 100).toFixed(dec) + '%';
+      const o = {minimumFractionDigits: f ? dec : 0, maximumFractionDigits: f ? dec : 2, useGrouping: !f || f.includes(',')};
+      return v.toLocaleString('en-US', o);
+    }
     return String(v);
+  }
+  // แสดงชีตให้เหมือนไฟล์จริง: ความกว้างคอลัมน์ เซลล์ผสาน สีพื้น ฟอนต์ การจัดวาง รูปแบบตัวเลข
+  const pvArgb = c => { const a = c && c.argb; return a && a.length === 8 ? '#' + a.slice(2) : ''; };
+  const PV_ROWS = 60, PV_COLS = 20;
+  function pvSheetHtml(ws){
+    const nR = Math.min(ws.rowCount, PV_ROWS), nC = Math.min(ws.columnCount, PV_COLS);
+    const span = {}, skip = new Set();
+    ((ws.model && ws.model.merges) || []).forEach(m => {
+      const g = String(m).match(/^([A-Z]+)(\d+):([A-Z]+)(\d+)$/); if(!g) return;
+      const col = s => [...s].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0);
+      const t = +g[2], l = col(g[1]), b = +g[4], r = col(g[3]);
+      span[t + ':' + l] = [Math.min(b, nR) - t + 1, Math.min(r, nC) - l + 1];
+      for(let y = t; y <= b; y++) for(let x = l; x <= r; x++) if(y !== t || x !== l) skip.add(y + ':' + x);
+    });
+    const colW = [];
+    for(let c = 1; c <= nC; c++) colW.push(Math.round((ws.getColumn(c).width || 9) * 7 + 5));
+    const letter = n => { let s = ''; while(n){ const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = (n - m - 1) / 26; } return s; };
+    let h = `<table class="pv-xl" style="width:${colW.reduce((a, b) => a + b, 34)}px"><colgroup><col style="width:34px">${colW.map(w => `<col style="width:${w}px">`).join('')}</colgroup>`;
+    h += `<tr class="pv-ch"><th></th>${colW.map((_, i) => `<th>${letter(i + 1)}</th>`).join('')}</tr>`;
+    for(let r = 1; r <= nR; r++){
+      const row = ws.getRow(r), ht = row.height ? Math.round(row.height * 4 / 3) : 20;
+      h += `<tr style="height:${ht}px"><th>${r}</th>`;
+      for(let c = 1; c <= nC; c++){
+        if(skip.has(r + ':' + c)) continue;
+        const cell = row.getCell(c), sp = span[r + ':' + c];
+        const f = cell.font || {}, a = cell.alignment || {}, fill = cell.fill && cell.fill.type === 'pattern' ? pvArgb(cell.fill.fgColor) : '';
+        const st = [];
+        if(fill) st.push('background:' + fill);
+        if(f.bold) st.push('font-weight:700');
+        if(f.italic) st.push('font-style:italic');
+        if(f.size) st.push(`font-size:${(f.size * 4 / 3).toFixed(1)}px`);
+        if(pvArgb(f.color)) st.push('color:' + pvArgb(f.color));
+        const v = cell.value, isNum = typeof v === 'number' || (v && typeof v === 'object' && typeof v.result === 'number');
+        st.push('text-align:' + (a.horizontal === 'center' || a.horizontal === 'right' || a.horizontal === 'left' ? a.horizontal : isNum ? 'right' : 'left'));
+        st.push('vertical-align:' + (a.vertical === 'middle' ? 'middle' : a.vertical === 'top' ? 'top' : 'bottom'));
+        if(a.wrapText) st.push('white-space:normal');
+        if(a.indent) st.push(`padding-left:${4 + a.indent * 9}px`);
+        if(cell.border && cell.border.top) st.push('border:1px solid ' + (pvArgb(cell.border.top.color) || '#bbb'));
+        h += `<td${sp ? ` rowspan="${sp[0]}" colspan="${sp[1]}"` : ''} style="${st.join(';')}">${esc(pvCellText(v, cell.numFmt))}</td>`;
+      }
+      h += '</tr>';
+    }
+    return h + '</table>';
   }
   function pvExcelTab(wb){
     return { label: `Excel (${wb.worksheets.length} ชีต)`, render(body){
       wb.worksheets.forEach(ws => {
         const box = document.createElement('div');
         box.className = 'pv-sheet';
-        const rows = [];
-        const n = Math.min(ws.rowCount, 18);
-        for(let r = 1; r <= n; r++){
-          const vals = ws.getRow(r).values || [];
-          rows.push('<tr>' + Array.from({length: Math.min(ws.columnCount, 14)}, (_, i) => `<td>${esc(pvCellText(vals[i + 1]))}</td>`).join('') + '</tr>');
-        }
-        box.innerHTML = `<h4>📄 ${esc(ws.name)}<span>${ws.rowCount} แถว · ${ws.columnCount} คอลัมน์${ws.rowCount > n ? ` · แสดง ${n} แถวแรก` : ''}</span></h4><div class="pv-x"><table>${rows.join('')}</table></div>`;
+        const nR = Math.min(ws.rowCount, PV_ROWS), more = [];
+        if(ws.rowCount > nR) more.push(`แสดง ${nR} แถวแรก`);
+        if(ws.columnCount > PV_COLS) more.push(`แสดง ${PV_COLS} คอลัมน์แรก`);
+        box.innerHTML = `<h4>📄 ${esc(ws.name)}<span>${ws.rowCount} แถว · ${ws.columnCount} คอลัมน์${more.length ? ' · ' + more.join(' · ') : ''}</span></h4><div class="pv-x">${pvSheetHtml(ws)}</div>`;
         body.appendChild(box);
       });
     } };
@@ -5897,31 +5945,66 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
       }
       const czTxt = (czK.length ? 'สาเหตุ : ' + clip(czK.join('\n'), 520) : 'สาเหตุ : หน่วยงานยังไม่ได้ระบุในแบบฟอร์มของเดือนที่รายงาน') +
         (czF.length ? '\nการดำเนินการแก้ไข : ' + clip(czF.join('\n'), 360) : '');
-      const chunks = [];
-      for(let i = 0; i < Math.max(1, ks.length); i += 5) chunks.push(ks.slice(i, i + 5));
+      // แยกตัวชี้วัด ผลผลิต (Output) / ผลลัพธ์ (Outcome) เป็นคนละกลุ่ม มีแถวหัวกลุ่ม · เลขลำดับเริ่มใหม่ในแต่ละกลุ่ม (ผู้ใช้ขอ ธ.ค. 2569)
+      const grp = [['01 ผลผลิต (Output)', ks.filter(k => !kpiIsOutcome(fy, k.code))], ['02 ผลลัพธ์ (Outcome)', ks.filter(k => kpiIsOutcome(fy, k.code))]].filter(g => g[1].length);
+      const items = [];
+      grp.forEach(([g, list]) => { items.push({g}); list.forEach((k, i) => items.push({g, k, no: i + 1})); });
+      // แบ่งสไลด์ตามความสูงตารางโดยประมาณ (ชื่อยาวขึ้นหลายบรรทัด) ไม่ให้ทับกล่องสาเหตุที่ y 5.0
+      const vis = s => String(s).replace(/[ัิ-ฺ็-๎]/g, '').length;
+      const lines = (s, per) => String(s).split('\n').reduce((n, x) => n + Math.max(1, Math.ceil(vis(x) / per)), 0);
+      const headH = Math.max(0.62, 0.12 + lines(`โครงการ : ${p.name}\nส่วนงาน : ${p.owner || '-'}`, 40) * 0.23);
+      const kH = k => Math.max(0.46, 0.14 + lines(`9. ${kInfo(k.code).name || k.code}`, 46) * 0.21);
+      const GH = 0.3, MAXH = 4.2, chunks = [];
+      for(let i = 0; i < items.length;){
+        const part = [];
+        let h = headH + GH;
+        if(!items[i].k) part.push(items[i++]);                           // หัวกลุ่ม
+        else part.push({g: items[i].g, cont: true});                      // กลุ่มต่อจากสไลด์ก่อน
+        while(i < items.length){
+          const it = items[i], need = it.k ? kH(it.k) : GH + kH(items[i + 1].k);   // หัวกลุ่มต้องมีตัวชี้วัดตามอย่างน้อย 1 แถว
+          if(part.length > 1 && h + need > MAXH) break;
+          if(it.k) h += kH(it.k); else h += GH;
+          part.push(it); i++;
+        }
+        chunks.push(part);
+      }
+      if(!chunks.length) chunks.push([]);
+      const hasOut = grp.some(g => g[0].includes('Output')), hasOc = grp.some(g => g[0].includes('Outcome'));
       chunks.forEach((part, ci) => {
         const hd = {fill:SL.slate, color:SL.white, bold:true, align:'center'};
         const rows = [[{text:`โครงการ : ${p.name}\nส่วนงาน : ${p.owner || '-'}`, fill:SL.slate, color:SL.white, bold:true, size:13}, {text:'เป้าหมายทั้งปี', ...hd}, {text:'เป้าหมายสะสม', ...hd}, {text:'ผลการดำเนินงาน', ...hd}, {text:'% เทียบเป้าสะสม', ...hd}]];
-        part.forEach((k, i) => {
-          const u = kInfo(k.code).unit || '', nd = !(parseNum(k.cumTarget) || 0) && !(parseNum(k.actual) || 0);
+        const rowH = [headH];
+        part.forEach(it => {
+          if(!it.k){
+            const oc = it.g.includes('Outcome');
+            rows.push([{text:it.g + (it.cont ? ' (ต่อ)' : ''), colspan:5, bold:true, size:12, fill: oc ? 'F6EBD3' : 'DCEBE2', color: oc ? '8A6416' : '1E5B3B'}]);
+            rowH.push(GH);
+            return;
+          }
+          const k = it.k, u = kInfo(k.code).unit || '', nd = !(parseNum(k.cumTarget) || 0) && !(parseNum(k.actual) || 0);
           const lo = !nd && k.pctCum != null && k.pctCum < (sch().key === 'tp' ? 0.9 : 1);
-          rows.push([{text:`${ci * 5 + i + 1}. ${kInfo(k.code).name || k.code}${kpiIsOutcome(fy, k.code) ? ' (Outcome)' : ''}`, fill:'EAF3F7'},
+          rows.push([{text:`${it.no}. ${kInfo(k.code).name || k.code}`, fill:'EAF3F7'},
             {text:`${fmtN(k.target)} ${u}`.trim(), align:'center'}, {text:nd ? '-' : `${fmtN(k.cumTarget)} ${u}`.trim(), align:'center'},
             {text:nd ? 'ยังไม่ถึงกำหนด' : `${fmtN(k.actual)} ${u}`.trim(), align:'center', color: lo ? SL.red : SL.ink, bold:lo},
             {text:nd ? '-' : pctT(k.pctCum), align:'center', color: lo ? SL.red : SL.ink, bold:lo}]);
+          rowH.push(kH(k));
         });
-        if(!part.length) rows.push([{text:'ไม่มีข้อมูลตัวชี้วัด'}, {text:'-'}, {text:'-'}, {text:'-'}, {text:'-'}]);
+        if(!part.length){ rows.push([{text:'ไม่มีข้อมูลตัวชี้วัด'}, {text:'-'}, {text:'-'}, {text:'-'}, {text:'-'}]); rowH.push(0.5); }
         const els = [...header('โครงการที่ไม่สามารถดำเนินการได้ตามแผน' + (chunks.length > 1 ? ` (${ci + 1}/${chunks.length})` : '')),
-          {t:'table', x:0.45, y:1.4, w:9.75, colW:[4.35, 1.35, 1.35, 1.4, 1.3], rows, size:11.5, rowH:0.5}];
-        // ด้านขวา: วงกลมผลเทียบแผนสะสม / ผลเทียบเป้าหมายสะสม (ระดับโครงการ)
-        // แผงวงกลมอยู่เหนือกล่องสาเหตุ (y 1.4–4.85) ไม่ทับกัน
+          {t:'table', x:0.45, y:1.4, w:9.75, colW:[4.35, 1.35, 1.35, 1.4, 1.3], rows, size:11.5, rowH}];
+        // ด้านขวา: วงกลมระดับโครงการ เทียบแผนสะสม / ผลผลิต (Output) / ผลลัพธ์ (Outcome) เทียบเป้าหมายสะสม แยกกัน
+        // แผงอยู่เหนือกล่องสาเหตุ (y 1.4–4.85) ไม่ทับกัน
+        const dns = [['เทียบแผนสะสม', p.progress_cum]];
+        if(hasOut) dns.push(['ผลผลิต (Output) เทียบเป้าสะสม', p.progress_pct_cum]);
+        if(hasOc) dns.push(['ผลลัพธ์ (Outcome) เทียบเป้าสะสม', p.progress_pct_cum_oc != null ? p.progress_pct_cum_oc : (hasOut ? null : p.progress_pct_cum)]);
+        const slot = 3.3 / dns.length, dd = Math.min(1.25, slot - 0.42);
         const dn = (y, lbl, v) => [
-          {t:'text', x:10.4, y, w:2.45, h:0.32, text:lbl, font:SL_H, size:12, color:SL.ink, align:'center'},
-          {t:'donut', x:11.0, y:y + 0.34, w:1.25, h:1.25, value:v == null ? null : Math.max(0, Math.min(1, v)), colors:[SL.slate, SL.gold]},
-          {t:'text', x:11.0, y:y + 0.34, w:1.25, h:1.25, text:v == null ? '-' : Math.round(v * 100) + '%', font:SL_H, size:16, bold:true, color:SL.ink, align:'center', valign:'middle'}];
+          {t:'text', x:10.4, y, w:2.45, h:0.32, text:lbl, font:SL_H, size:dns.length > 2 ? 10.5 : 12, color:SL.ink, align:'center'},
+          {t:'donut', x:11.625 - dd / 2, y:y + 0.34, w:dd, h:dd, value:v == null ? null : Math.max(0, Math.min(1, v)), colors:[SL.slate, SL.gold]},
+          {t:'text', x:11.625 - dd / 2, y:y + 0.34, w:dd, h:dd, text:v == null ? 'ยังไม่ถึง\nกำหนด' : Math.round(v * 100) + '%', font:SL_H, size:v == null ? 9 : dd < 1 ? (v >= 0.995 ? 11 : 12.5) : 16, bold:true, color:SL.ink, align:'center', valign:'middle'}];
         els.push({t:'rect', x:10.35, y:1.4, w:2.55, h:3.45, fill:SL.white, line:SL.line, round:true});
-        els.push(...dn(1.48, 'เทียบแผนสะสม', p.progress_cum), ...dn(3.12, 'เทียบเป้าหมายสะสม', p.progress_pct_cum != null ? p.progress_pct_cum : p.progress_pct_cum_oc));
-        if(ci === chunks.length - 1) els.push({t:'text', x:0.45, y:5.0, w:12.45, h:1.95, text:czTxt, font:SL_B, size:11, color:SL.ink, fill:SL.white, line:SL.line, valign:'top', pad:true});
+        dns.forEach(([l, v], i) => els.push(...dn(1.48 + i * slot, l, v)));
+        if(ci === chunks.length - 1) { const cy = Math.max(5.0, 1.5 + rowH.reduce((a, b) => a + b, 0)); els.push({t:'text', x:0.45, y:cy, w:12.45, h:6.95 - cy, text:czTxt, font:SL_B, size:11, color:SL.ink, fill:SL.white, line:SL.line, valign:'top', pad:true}); }
         els.push(foot());
         S.push({ bg:SL.bg, els });
       });
@@ -5978,7 +6061,7 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
       if(e.t === 'table'){
         const tot = e.colW.reduce((a, b) => a + b, 0);
         return `<table style="left:${e.x * PX}px;top:${e.y * PX}px;width:${e.w * PX}px;font-size:${(e.size || 12) * PT}px"><colgroup>${e.colW.map(w => `<col style="width:${w / tot * 100}%">`).join('')}</colgroup>` +
-          e.rows.map(r => `<tr style="height:${(e.rowH || 0.45) * PX}px">${r.map(c => `<td style="background:${hx(c.fill || SL.white)};color:${hx(c.color || SL.ink)};font-weight:${c.bold ? 700 : 400};text-align:${c.align || 'left'};${c.size ? `font-size:${c.size * PT}px;` : ''}">${esc(c.text)}</td>`).join('')}</tr>`).join('') + '</table>';
+          e.rows.map((r, ri) => `<tr style="height:${(Array.isArray(e.rowH) ? e.rowH[ri] : e.rowH || 0.45) * PX}px">${r.map(c => `<td${c.colspan ? ` colspan="${c.colspan}"` : ''} style="background:${hx(c.fill || SL.white)};color:${hx(c.color || SL.ink)};font-weight:${c.bold ? 700 : 400};text-align:${c.align || 'left'};${c.size ? `font-size:${c.size * PT}px;` : ''}">${esc(c.text)}</td>`).join('')}</tr>`).join('') + '</table>';
       }
       if(e.t === 'bars'){
         const n = e.cats.length, rowH = (e.h - 0.55) / Math.max(1, n);
@@ -6023,7 +6106,7 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
             fill: e.fill ? {color:e.fill} : undefined, line: e.line ? {color:e.line, width:0.75} : undefined, rectRadius: e.round ? 0.27 : undefined,
             shape: e.round ? pptx.ShapeType.roundRect : undefined, margin: e.pad ? 8 : 2, paraSpaceAfter: 2, breakLine:false }); }
         else if(e.t === 'table'){
-          const rows = e.rows.map(r => r.map(c => ({ text:c.text, options:{ fill:{color:c.fill || SL.white}, color:c.color || SL.ink, bold:!!c.bold, align:c.align || 'left', fontSize:c.size || e.size || 12 } })));
+          const rows = e.rows.map(r => r.map(c => ({ text:c.text, options:{ fill:{color:c.fill || SL.white}, color:c.color || SL.ink, bold:!!c.bold, align:c.align || 'left', fontSize:c.size || e.size || 12, ...(c.colspan ? {colspan:c.colspan} : {}) } })));
           s.addTable(rows, { x:e.x, y:e.y, w:e.w, colW:e.colW, rowH:e.rowH || 0.45, fontFace:SL_B, fontSize:e.size || 12, valign:'middle', border:{type:'solid', pt:0.75, color:SL.line}, margin:0.06, autoPage:false });
         }
         else if(e.t === 'bars'){
