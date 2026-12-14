@@ -1853,13 +1853,9 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
             <span class="chip" data-status="ต้องปรับปรุง">ต้องปรับปรุง</span>
           </div>
         </div>
-        <label class="toggle-important">
-          <input type="checkbox" id="fImportant">
-          โครงการสำคัญเท่านั้น
-        </label>
         <label class="toggle-important" title="โครงการที่ตอบตัวชี้วัดสำคัญในแผนวิสาหกิจ (ชีต โครงการขับเคลื่อน)">
           <input type="checkbox" id="fDriver">
-          โครงการขับเคลื่อนตัวชี้วัดสำคัญ
+          โครงการที่ขับเคลื่อนตัวชี้วัดสำคัญ
         </label>
         <label class="toggle-important">การปรับแผน
           <select id="fPlanChange" class="plan-sel">
@@ -2401,7 +2397,7 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
   const nProjects = PROJECTS.length;
   const poorList = YE_MODE ? PROJECTS.filter(p=>hStat(p)===YE_FAIL) : PROJECTS.filter(p=>SCH.poor.includes(p.status));
   const nPoor = poorList.length;
-  const nPoorImportant = poorList.filter(p=>p.important).length;   // โครงการสำคัญที่อยู่ในกลุ่มนี้ (ไม่ใช่ทั้งแผน)
+  const nPoorDriver = poorList.filter(p=>driverKpisOn(p.code, window.__viewFY || window.LIVE_FISCAL_YEAR).length).length;   // โครงการที่ขับเคลื่อนตัวชี้วัดสำคัญในกลุ่มนี้ (ผู้ใช้ขอ ธ.ค. 2569 แทนโครงการสำคัญ)
   const nGreat = YE_MODE ? PROJECTS.filter(p=>hStat(p)===YE_PASS).length : PROJECTS.filter(p=>SCH.good.includes(p.status)).length;
   const nWatch = PROJECTS.filter(p=>SCH.watch.includes(p.status)).length;   // Trigger Point: เฝ้าระวัง
   // ยังไม่ถึงระยะเวลาดำเนินการ (รอตามแผน) / ถึงกำหนดแต่ยังไม่เริ่ม — ไม่มีการ์ดของตัวเอง จึงบอกไว้ใต้การ์ดปกติให้ผลรวมครบ (ผู้ใช้ขอ พ.ย. 2569)
@@ -2451,7 +2447,7 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
       <div class="accent-bar"></div>
       <span class="eyebrow">${poorLabel}</span>
       <div class="value">${nPoor}<span class="unit">โครงการ</span></div>
-      <div class="sub">${nProjects ? ((nPoor/nProjects)*100).toFixed(0) : 0}% ของโครงการทั้งหมด<br>เป็นโครงการสำคัญ ${nPoorImportant} โครงการ</div>
+      <div class="sub">${nProjects ? ((nPoor/nProjects)*100).toFixed(0) : 0}% ของโครงการทั้งหมด<br>เป็นโครงการที่ขับเคลื่อนตัวชี้วัดสำคัญ ${nPoorDriver} โครงการ</div>
     </div>
     ${cancelledCardHtml()}
   `;
@@ -2931,7 +2927,6 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
   });
 
   const fSearch = document.getElementById('fSearch');
-  const fImportant = document.getElementById('fImportant');
   const fDriver = document.getElementById('fDriver');
   const fPlanChange = document.getElementById('fPlanChange');
   const fRisk = document.getElementById('fRisk');
@@ -2972,7 +2967,7 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
   window.ACP_openAnnual = (preset, opt) => {
     opt = opt || {};
     fStrategy.value = ''; fOwner.value = ''; fMasterPlan.value = ''; fSearch.value = '';
-    fImportant.checked = false; if(fDriver) fDriver.checked = !!opt.driver; fPlanChange.value = opt.plan || ''; if(fRisk) fRisk.value = opt.risk || '';
+    if(fDriver) fDriver.checked = !!opt.driver; fPlanChange.value = opt.plan || ''; if(fRisk) fRisk.value = opt.risk || '';
     activeStatus = '';
     document.querySelectorAll('#statusChips .chip').forEach((c, i) => c.classList.toggle('active', i === 0));
     cardPreset = preset || null;
@@ -2987,7 +2982,7 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
   { const tg = document.getElementById('filterToggle'), fb = document.getElementById('annualFilters');
     if(tg && fb && !tg.dataset.bound){ tg.dataset.bound = '1';
       tg.addEventListener('click', ()=>{ const o = fb.classList.toggle('open'); tg.setAttribute('aria-expanded', String(o)); tg.classList.toggle('open', o); }); } }
-  [fStrategy, fOwner, fMasterPlan, fSearch, fImportant, fDriver, fPlanChange, fRisk].filter(Boolean).forEach(el=>{
+  [fStrategy, fOwner, fMasterPlan, fSearch, fDriver, fPlanChange, fRisk].filter(Boolean).forEach(el=>{
     el.addEventListener('input', render);
     el.addEventListener('change', render);
   });
@@ -3005,7 +3000,6 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
     const owner = fOwner.value;
     const mp = fMasterPlan.value;
     const q = fSearch.value.trim().toLowerCase();
-    const onlyImportant = fImportant.checked;
     const ye = yeData();
     return ACTIVE_DATA.filter(p=>{
       if(cardPreset && !cardPreset.test(p)) return false;
@@ -3014,7 +3008,6 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
       if(owner && !ownerMatches(p.owner, owner)) return false;
       if(mp && !(p.master_plans||[]).some(m=>m.code===mp)) return false;
       if(activeStatus && (ye ? yeStat(p) : p.status) !== activeStatus) return false;
-      if(onlyImportant && !p.important) return false;
       if(fDriver && fDriver.checked && !driverKpisOn(p.code, window.__viewFY || window.LIVE_FISCAL_YEAR).length) return false;   // โครงการขับเคลื่อนตัวชี้วัดสำคัญ
       const pc = fPlanChange.value;   // การปรับแผนระหว่างปี
       if(pc === 'added' && !p.added) return false;
@@ -3071,7 +3064,7 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
     { const tgN = document.getElementById('filterToggleN');
       if(tgN){
         const nF = [fStrategy, fOwner, fMasterPlan, fPlanChange, fRisk].filter(el => el && el.value).length +
-          (fSearch.value.trim() ? 1 : 0) + (fImportant.checked ? 1 : 0) + (fDriver && fDriver.checked ? 1 : 0) +
+          (fSearch.value.trim() ? 1 : 0) + (fDriver && fDriver.checked ? 1 : 0) +
           (document.querySelector('.filter-bar .chip.active:not([data-status=""])') ? 1 : 0) + (cardPreset ? 1 : 0);
         tgN.textContent = (nF ? `· ใช้อยู่ ${nF} ` : '') + `· พบ ${rows.length} โครงการ`;
       } }
@@ -5862,12 +5855,15 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
     const qEnd = asOf && [11, 2, 5, 8].includes(asOf.getMonth());
     const qTxt = q ? (qEnd ? `ณ ไตรมาสที่ ${q}` : `ไตรมาสที่ ${q} (ข้อมูล ณ ${fmtThaiDate(asOf)})`) : periodLabel(per);
     const logo = ((document.querySelector('.brand-mark img') || {}).src || '');
+    // วางโลโก้ตามสัดส่วนจริงของภาพ (sizing 'contain' ของ PptxGenJS ครอปภาพแนวนอนจนเห็นไม่เต็ม — ผู้ใช้แจ้ง ธ.ค. 2569)
+    const logoEl = document.querySelector('.brand-mark img'), logoAR = logoEl && logoEl.naturalWidth ? logoEl.naturalWidth / logoEl.naturalHeight : 1;
+    const logoBox = (x, y, w, h) => { const lw = Math.min(w, h * logoAR), lh = lw / logoAR; return {t:'img', x, y:y + (h - lh) / 2, w:lw, h:lh, data:logo}; };
     const poor = p => YE ? hS(p) === YE_FAIL : sch().poor.includes(hS(p));
     const poorLbl = YE ? YE_FAIL : sch().poor[0];
     const S = [];
     const header = (title, sub) => {
       const a = [{t:'rect', x:0, y:0, w:13.333, h:0.12, fill:SL.forest}];
-      if(logo) a.push({t:'img', x:0.35, y:0.3, w:0.85, h:0.85, data:logo});
+      if(logo) a.push(logoBox(0.35, 0.3, 1.6, 0.85));
       a.push({t:'text', x:1.4, y:0.3, w:10.5, h:sub ? 0.62 : 0.85, text:title, font:SL_H, size:sub ? 26 : 28, bold:true, color:SL.forest, align:'center', valign:'middle'});
       if(sub) a.push({t:'text', x:1.4, y:0.9, w:10.5, h:0.4, text:sub, font:SL_H, size:17, color:SL.green, align:'center', valign:'middle'});
       return a;
@@ -5877,7 +5873,7 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
     // 1) ปก
     S.push({ bg:SL.bg, els:[
       {t:'rect', x:0, y:0, w:0.22, h:7.5, fill:SL.forest},
-      ...(logo ? [{t:'img', x:0.7, y:0.5, w:1.15, h:1.15, data:logo}] : []),
+      ...(logo ? [logoBox(0.7, 0.5, 2.4, 1.15)] : []),
       {t:'text', x:0.7, y:2.1, w:7.6, h:1.9, text:`ผลการดำเนินงานตามแผน\nปฏิบัติการ ประจำปี ${fy}`, font:SL_H, size:40, bold:true, color:SL.forest, valign:'top'},
       {t:'rect', x:0.75, y:4.32, w:0.26, h:0.26, fill:SL.forest, round:true},
       {t:'rect', x:1.0, y:4.42, w:6.6, h:0.06, fill:SL.forest},
@@ -6034,7 +6030,7 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
 
     // 6) ประเด็นเสนอ
     S.push({ bg:SL.bg, els:[
-      ...(logo ? [{t:'img', x:0.4, y:0.3, w:0.85, h:0.85, data:logo}] : []),
+      ...(logo ? [logoBox(0.4, 0.3, 1.6, 0.85)] : []),
       {t:'text', x:1.0, y:1.6, w:6.6, h:0.9, text:'ประเด็นเสนอ', font:SL_H, size:36, bold:true, color:SL.forest},
       {t:'text', x:1.0, y:2.5, w:6.6, h:2.6, text:`จึงเสนอที่ประชุมเพื่อโปรดทราบและให้ข้อเสนอแนะผลการดำเนินงานตามแผนปฏิบัติการของการยางแห่งประเทศไทย ปีงบประมาณ ${fy} ${qTxt}`, font:SL_H, size:20, color:SL.green, valign:'top'},
       {t:'rect', x:8.2, y:0.9, w:4.4, h:4.3, fill:SL.soft, line:SL.line, round:true},
@@ -6101,7 +6097,7 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
       sd.els.forEach(e => {
         const box = { x:e.x, y:e.y, w:e.w, h:e.h };
         if(e.t === 'rect') s.addShape(e.round ? pptx.ShapeType.roundRect : pptx.ShapeType.rect, { ...box, fill:{color:e.fill}, line: e.line ? {color:e.line, width:0.75} : {type:'none'}, rectRadius: e.round ? 0.15 : undefined });
-        else if(e.t === 'img'){ if(/^data:image\//.test(e.data)) s.addImage({ ...box, data:imgData(e.data), sizing:{type:'contain', w:e.w, h:e.h} }); }
+        else if(e.t === 'img'){ if(/^data:image\//.test(e.data)) s.addImage({ ...box, data:imgData(e.data) }); }
         else if(e.t === 'text'){ if(e.text === '') return;
           s.addText(e.text, { ...box, fontFace:e.font || SL_B, fontSize:e.size || 14, bold:!!e.bold, color:e.color || SL.ink, align:e.align || 'left', valign:e.valign || 'top',
             fill: e.fill ? {color:e.fill} : undefined, line: e.line ? {color:e.line, width:0.75} : undefined, rectRadius: e.round ? 0.27 : undefined,
