@@ -1246,6 +1246,13 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
   .rm-spin{width:13px; height:13px; border:2px solid currentColor; border-right-color:transparent; border-radius:50%; display:inline-block; animation:spin .7s linear infinite;}
   @media (max-width:560px){ .rm-row{grid-template-columns:1fr;} .rm-btn{flex:1 1 auto; justify-content:center;} .rm-btn.ghost{margin-right:0;} }
   /* สไลด์รายไตรมาสเสนอ คกก.กยท. (ผู้ใช้ขอ ธ.ค. 2569) */
+  /* สไลด์เสนอ คกก. ใช้เฉพาะ กปม. — พับไว้ใต้ "เครื่องมือเพิ่มเติม" ตัวเล็กสีจาง ไม่ให้เด่น (ผู้ใช้ขอ ธ.ค. 2569) */
+  .rm-more{margin:10px 0 0;}
+  .rm-more > summary{display:inline-block; cursor:pointer; font-size:11.5px; color:var(--ink-400); list-style:none; user-select:none;}
+  .rm-more > summary::-webkit-details-marker{display:none;}
+  .rm-more > summary::before{content:"▸ ";}
+  .rm-more[open] > summary::before{content:"▾ ";}
+  .rm-more > summary:hover{color:var(--ink-600); text-decoration:underline;}
   .rm-slides{margin:14px 0 4px; padding:12px 14px; border:1px dashed var(--forest-600); border-radius:12px; background:var(--latex-50); display:flex; gap:12px; align-items:center; flex-wrap:wrap;}
   .rm-slides > div{flex:1 1 320px; font-size:12.5px; color:var(--ink-600); line-height:1.5;}
   .rm-slides b{display:block; font-family:'Kanit',sans-serif; font-size:14px; color:var(--forest-900); font-weight:600;}
@@ -2269,10 +2276,10 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
         </div>
       </div>
       <div class="rm-orient"><span class="pg"></span> รูปแบบหน้า: กระดาษ A4 แนวนอน (Landscape) ทั้ง PDF และ Excel · กดดาวน์โหลดแล้วจะแสดงตัวอย่างให้ตรวจก่อนยืนยัน</div>
-      <div class="rm-slides">
+      <details class="rm-more"><summary>เครื่องมือเพิ่มเติม</summary><div class="rm-slides">
         <div><b>🎞️ สไลด์รายไตรมาสเสนอ คกก.กยท.</b>ใช้รอบข้อมูลที่เลือกด้านบน (ไม่ต้องเลือกหัวข้อ) · ภาพรวมตามแผน/ไม่ตามแผนรายยุทธศาสตร์ · โครงการสถานะวิกฤต (รายชื่อ + รายโครงการพร้อมสาเหตุ) · ผลตัวชี้วัดที่สำคัญ · ประเด็นเสนอ — ไฟล์ PowerPoint (.pptx) นำเข้า Canva แก้ไขต่อได้</div>
         <button type="button" class="rm-btn" id="rmSlides">🎞️ สร้างสไลด์</button>
-      </div>
+      </div></details>
     </div>
     <div class="rm-foot">
       <div class="rm-status" id="rmStatus" aria-live="polite"></div>
@@ -5654,6 +5661,7 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
   }
   function openModal(){
     const m = document.getElementById('reportModal');
+    const more = m.querySelector(".rm-more"); if(more) more.open = false;   // เครื่องมือเพิ่มเติม (สไลด์) พับไว้ทุกครั้ง
     // เริ่มแบบไม่ติ๊กหัวข้อทุกครั้ง ให้ผู้ใช้เห็นและเลือกหัวข้อเอง
     document.querySelectorAll('input[name="rmTopic"]').forEach(x=> x.checked = false);
     const all = document.getElementById('rmAll'); all.checked = false; all.indeterminate = false;
