@@ -5943,11 +5943,22 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
     bad.forEach(p => {
       const ks = (p.kpis || []).filter(k => !k.cancelled);
       const cz = causesFor(p.code, fy, asOf);
-      const czK = [], czF = [];
-      if(cz){
-        Object.keys(cz.kpi).forEach(c => cz.kpi[c].forEach(x => { if(x.cause) czK.push(`${kInfo(c).name || c}: ${x.cause}`); if(x.fix) czF.push(`${kInfo(c).name || c}: ${x.fix}`); }));
-        causeSorted(cz.plan).filter(causeBehind).forEach(x => { if(x.cause) czK.push(`ขั้นตอน ${x.name || '-'}: ${x.cause}`); if(x.fix) czF.push(`ขั้นตอน ${x.name || '-'}: ${x.fix}`); });
+      // กล่องข้อความล่าง (ผู้ใช้กำหนด ธ.ค. 2569): 1 ขับเคลื่อนตัวชี้วัดสำคัญ · 2 สรุปสถานะ · 3 สาเหตุและแนวทางแก้ไขของตัวชี้วัด
+      //   (ไม่มีของตัวชี้วัด → ใช้ของขั้นตอนที่ชื่อสอดคล้องกับตัวชี้วัดที่ต่ำกว่าเป้า ถ้าไม่พบใช้ขั้นตอนที่ต่ำกว่าแผน) · 4 สัญญาณเตือนปัจจุบัน → คาดการณ์สิ้นปี
+      const czL = [];
+      const czItem = (lbl, x) => { const t = [x.cause ? 'สาเหตุ ' + x.cause : '', x.fix ? 'แนวทางแก้ไข ' + x.fix : ''].filter(Boolean).join(' · '); if(t) czL.push(`• ${lbl}: ${t}`); };
+      if(cz) Object.keys(cz.kpi).forEach(c => cz.kpi[c].forEach(x => czItem(kInfo(c).name || c, x)));
+      if(cz && cz.plan.length){   // ตัวชี้วัดที่ต่ำกว่าเป้าแต่ไม่มีสาเหตุของตัวเอง → ใช้ของขั้นตอนที่ชื่อสอดคล้อง
+        const gram = s => { const v = String(s || '').replace(/[\s\d.,:;()\-–/]+/g, ''), g = new Set(); for(let i = 0; i < v.length - 1; i++) g.add(v.slice(i, i + 2)); return g; };
+        const sim = (a, b) => { const A = gram(a), B = gram(b); if(!A.size || !B.size) return 0; let n = 0; A.forEach(x => { if(B.has(x)) n++; }); return 2 * n / (A.size + B.size); };
+        const steps = cz.plan.filter(x => x.cause || x.fix), used = new Set();
+        const lowK = ks.filter(k => !((cz.kpi[k.code] || []).some(x => x.cause || x.fix)) && (parseNum(k.cumTarget) || parseNum(k.actual)) && k.pctCum != null && k.pctCum < (sch().key === 'tp' ? 0.9 : 1));
+        lowK.forEach(k => { const nm = kInfo(k.code).name || k.code;
+          const best = steps.map(x => ({x, s: sim(nm, x.name)})).sort((a, b) => b.s - a.s)[0];
+          if(best && best.s >= 0.2 && !used.has(best.x)){ used.add(best.x); czItem(`${nm} (จากขั้นตอน ${best.x.name || '-'})`, best.x); } });
+        if(!czL.length) causeSorted(steps).filter(causeBehind).slice(0, 3).forEach(x => czItem('ขั้นตอน ' + (x.name || '-'), x));
       }
+      const ev = riskEval(p, fy, YE), bL = s => { const b = ewBand(s); return s == null ? 'ยังไม่ถึงกำหนดวัดผล' : `${s} (${b ? b.label : '-'})`; };
       // ข้อมูลสำคัญจากหน้ารายละเอียดโครงการบนแดชบอร์ด (ผู้ใช้ขอ ธ.ค. 2569): สถานะ · งบ · เบิกจ่าย · Milestone · ขั้นตอน
       // + สรุปสถานะ และตัวชี้วัดสำคัญที่โครงการขับเคลื่อน (ขึ้นต้นกล่องสาเหตุ)
       const X = prjInfo(p, per), st = hS(p) || '-';
@@ -5974,10 +5985,11 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
         ...box(3, 'ความก้าวหน้าเทียบแผนสะสม', pc == null ? 'ยังไม่ถึงกำหนด' : (pc * 100).toFixed(1) + '%', X.msVar, pc != null && pc < 0.9 ? SL.red : null),
         ...box(4, 'ขั้นตอนตามแผน', p.ms_done ? `ทำแล้ว ${p.ms_done}` : '-', sb && sb.n > 0 ? `ต่ำกว่าแผน ${sb.n} จาก ${sb.total} ขั้นตอน` : X.msStart ? 'เริ่มตามแผน ' + X.msStart : '', sb && sb.n > 0 ? SL.red : null)];
       const TY = 2.25;
-      const czTxt = (issues.length ? 'สรุปสถานะ : ' + issues.join(' · ') + '\n' : '') +
-        (drvN.length ? 'ขับเคลื่อนตัวชี้วัดสำคัญ : ' + clip(drvN.join(' · '), 200) + '\n' : '') +
-        (czK.length ? 'สาเหตุ : ' + clip(czK.join('\n'), 420) : 'สาเหตุ : หน่วยงานยังไม่ได้ระบุในแบบฟอร์มของเดือนที่รายงาน') +
-        (czF.length ? '\nการดำเนินการแก้ไข : ' + clip(czF.join('\n'), 300) : '');
+      const czTxt = [
+        '1. ขับเคลื่อนตัวชี้วัดสำคัญ : ' + (drvN.length ? clip(drvN.join(' · '), 200) : '-'),
+        '2. สรุปสถานะ : ' + (issues.length ? issues.join(' · ') : st),
+        '3. สาเหตุและแนวทางแก้ไข : ' + (czL.length ? '\n' + clip(czL.join('\n'), 520) : 'หน่วยงานยังไม่ได้ระบุในแบบฟอร์มของเดือนที่รายงาน'),
+        `4. สัญญาณเตือน : ปัจจุบัน ${bL(ev.score)} → ${YE ? 'สิ้นปีงบประมาณ' : 'คาดการณ์สิ้นปี'} ${bL(ev.fscore)}`].join('\n');
       // แยกตัวชี้วัด ผลผลิต (Output) / ผลลัพธ์ (Outcome) เป็นคนละกลุ่ม มีแถวหัวกลุ่ม · เลขลำดับเริ่มใหม่ในแต่ละกลุ่ม (ผู้ใช้ขอ ธ.ค. 2569)
       const grp = [['01 ผลผลิต (Output)', ks.filter(k => !kpiIsOutcome(fy, k.code))], ['02 ผลลัพธ์ (Outcome)', ks.filter(k => kpiIsOutcome(fy, k.code))]].filter(g => g[1].length);
       const items = [];
@@ -5987,7 +5999,7 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
       const lines = (s, per) => String(s).split('\n').reduce((n, x) => n + Math.max(1, Math.ceil(vis(x) / per)), 0);
       const headH = Math.max(0.55, 0.12 + lines(`โครงการ : ${p.name}\nส่วนงาน : ${p.owner || '-'}`, 40) * 0.23);
       const kH = k => Math.max(0.4, 0.14 + lines(`9. ${kInfo(k.code).name || k.code}`, 46) * 0.21);
-      const GH = 0.3, MAXH = 3.2, chunks = [];
+      const GH = 0.3, MAXH = 3.05, chunks = [];
       for(let i = 0; i < items.length;){
         const part = [];
         let h = headH + GH;
@@ -6039,7 +6051,7 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
         els.push({t:'rect', x:10.35, y:TY, w:2.55, h:PH, fill:SL.white, line:SL.line, round:true});
         dns.forEach(([l, v], i) => els.push(...dn(TY + 0.1 + i * slot + (slot - dd - 0.36) / 2, l, v)));
         // กล่องสาเหตุ: สไลด์แรกที่มีที่ว่างพอ (ไม่ทิ้งที่ว่างบนสไลด์แรกเมื่อโครงการถูกแบ่งหลายสไลด์) แสดงครั้งเดียว
-        const cy = Math.max(TY + PH + 0.12, TY + 0.1 + rowH.reduce((a, b) => a + b, 0));
+        const cy = Math.max(TY + PH + 0.12, TY + 0.15 + rowH.reduce((a, b) => a + b, 0) * 1.08);   // PowerPoint วาดแถวสูงกว่าที่ประมาณเล็กน้อย
         if(!czDone && (6.98 - cy >= 1.2 || ci === chunks.length - 1)) { czDone = true; els.push({t:'text', x:0.45, y:cy, w:12.45, h:6.98 - cy, text:czTxt, font:SL_B, size:10.5, color:SL.ink, fill:SL.white, line:SL.line, valign:'top', pad:true}); }
         els.push(foot());
         S.push({ bg:SL.bg, els });
