@@ -1259,6 +1259,8 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
   /* พรีวิวก่อนดาวน์โหลด (ผู้ใช้ขอ ธ.ค. 2569) */
   #rpPreview{z-index:1100;}
   .pv-dialog{max-width:1240px; display:flex; flex-direction:column; height:calc(100vh - 32px);}
+  .rm-dialog.pv-dialog{position:relative;}
+  .rm-dialog.pv-dialog > .pd-x{position:absolute; top:12px; right:14px; margin:0; float:none;}   /* กล่องนี้เป็น flex column ที่เลื่อนข้างใน — ใช้ absolute แทน sticky/float */
   .pv-tabs{display:flex; gap:6px; flex-wrap:wrap; padding:10px 26px 0;}
   .pv-tabs button{font-family:'Sarabun',sans-serif; font-size:13px; font-weight:600; border:1px solid var(--line); background:#fff; color:var(--ink-600); border-radius:999px; padding:6px 14px; cursor:pointer;}
   .pv-tabs button.on{background:var(--forest-800); border-color:var(--forest-800); color:#fff;}
@@ -2293,6 +2295,7 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
 <!-- พรีวิวก่อนดาวน์โหลด (PDF / Excel / สไลด์) — ผู้ใช้ขอ ธ.ค. 2569 -->
 <div id="rpPreview" class="rm-backdrop" hidden>
   <div class="rm-dialog pv-dialog" role="dialog" aria-modal="true" aria-labelledby="pvTitle">
+    <button type="button" class="rm-x pd-x" id="pvClose" aria-label="ปิด">×</button>
     <div class="rm-head"><div><h2 id="pvTitle">ตัวอย่างก่อนดาวน์โหลด</h2><p id="pvSub"></p></div></div>
     <div class="pv-tabs" id="pvTabs"></div>
     <div class="pv-body" id="pvBody"></div>
@@ -6279,6 +6282,7 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
     slBtn.addEventListener('click', ()=> run(previewSlides, slBtn));
     document.getElementById('pvGo').addEventListener('click', pvConfirm);
     document.getElementById('pvBack').addEventListener('click', closePreview);
+    document.getElementById('pvClose').addEventListener('click', ()=>{ if(!document.getElementById('pvBack').disabled) closePreview(); });   // ปุ่ม × (ผู้ใช้ขอ ธ.ค. 2569)
     document.getElementById('rpPreview').addEventListener('click', e=>{ if(e.target.id === 'rpPreview' && !document.getElementById('pvBack').disabled) closePreview(); });
     window.addEventListener('afterprint', ()=>{
       const area = document.getElementById('printArea');
