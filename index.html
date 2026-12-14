@@ -5940,8 +5940,36 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
         Object.keys(cz.kpi).forEach(c => cz.kpi[c].forEach(x => { if(x.cause) czK.push(`${kInfo(c).name || c}: ${x.cause}`); if(x.fix) czF.push(`${kInfo(c).name || c}: ${x.fix}`); }));
         causeSorted(cz.plan).filter(causeBehind).forEach(x => { if(x.cause) czK.push(`ขั้นตอน ${x.name || '-'}: ${x.cause}`); if(x.fix) czF.push(`ขั้นตอน ${x.name || '-'}: ${x.fix}`); });
       }
-      const czTxt = (czK.length ? 'สาเหตุ : ' + clip(czK.join('\n'), 520) : 'สาเหตุ : หน่วยงานยังไม่ได้ระบุในแบบฟอร์มของเดือนที่รายงาน') +
-        (czF.length ? '\nการดำเนินการแก้ไข : ' + clip(czF.join('\n'), 360) : '');
+      // ข้อมูลสำคัญจากหน้ารายละเอียดโครงการบนแดชบอร์ด (ผู้ใช้ขอ ธ.ค. 2569): สถานะ · งบ · เบิกจ่าย · Milestone · ขั้นตอน
+      // + สรุปสถานะ และตัวชี้วัดสำคัญที่โครงการขับเคลื่อน (ขึ้นต้นกล่องสาเหตุ)
+      const X = prjInfo(p, per), st = hS(p) || '-';
+      const issues = [];
+      if(p.phase === 'late') issues.push('ยังไม่เริ่มดำเนินการ ทั้งที่ถึงกำหนดเริ่มตามแผนแล้ว');
+      else if(!YE && sch().key === 'tp'){
+        const W = ['วิกฤต', 'เฝ้าระวัง'];
+        if(W.includes(p.status_pct_cum)) issues.push(`ผลผลิตต่ำกว่าเป้าหมายสะสม (${p.status_pct_cum})`);
+        if(W.includes(p.status_plan)) issues.push(`ความก้าวหน้าของงานต่ำกว่าแผน (${p.status_plan})`);
+      }
+      if(X.lag) issues.push(X.lag.text);
+      const drvN = (X.drv || []).filter(x => x.state !== 'off').map(x => x.name).filter(Boolean);
+      const money = v => v == null ? '-' : Math.abs(v) >= 1e6 ? (v / 1e6).toLocaleString('en-US', {maximumFractionDigits: 2}) + ' ล้านบาท' : Math.round(v).toLocaleString('en-US') + ' บาท';
+      const pc = num(p.progress_cum), sb = p.steps_behind;
+      const box = (i, lbl, val, sub, col) => { const bw = (12.45 - 0.4) / 5, x = 0.45 + i * (bw + 0.1); return [
+        {t:'rect', x, y:1.25, w:bw, h:0.88, fill:SL.white, line:SL.line},
+        {t:'text', x:x + 0.08, y:1.27, w:bw - 0.16, h:0.26, text:lbl, font:SL_B, size:10, color:SL.muted || '7D8B83'},
+        {t:'text', x:x + 0.08, y:1.5, w:bw - 0.16, h:0.34, text:val, font:SL_H, size:15, bold:true, color:col || SL.ink},
+        {t:'text', x:x + 0.08, y:1.83, w:bw - 0.16, h:0.28, text:sub || '', font:SL_B, size:9.5, color:col === SL.red && sub ? SL.red : SL.ink}]; };
+      const strip = [
+        ...box(0, 'สถานะโครงการ', st + (p.phase === 'late' ? ' · ล่าช้า' : ''), !YE && sch().key === 'tp' && p.phase !== 'late' ? `เป้าสะสม ${p.status_pct_cum || '-'} · แผน ${p.status_plan || '-'}` : '', poor(p) ? SL.red : null),
+        ...box(1, 'งบประมาณ', money(p.budget), X.remain != null ? 'คงเหลือ ' + money(X.remain) : ''),
+        ...box(2, 'เบิกจ่ายสะสม', X.disbPct == null ? '-' : (X.disbPct * 100).toFixed(1) + '%', X.lag ? `ไม่รายงานเบิกจ่าย ${X.lag.lag} เดือน` : money(p.disbursed), X.lag ? SL.red : null),
+        ...box(3, 'ความก้าวหน้าเทียบแผนสะสม', pc == null ? 'ยังไม่ถึงกำหนด' : (pc * 100).toFixed(1) + '%', X.msVar, pc != null && pc < 0.9 ? SL.red : null),
+        ...box(4, 'ขั้นตอนตามแผน', p.ms_done ? `ทำแล้ว ${p.ms_done}` : '-', sb && sb.n > 0 ? `ต่ำกว่าแผน ${sb.n} จาก ${sb.total} ขั้นตอน` : X.msStart ? 'เริ่มตามแผน ' + X.msStart : '', sb && sb.n > 0 ? SL.red : null)];
+      const TY = 2.25;
+      const czTxt = (issues.length ? 'สรุปสถานะ : ' + issues.join(' · ') + '\n' : '') +
+        (drvN.length ? 'ขับเคลื่อนตัวชี้วัดสำคัญ : ' + clip(drvN.join(' · '), 200) + '\n' : '') +
+        (czK.length ? 'สาเหตุ : ' + clip(czK.join('\n'), 420) : 'สาเหตุ : หน่วยงานยังไม่ได้ระบุในแบบฟอร์มของเดือนที่รายงาน') +
+        (czF.length ? '\nการดำเนินการแก้ไข : ' + clip(czF.join('\n'), 300) : '');
       // แยกตัวชี้วัด ผลผลิต (Output) / ผลลัพธ์ (Outcome) เป็นคนละกลุ่ม มีแถวหัวกลุ่ม · เลขลำดับเริ่มใหม่ในแต่ละกลุ่ม (ผู้ใช้ขอ ธ.ค. 2569)
       const grp = [['01 ผลผลิต (Output)', ks.filter(k => !kpiIsOutcome(fy, k.code))], ['02 ผลลัพธ์ (Outcome)', ks.filter(k => kpiIsOutcome(fy, k.code))]].filter(g => g[1].length);
       const items = [];
@@ -5949,9 +5977,9 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
       // แบ่งสไลด์ตามความสูงตารางโดยประมาณ (ชื่อยาวขึ้นหลายบรรทัด) ไม่ให้ทับกล่องสาเหตุที่ y 5.0
       const vis = s => String(s).replace(/[ัิ-ฺ็-๎]/g, '').length;
       const lines = (s, per) => String(s).split('\n').reduce((n, x) => n + Math.max(1, Math.ceil(vis(x) / per)), 0);
-      const headH = Math.max(0.62, 0.12 + lines(`โครงการ : ${p.name}\nส่วนงาน : ${p.owner || '-'}`, 40) * 0.23);
-      const kH = k => Math.max(0.46, 0.14 + lines(`9. ${kInfo(k.code).name || k.code}`, 46) * 0.21);
-      const GH = 0.3, MAXH = 4.2, chunks = [];
+      const headH = Math.max(0.55, 0.12 + lines(`โครงการ : ${p.name}\nส่วนงาน : ${p.owner || '-'}`, 40) * 0.23);
+      const kH = k => Math.max(0.4, 0.14 + lines(`9. ${kInfo(k.code).name || k.code}`, 46) * 0.21);
+      const GH = 0.3, MAXH = 3.2, chunks = [];
       for(let i = 0; i < items.length;){
         const part = [];
         let h = headH + GH;
@@ -5966,6 +5994,7 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
         chunks.push(part);
       }
       if(!chunks.length) chunks.push([]);
+      let czDone = false;
       const hasOut = grp.some(g => g[0].includes('Output')), hasOc = grp.some(g => g[0].includes('Outcome'));
       chunks.forEach((part, ci) => {
         const hd = {fill:SL.slate, color:SL.white, bold:true, align:'center'};
@@ -5988,20 +6017,22 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
         });
         if(!part.length){ rows.push([{text:'ไม่มีข้อมูลตัวชี้วัด'}, {text:'-'}, {text:'-'}, {text:'-'}, {text:'-'}]); rowH.push(0.5); }
         const els = [...header('โครงการที่ไม่สามารถดำเนินการได้ตามแผน' + (chunks.length > 1 ? ` (${ci + 1}/${chunks.length})` : '')),
-          {t:'table', x:0.45, y:1.4, w:9.75, colW:[4.35, 1.35, 1.35, 1.4, 1.3], rows, size:11.5, rowH}];
-        // ด้านขวา: วงกลมระดับโครงการ เทียบแผนสะสม / ผลผลิต (Output) / ผลลัพธ์ (Outcome) เทียบเป้าหมายสะสม แยกกัน
-        // แผงอยู่เหนือกล่องสาเหตุ (y 1.4–4.85) ไม่ทับกัน
-        const dns = [['เทียบแผนสะสม', p.progress_cum]];
+          ...strip, {t:'table', x:0.45, y:TY, w:9.75, colW:[4.35, 1.35, 1.35, 1.4, 1.3], rows, size:11.5, rowH}];
+        // ด้านขวา: วงกลม ผลผลิต (Output) / ผลลัพธ์ (Outcome) เทียบเป้าหมายสะสม แยกกัน (เทียบแผนสะสมอยู่ในแถบข้อมูลด้านบน)
+        const dns = [];
         if(hasOut) dns.push(['ผลผลิต (Output) เทียบเป้าสะสม', p.progress_pct_cum]);
         if(hasOc) dns.push(['ผลลัพธ์ (Outcome) เทียบเป้าสะสม', p.progress_pct_cum_oc != null ? p.progress_pct_cum_oc : (hasOut ? null : p.progress_pct_cum)]);
-        const slot = 3.3 / dns.length, dd = Math.min(1.25, slot - 0.42);
+        if(!dns.length) dns.push(['เทียบเป้าหมายสะสม', p.progress_pct_cum]);
+        const PH = 2.9, slot = (PH - 0.15) / dns.length, dd = Math.min(1.25, slot - 0.45);
         const dn = (y, lbl, v) => [
-          {t:'text', x:10.4, y, w:2.45, h:0.32, text:lbl, font:SL_H, size:dns.length > 2 ? 10.5 : 12, color:SL.ink, align:'center'},
-          {t:'donut', x:11.625 - dd / 2, y:y + 0.34, w:dd, h:dd, value:v == null ? null : Math.max(0, Math.min(1, v)), colors:[SL.slate, SL.gold]},
-          {t:'text', x:11.625 - dd / 2, y:y + 0.34, w:dd, h:dd, text:v == null ? 'ยังไม่ถึง\nกำหนด' : Math.round(v * 100) + '%', font:SL_H, size:v == null ? 9 : dd < 1 ? (v >= 0.995 ? 11 : 12.5) : 16, bold:true, color:SL.ink, align:'center', valign:'middle'}];
-        els.push({t:'rect', x:10.35, y:1.4, w:2.55, h:3.45, fill:SL.white, line:SL.line, round:true});
-        dns.forEach(([l, v], i) => els.push(...dn(1.48 + i * slot, l, v)));
-        if(ci === chunks.length - 1) { const cy = Math.max(5.0, 1.5 + rowH.reduce((a, b) => a + b, 0)); els.push({t:'text', x:0.45, y:cy, w:12.45, h:6.95 - cy, text:czTxt, font:SL_B, size:11, color:SL.ink, fill:SL.white, line:SL.line, valign:'top', pad:true}); }
+          {t:'text', x:10.4, y, w:2.45, h:0.32, text:lbl, font:SL_H, size:11, color:SL.ink, align:'center'},
+          {t:'donut', x:11.625 - dd / 2, y:y + 0.36, w:dd, h:dd, value:v == null ? null : Math.max(0, Math.min(1, v)), colors:[SL.slate, SL.gold]},
+          {t:'text', x:11.625 - dd / 2, y:y + 0.36, w:dd, h:dd, text:v == null ? 'ยังไม่ถึง\nกำหนด' : Math.round(v * 100) + '%', font:SL_H, size:v == null ? 9 : dd < 1 ? (v >= 0.995 ? 11 : 12.5) : 16, bold:true, color:SL.ink, align:'center', valign:'middle'}];
+        els.push({t:'rect', x:10.35, y:TY, w:2.55, h:PH, fill:SL.white, line:SL.line, round:true});
+        dns.forEach(([l, v], i) => els.push(...dn(TY + 0.1 + i * slot + (slot - dd - 0.36) / 2, l, v)));
+        // กล่องสาเหตุ: สไลด์แรกที่มีที่ว่างพอ (ไม่ทิ้งที่ว่างบนสไลด์แรกเมื่อโครงการถูกแบ่งหลายสไลด์) แสดงครั้งเดียว
+        const cy = Math.max(TY + PH + 0.12, TY + 0.1 + rowH.reduce((a, b) => a + b, 0));
+        if(!czDone && (6.98 - cy >= 1.2 || ci === chunks.length - 1)) { czDone = true; els.push({t:'text', x:0.45, y:cy, w:12.45, h:6.98 - cy, text:czTxt, font:SL_B, size:10.5, color:SL.ink, fill:SL.white, line:SL.line, valign:'top', pad:true}); }
         els.push(foot());
         S.push({ bg:SL.bg, els });
       });
