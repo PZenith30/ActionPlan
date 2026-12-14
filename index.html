@@ -5945,8 +5945,8 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
       const cz = causesFor(p.code, fy, asOf);
       // กล่องข้อความล่าง (ผู้ใช้กำหนด ธ.ค. 2569): 1 ขับเคลื่อนตัวชี้วัดสำคัญ · 2 สรุปสถานะ · 3 สาเหตุและแนวทางแก้ไขของตัวชี้วัด
       //   (ไม่มีของตัวชี้วัด → ใช้ของขั้นตอนที่ชื่อสอดคล้องกับตัวชี้วัดที่ต่ำกว่าเป้า ถ้าไม่พบใช้ขั้นตอนที่ต่ำกว่าแผน) · 4 สัญญาณเตือนปัจจุบัน → คาดการณ์สิ้นปี
-      const czL = [];
-      const czItem = (lbl, x) => { const t = [x.cause ? 'สาเหตุ ' + x.cause : '', x.fix ? 'แนวทางแก้ไข ' + x.fix : ''].filter(Boolean).join(' · '); if(t) czL.push(`• ${lbl}: ${t}`); };
+      const czL = [];   // [{lbl, cause, fix}]
+      const czItem = (lbl, x) => { if(x.cause || x.fix) czL.push({lbl, cause: x.cause || '', fix: x.fix || ''}); };
       if(cz) Object.keys(cz.kpi).forEach(c => cz.kpi[c].forEach(x => czItem(kInfo(c).name || c, x)));
       if(cz && cz.plan.length){   // ตัวชี้วัดที่ต่ำกว่าเป้าแต่ไม่มีสาเหตุของตัวเอง → ใช้ของขั้นตอนที่ชื่อสอดคล้อง
         const gram = s => { const v = String(s || '').replace(/[\s\d.,:;()\-–/]+/g, ''), g = new Set(); for(let i = 0; i < v.length - 1; i++) g.add(v.slice(i, i + 2)); return g; };
@@ -5985,46 +5985,54 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
         ...box(3, 'ความก้าวหน้าเทียบแผนสะสม', pc == null ? 'ยังไม่ถึงกำหนด' : (pc * 100).toFixed(1) + '%', X.msVar, pc != null && pc < 0.9 ? SL.red : null),
         ...box(4, 'ขั้นตอนตามแผน', p.ms_done ? `ทำแล้ว ${p.ms_done}` : '-', sb && sb.n > 0 ? `ต่ำกว่าแผน ${sb.n} จาก ${sb.total} ขั้นตอน` : X.msStart ? 'เริ่มตามแผน ' + X.msStart : '', sb && sb.n > 0 ? SL.red : null)];
       const TY = 2.25;
-      const czTxt = [
-        '1. ขับเคลื่อนตัวชี้วัดสำคัญ : ' + (drvN.length ? clip(drvN.join(' · '), 200) : '-'),
-        '2. สรุปสถานะ : ' + (issues.length ? issues.join(' · ') : st),
-        '3. สาเหตุและแนวทางแก้ไข : ' + (czL.length ? '\n' + clip(czL.join('\n'), 520) : 'หน่วยงานยังไม่ได้ระบุในแบบฟอร์มของเดือนที่รายงาน'),
-        `4. สัญญาณเตือน : ปัจจุบัน ${bL(ev.score)} → ${YE ? 'สิ้นปีงบประมาณ' : 'คาดการณ์สิ้นปี'} ${bL(ev.fscore)}`].join('\n');
+      // กล่องข้อความล่าง: ย่อหน้าแบบหลายสี/ตัวหนา (paras = [[{t, b, c}]]) · สาเหตุ / แนวทางแก้ไข แยกบรรทัดให้อ่านง่าย (ผู้ใช้ขอ ธ.ค. 2569)
+      const LB = (t, c) => ({t, b: true, c: c || SL.forest});
+      const czParas = [
+        [LB('1. ขับเคลื่อนตัวชี้วัดสำคัญ : '), {t: drvN.length ? clip(drvN.join(' · '), 200) : '-'}],
+        [LB('2. สรุปสถานะ : '), {t: issues.length ? issues.join(' · ') : st}],
+        [LB('3. สาเหตุและแนวทางแก้ไข' + (czL.length ? '' : ' : ')), ...(czL.length ? [] : [{t: 'หน่วยงานยังไม่ได้ระบุในแบบฟอร์มของเดือนที่รายงาน'}])]];
+      czL.slice(0, 4).forEach(x => {
+        czParas.push([LB('    ▸ ' + clip(x.lbl, 120), SL.slate)]);
+        if(x.cause) czParas.push([LB('        สาเหตุ : ', SL.red), {t: clip(x.cause, 240)}]);
+        if(x.fix) czParas.push([LB('        แนวทางแก้ไข : ', SL.green), {t: clip(x.fix, 240)}]);
+      });
+      if(czL.length > 4) czParas.push([{t: `    และอีก ${czL.length - 4} รายการ (ดูรายละเอียดในแดชบอร์ด)`, c: SL.muted}]);
+      czParas.push([LB('4. สัญญาณเตือน : '), {t: `ปัจจุบัน ${bL(ev.score)} → ${YE ? 'สิ้นปีงบประมาณ' : 'คาดการณ์สิ้นปี'} ${bL(ev.fscore)}`}]);
+      const czPlain = czParas.map(pr => pr.map(r => r.t).join('')).join('\n');
       // แยกตัวชี้วัด ผลผลิต (Output) / ผลลัพธ์ (Outcome) เป็นคนละกลุ่ม มีแถวหัวกลุ่ม · เลขลำดับเริ่มใหม่ในแต่ละกลุ่ม (ผู้ใช้ขอ ธ.ค. 2569)
       const grp = [['01 ผลผลิต (Output)', ks.filter(k => !kpiIsOutcome(fy, k.code))], ['02 ผลลัพธ์ (Outcome)', ks.filter(k => kpiIsOutcome(fy, k.code))]].filter(g => g[1].length);
       const items = [];
       grp.forEach(([g, list]) => { items.push({g}); list.forEach((k, i) => items.push({g, k, no: i + 1})); });
-      // แบ่งสไลด์ตามความสูงตารางโดยประมาณ (ชื่อยาวขึ้นหลายบรรทัด) ไม่ให้ทับกล่องสาเหตุที่ y 5.0
+      // 1 โครงการ = 1 สไลด์เสมอ (ผู้ใช้ขอ ธ.ค. 2569): ย่อตัวอักษรตาราง 11.5 → 8.5 pt และกล่องข้อความ 10.5 → 8.5 pt จนพอดีหน้า
       const vis = s => String(s).replace(/[ัิ-ฺ็-๎]/g, '').length;
       const lines = (s, per) => String(s).split('\n').reduce((n, x) => n + Math.max(1, Math.ceil(vis(x) / per)), 0);
-      const headH = Math.max(0.55, 0.12 + lines(`โครงการ : ${p.name}\nส่วนงาน : ${p.owner || '-'}`, 40) * 0.23);
-      const kH = k => Math.max(0.4, 0.14 + lines(`9. ${kInfo(k.code).name || k.code}`, 46) * 0.21);
-      const GH = 0.3, MAXH = 3.05, chunks = [];
-      for(let i = 0; i < items.length;){
-        const part = [];
-        let h = headH + GH;
-        if(!items[i].k) part.push(items[i++]);                           // หัวกลุ่ม
-        else part.push({g: items[i].g, cont: true});                      // กลุ่มต่อจากสไลด์ก่อน
-        while(i < items.length){
-          const it = items[i], need = it.k ? kH(it.k) : GH + kH(items[i + 1].k);   // หัวกลุ่มต้องมีตัวชี้วัดตามอย่างน้อย 1 แถว
-          if(part.length > 1 && h + need > MAXH) break;
-          if(it.k) h += kH(it.k); else h += GH;
-          part.push(it); i++;
-        }
-        chunks.push(part);
-      }
-      if(!chunks.length) chunks.push([]);
-      let czDone = false;
       const hasOut = grp.some(g => g[0].includes('Output')), hasOc = grp.some(g => g[0].includes('Outcome'));
-      chunks.forEach((part, ci) => {
-        const hd = {fill:SL.slate, color:SL.white, bold:true, align:'center'};
-        const rows = [[{text:`โครงการ : ${p.name}\nส่วนงาน : ${p.owner || '-'}`, fill:SL.slate, color:SL.white, bold:true, size:13}, {text:'เป้าหมายทั้งปี', ...hd}, {text:'เป้าหมายสะสม', ...hd}, {text:'ผลการดำเนินงาน', ...hd}, {text:'% เทียบเป้าสะสม', ...hd}]];
-        const rowH = [headH];
-        part.forEach(it => {
+      // แผงวงกลมสูงเท่าตาราง (2.2–2.9 นิ้ว) ให้กล่องข้อความล่างได้ที่มากขึ้นเมื่อตารางสั้น
+      const czNeed = sz => 0.22 + lines(czPlain, Math.floor(12.0 / (sz * 0.0088))) * (sz * 1.38 / 72);
+      const layout = tsz => {
+        const f = tsz / 11.5;
+        const headH = Math.max(0.5 * f, 0.1 + lines(`โครงการ : ${p.name}\nส่วนงาน : ${p.owner || '-'}`, 40 / f) * 0.23 * f);
+        const cellL = (s, w) => lines(s, Math.max(4, Math.floor((w - 0.12) / (tsz * 0.0088))));   // ช่องตัวเลขแคบ ค่ายาวขึ้นบรรทัดใหม่
+        const kH = k => { const u = kInfo(k.code).unit || "", nd = !(parseNum(k.cumTarget) || 0) && !(parseNum(k.actual) || 0);
+          const n = Math.max(lines(`9. ${kInfo(k.code).name || k.code}`, 46 / f), cellL(`${fmtN(k.target)} ${u}`, 1.35), nd ? 1 : cellL(`${fmtN(k.cumTarget)} ${u}`, 1.35), nd ? 1 : cellL(`${fmtN(k.actual)} ${u}`, 1.4));
+          return Math.max(0.36 * f, 0.12 + n * 0.21 * f); };
+        const rowH = [headH, ...items.map(it => it.k ? kH(it.k) : 0.3 * f)];
+        if(!items.length) rowH.push(0.5);
+        const tH = rowH.reduce((a, b) => a + b, 0) * 1.02, PH = Math.min(2.9, Math.max(2.2, tH)), cy = Math.max(TY + PH + 0.12, TY + 0.12 + tH);
+        const csz = [10.5, 10, 9.5, 9, 8.5].find(sz => czNeed(sz) <= 6.98 - cy);
+        return {tsz, f, rowH, cy, csz, PH};
+      };
+      let L = null;
+      for(const tsz of [11.5, 10.5, 10, 9.5, 9, 8.5]){ L = layout(tsz); if(L.csz) break; }
+      if(!L.csz) L.csz = 8.5;
+      {
+        const {tsz, f, rowH, cy, csz, PH} = L;
+        const hd = {fill:SL.slate, color:SL.white, bold:true, align:'center', size:tsz};
+        const rows = [[{text:`โครงการ : ${p.name}\nส่วนงาน : ${p.owner || '-'}`, fill:SL.slate, color:SL.white, bold:true, size:Math.round(13 * f * 2) / 2}, {text:'เป้าหมายทั้งปี', ...hd}, {text:'เป้าหมายสะสม', ...hd}, {text:'ผลการดำเนินงาน', ...hd}, {text:'% เทียบเป้าสะสม', ...hd}]];
+        items.forEach(it => {
           if(!it.k){
             const oc = it.g.includes('Outcome');
-            rows.push([{text:it.g + (it.cont ? ' (ต่อ)' : ''), colspan:5, bold:true, size:12, fill: oc ? 'F6EBD3' : 'DCEBE2', color: oc ? '8A6416' : '1E5B3B'}]);
-            rowH.push(GH);
+            rows.push([{text:it.g, colspan:5, bold:true, size:Math.round(12 * f * 2) / 2, fill: oc ? 'F6EBD3' : 'DCEBE2', color: oc ? '8A6416' : '1E5B3B'}]);
             return;
           }
           const k = it.k, u = kInfo(k.code).unit || '', nd = !(parseNum(k.cumTarget) || 0) && !(parseNum(k.actual) || 0);
@@ -6033,29 +6041,26 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
             {text:`${fmtN(k.target)} ${u}`.trim(), align:'center'}, {text:nd ? '-' : `${fmtN(k.cumTarget)} ${u}`.trim(), align:'center'},
             {text:nd ? 'ยังไม่ถึงกำหนด' : `${fmtN(k.actual)} ${u}`.trim(), align:'center', color: lo ? SL.red : SL.ink, bold:lo},
             {text:nd ? '-' : pctT(k.pctCum), align:'center', color: lo ? SL.red : SL.ink, bold:lo}]);
-          rowH.push(kH(k));
         });
-        if(!part.length){ rows.push([{text:'ไม่มีข้อมูลตัวชี้วัด'}, {text:'-'}, {text:'-'}, {text:'-'}, {text:'-'}]); rowH.push(0.5); }
-        const els = [...header('โครงการที่ไม่สามารถดำเนินการได้ตามแผน' + (chunks.length > 1 ? ` (${ci + 1}/${chunks.length})` : '')),
-          ...strip, {t:'table', x:0.45, y:TY, w:9.75, colW:[4.35, 1.35, 1.35, 1.4, 1.3], rows, size:11.5, rowH}];
+        if(!items.length) rows.push([{text:'ไม่มีข้อมูลตัวชี้วัด'}, {text:'-'}, {text:'-'}, {text:'-'}, {text:'-'}]);
+        const els = [...header('โครงการที่ไม่สามารถดำเนินการได้ตามแผน'),
+          ...strip, {t:'table', x:0.45, y:TY, w:9.75, colW:[4.35, 1.35, 1.35, 1.4, 1.3], rows, size:tsz, rowH}];
         // ด้านขวา: วงกลม ผลผลิต (Output) / ผลลัพธ์ (Outcome) เทียบเป้าหมายสะสม แยกกัน (เทียบแผนสะสมอยู่ในแถบข้อมูลด้านบน)
         const dns = [];
         if(hasOut) dns.push(['ผลผลิต (Output) เทียบเป้าสะสม', p.progress_pct_cum]);
         if(hasOc) dns.push(['ผลลัพธ์ (Outcome) เทียบเป้าสะสม', p.progress_pct_cum_oc != null ? p.progress_pct_cum_oc : (hasOut ? null : p.progress_pct_cum)]);
         if(!dns.length) dns.push(['เทียบเป้าหมายสะสม', p.progress_pct_cum]);
-        const PH = 2.9, slot = (PH - 0.15) / dns.length, dd = Math.min(1.25, slot - 0.45);
+        const slot = (PH - 0.15) / dns.length, dd = Math.min(1.25, slot - 0.45);
         const dn = (y, lbl, v) => [
           {t:'text', x:10.4, y, w:2.45, h:0.32, text:lbl, font:SL_H, size:11, color:SL.ink, align:'center'},
           {t:'donut', x:11.625 - dd / 2, y:y + 0.36, w:dd, h:dd, value:v == null ? null : Math.max(0, Math.min(1, v)), colors:[SL.slate, SL.gold]},
           {t:'text', x:11.625 - dd / 2, y:y + 0.36, w:dd, h:dd, text:v == null ? 'ยังไม่ถึง\nกำหนด' : Math.round(v * 100) + '%', font:SL_H, size:v == null ? 9 : dd < 1 ? (v >= 0.995 ? 11 : 12.5) : 16, bold:true, color:SL.ink, align:'center', valign:'middle'}];
         els.push({t:'rect', x:10.35, y:TY, w:2.55, h:PH, fill:SL.white, line:SL.line, round:true});
         dns.forEach(([l, v], i) => els.push(...dn(TY + 0.1 + i * slot + (slot - dd - 0.36) / 2, l, v)));
-        // กล่องสาเหตุ: สไลด์แรกที่มีที่ว่างพอ (ไม่ทิ้งที่ว่างบนสไลด์แรกเมื่อโครงการถูกแบ่งหลายสไลด์) แสดงครั้งเดียว
-        const cy = Math.max(TY + PH + 0.12, TY + 0.15 + rowH.reduce((a, b) => a + b, 0) * 1.08);   // PowerPoint วาดแถวสูงกว่าที่ประมาณเล็กน้อย
-        if(!czDone && (6.98 - cy >= 1.2 || ci === chunks.length - 1)) { czDone = true; els.push({t:'text', x:0.45, y:cy, w:12.45, h:6.98 - cy, text:czTxt, font:SL_B, size:10.5, color:SL.ink, fill:SL.white, line:SL.line, valign:'top', pad:true}); }
+        els.push({t:'text', x:0.45, y:cy, w:12.45, h:6.98 - cy, paras:czParas, text:czPlain, font:SL_B, size:csz, color:SL.ink, fill:SL.white, line:SL.line, valign:'top', pad:true});
         els.push(foot());
         S.push({ bg:SL.bg, els });
-      });
+      }
     });
 
     // 5) ผลตัวชี้วัดที่สำคัญ (รอบไตรมาสของสไลด์ หรือรอบล่าสุดที่ไม่เกินไตรมาสนั้น) — 7 แถวต่อสไลด์
@@ -6105,7 +6110,7 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
     el.innerHTML = sd.els.map(e => {
       if(e.t === 'rect') return `<div style="${pos(e)}background:${hx(e.fill)};${e.line ? `border:1px solid ${hx(e.line)};` : ''}${e.round ? 'border-radius:14px;' : ''}"></div>`;
       if(e.t === 'img') return `<img src="${e.data}" style="${pos(e)}object-fit:contain" alt="">`;
-      if(e.t === 'text') return `<div class="st" style="${pos(e)}font-family:'${e.font || SL_B}';font-size:${(e.size || 14) * PT}px;font-weight:${e.bold ? 700 : 400};color:${hx(e.color || SL.ink)};text-align:${e.align || 'left'};justify-content:${{middle:'center', bottom:'flex-end'}[e.valign] || 'flex-start'};${e.fill ? `background:${hx(e.fill)};` : ''}${e.line ? `border:1px solid ${hx(e.line)};` : ''}${e.round ? 'border-radius:999px;' : ''}${e.pad ? 'padding:10px 14px;' : ''}">${esc(e.text)}</div>`;
+      if(e.t === 'text') return `<div class="st" style="${pos(e)}font-family:'${e.font || SL_B}';font-size:${(e.size || 14) * PT}px;font-weight:${e.bold ? 700 : 400};color:${hx(e.color || SL.ink)};text-align:${e.align || 'left'};justify-content:${{middle:'center', bottom:'flex-end'}[e.valign] || 'flex-start'};${e.fill ? `background:${hx(e.fill)};` : ''}${e.line ? `border:1px solid ${hx(e.line)};` : ''}${e.round ? 'border-radius:999px;' : ''}${e.pad ? 'padding:10px 14px;' : ''}">${e.paras ? e.paras.map(pr => '<div>' + pr.map(r => `<span style="font-weight:${r.b ? 700 : 400};color:${hx(r.c || e.color || SL.ink)}">${esc(r.t)}</span>`).join('') + '</div>').join('') : esc(e.text)}</div>`;
       if(e.t === 'table'){
         const tot = e.colW.reduce((a, b) => a + b, 0);
         return `<table style="left:${e.x * PX}px;top:${e.y * PX}px;width:${e.w * PX}px;font-size:${(e.size || 12) * PT}px"><colgroup>${e.colW.map(w => `<col style="width:${w / tot * 100}%">`).join('')}</colgroup>` +
@@ -6150,7 +6155,8 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
         if(e.t === 'rect') s.addShape(e.round ? pptx.ShapeType.roundRect : pptx.ShapeType.rect, { ...box, fill:{color:e.fill}, line: e.line ? {color:e.line, width:0.75} : {type:'none'}, rectRadius: e.round ? 0.15 : undefined });
         else if(e.t === 'img'){ if(/^data:image\//.test(e.data)) s.addImage({ ...box, data:imgData(e.data) }); }
         else if(e.t === 'text'){ if(e.text === '') return;
-          s.addText(e.text, { ...box, fontFace:e.font || SL_B, fontSize:e.size || 14, bold:!!e.bold, color:e.color || SL.ink, align:e.align || 'left', valign:e.valign || 'top',
+          const body = e.paras ? e.paras.flatMap((pr, i) => pr.map((r, j) => ({ text:r.t, options:{ bold:!!r.b, color:r.c || e.color || SL.ink, breakLine: j === pr.length - 1 && i < e.paras.length - 1 } }))) : e.text;
+          s.addText(body, { ...box, fontFace:e.font || SL_B, fontSize:e.size || 14, bold:!!e.bold, color:e.color || SL.ink, align:e.align || 'left', valign:e.valign || 'top',
             fill: e.fill ? {color:e.fill} : undefined, line: e.line ? {color:e.line, width:0.75} : undefined, rectRadius: e.round ? 0.27 : undefined,
             shape: e.round ? pptx.ShapeType.roundRect : undefined, margin: e.pad ? 8 : 2, paraSpaceAfter: 2, breakLine:false }); }
         else if(e.t === 'table'){
