@@ -141,3 +141,19 @@ Per `.gitignore`: `Note`, `ACP/` (source exports), `แดชบอร์ดแ�
 
 - Commit messages are written in Thai.
 - UI text is Thai; dates use the Buddhist calendar (2569 = 2026).
+
+## Bridge from the web reporting system (ACP-Report, Dec 2026)
+
+From FY2571, plans and monthly results come from the separate web reporting system: https://acp-report.vercel.app, repo `D:\User\Desktop\ACP-Report`, its own Supabase project. They no longer come from the unit Google forms. The `AppScript` menu **🌐 ระบบรายงานเว็บ** pulls them into this Sheet:
+
+1. **ดึงแผน** (`importPlanFromWeb(fy)`): replaces that FY's rows in `โครงการ`, `ตัวชี้วัดโครงการ`, `เชื่อมโยงโครงการ`, `งบประมาณแผนปรับปรุง` and `โครงการขับเคลื่อน`. It adds missing `ผลการดำเนินงาน` rows and copies formula columns from the row above.
+2. **ดึงผล** (`importResultsFromWeb()`): takes only reports approved by กปม. for the report month. It writes the same columns as `importFromForms` and the `สาเหตุและการแก้ไข` sheet.
+
+**Guard:** ดึงแผน refuses until the previous year is closed (rows in `ผลสิ้นปีงบประมาณ` for fy − 1). Order of work: archive September → ปิดปีงบประมาณ → ดึงแผน for the new year → ดึงผล from the October report on.
+
+After each pull, sync as usual with "ส่งข้อมูลขึ้นเว็บ (Supabase)". Archiving and year-end close work unchanged on the sheet.
+
+- **Key:** stored only in Script Property `WEB_REPORT_KEY` (secret key of the ACP-Report project).
+- **Cut-off:** `WEB_FROM_FY` = 2571. FY2570 still uses the forms, and its rows are never touched.
+
+Details are in ACP-Report's CLAUDE.md.
