@@ -992,6 +992,11 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
   .nl-tbl th.sorted .arrow{opacity:1;}
   tr.nl-row{cursor:pointer;} tr.nl-row:hover{background:var(--latex-50);} tr.nl-row:hover .prj-open{text-decoration:underline;}
   tr.nl-row:focus-visible{outline:2px solid var(--forest-600); outline-offset:-2px;}
+  tr.nl-row.open, tr.nl-row.open:hover{background:var(--latex-50);} tr.nl-row.open > td{border-bottom:0;}
+  tr.nl-det > td{background:var(--latex-50); padding:0 !important; text-align:left;}
+  .nl-pb{padding:4px 18px 14px 30px; border-top:1px dashed var(--latex-200);}
+  .nl-go{font:inherit; font-size:12.5px; margin-top:10px; padding:5px 12px; border-radius:6px; border:1px solid var(--forest-700); background:#fff; color:var(--forest-800); cursor:pointer;}
+  .nl-go:hover{background:var(--forest-700); color:#fff;}
   .nl-chip{font-size:11.5px; line-height:1.4; padding:2px 8px; border-radius:999px; background:var(--latex-50); border:1px solid var(--latex-200); color:var(--ink-700, #3a3a3a);}
   .nl-chip.ns{background:#eef4ee; border-color:#cfe0cf;} .nl-chip.pol{background:#fdf3e3; border-color:#f0dcb6;}
   @media (max-width:900px){
@@ -1666,6 +1671,9 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
     #view-national .nl-filters{display:grid; grid-template-columns:repeat(auto-fill, minmax(min(200px, 100%), 1fr)); align-items:end;}
     #view-national .nl-filters select, #view-national .nl-filters input[type=text]{width:100%; max-width:none; min-width:0;}
     #view-national tr.nl-row > td .nl-chip{margin:0;}
+    #view-national tr.nl-row.open{grid-column:1 / -1; border-radius:12px 12px 0 0; border-bottom:0; margin-bottom:-10px;}
+    #view-national tr.nl-det{display:block; grid-column:1 / -1; border:1px solid var(--line); border-top:0; border-radius:0 0 12px 12px; background:var(--latex-50); overflow:hidden;}
+    #view-national tr.nl-det > td{display:block; border:0 !important;} #view-national .nl-pb{padding:6px 14px 14px;}
 
     /* ตารางโครงการ 6 คอลัมน์ (แผนแม่บท / ยุทธศาสตร์ / โครงการขับเคลื่อน): รหัส | สถานะ / ชื่อ / หน่วยงาน | งบ / ความก้าวหน้า */
     table.mpt-prj > tbody > tr > td:nth-child(1), table.st-ptbl > tbody > tr > td:nth-child(1), table.kr-prj-tbl > tbody > tr > td:nth-child(1){grid-row:1; grid-column:1;}
@@ -4067,13 +4075,15 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
         return !s || (p.code + ' ' + p.name + ' ' + (p.owner || '')).toLowerCase().includes(s); })
         .sort((a, b) => { const x = val(a, S.key), y = val(b, S.key); if(!x !== !y) return x ? -1 : 1;
           const d = (['code', 'name', 'owner'].includes(S.key) ? x.localeCompare(y, 'th') : cmpKey(x, y)) || a.code.localeCompare(b.code); return d * S.dir; });
-      body.innerHTML = rows.map(p => { const r = recOf(p);
-        return `<tr class="nl-row" data-code="${esc(p.code)}" tabindex="0" title="ดูรายละเอียดโครงการ">` +
+      const OPEN = window.__nlOpen || (window.__nlOpen = new Set());
+      body.innerHTML = rows.map(p => { const r = recOf(p), op = OPEN.has(p.code);
+        return `<tr class="nl-row${op ? ' open' : ''}" data-code="${esc(p.code)}" tabindex="0" aria-expanded="${op}" title="ดูความเชื่อมโยงแผนระดับชาติ">` +
           `<td class="code">${esc(p.code)}</td>` +
-          `<td class="name"><div class="nm">${p.important ? '<span class="star">★</span>' : ''}${esc(p.name)}</div><span class="prj-open">ดูรายละเอียด ›</span></td>` +
+          `<td class="name"><div class="nm">${p.important ? '<span class="star">★</span>' : ''}${esc(p.name)}</div><span class="prj-open">${op ? 'ซ่อนความเชื่อมโยง ▴' : 'ดูความเชื่อมโยง ▾'}</span></td>` +
           `<td class="owner">${esc(p.owner || '')}</td>` +
           (r ? `<td class="c" data-l="ยุทธศาสตร์ชาติ">${cell(r, 'ns')}</td><td class="c" data-l="แผนแม่บทฯ / แผนย่อย">${cell(r, 'mp', 'sub')}</td><td class="c" data-l="แผนปฏิบัติราชการ กษ.">${cell(r, 'moIssue', 'moWay')}</td><td class="c" data-l="SO">${cell(r, 'so')}</td><td class="c" data-l="นโยบายประธาน">${cell(r, 'pol')}</td>`
-             : `<td class="c nl-none" colspan="5"><span class="nl-chip">ยังไม่มีข้อมูลในเล่มแผน</span></td>`) + `</tr>`; }).join('') ||
+             : `<td class="c nl-none" colspan="5"><span class="nl-chip">ยังไม่มีข้อมูลในเล่มแผน</span></td>`) + `</tr>` +
+          (op ? `<tr class="nl-det"><td colspan="8"><div class="nl-pb">${r ? nlDetailHtml(r, fy) : '<p class="muted">ยังไม่มีข้อมูลความเชื่อมโยงของโครงการนี้ในเล่มแผนปฏิบัติการ</p>'}<button type="button" class="nl-go" data-code="${esc(p.code)}">ดูรายละเอียดโครงการ ›</button></div></td></tr>` : ''); }).join('') ||
         `<tr><td colspan="8" class="muted" style="padding:16px; text-align:center">${has ? 'ไม่พบโครงการตามตัวกรอง' : 'ยังไม่มีข้อมูล'}</td></tr>`;
       const on = Object.values(F).some(Boolean);
       document.getElementById('nlPrjCount').textContent = `พบ ${rows.length} จาก ${PROJECTS.length} โครงการ`;
@@ -4082,8 +4092,12 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
       document.getElementById('nlFilterToggleN').textContent = (nF ? `· ใช้อยู่ ${nF} ` : '') + `· พบ ${rows.length} โครงการ`;
     }
     draw();
-    body.onclick = e => { const tr = e.target.closest('tr.nl-row'); if(tr) pdOpen(tr.dataset.code); };
-    body.onkeydown = e => { const tr = e.target.closest('tr.nl-row'); if(tr && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); pdOpen(tr.dataset.code); } };
+    // คลิกแถว = เปิด/ปิดความเชื่อมโยงเต็มใต้แถว (แบบเดิม) · ปุ่ม "ดูรายละเอียดโครงการ" = หน้ารายละเอียดโครงการ
+    const nlToggle = (code, kb) => { const O = window.__nlOpen; O.has(code) ? O.delete(code) : O.add(code); draw();
+      const tr = body.querySelector(`tr.nl-row[data-code="${code}"]`); if(tr && kb) tr.focus({preventScroll:true}); };
+    body.onclick = e => { const go = e.target.closest('.nl-go'); if(go){ pdOpen(go.dataset.code); return; }
+      const tr = e.target.closest('tr.nl-row'); if(tr) nlToggle(tr.dataset.code); };
+    body.onkeydown = e => { const tr = e.target.closest('tr.nl-row'); if(tr && e.target === tr && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); nlToggle(tr.dataset.code, true); } };
   })();
 
   // ---------- มุมมอง: ผลการดำเนินงานตาม PA/MOU (ส่วนงานภายใต้รองผวก.) ----------
