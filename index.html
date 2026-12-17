@@ -946,6 +946,15 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
   .mp-meta{display:block; margin:2px 0 0 14px; font-size:11.5px; font-weight:400; color:var(--ink-400);}
   .mp-sum tr.mp-sub > td{padding:4px 12px 14px 22px; background:var(--latex-50);}
   .mp-sum tr.mp-sub .mpt-body{padding:0;}
+  /* ความเชื่อมโยงแผนระดับชาติ (#national): ปุ่มเลือกมุมมอง · รายละเอียดโครงการ */
+  .nl-lens{display:flex; flex-wrap:wrap; gap:6px; margin:12px 0 8px;}
+  .nl-tab{font:inherit; font-size:13px; padding:6px 12px; border-radius:999px; border:1px solid var(--latex-200); background:#fff; color:var(--ink-700, #3a3a3a); cursor:pointer;}
+  .nl-tab:hover{background:var(--latex-50);} .nl-tab.on{background:var(--forest-800); border-color:var(--forest-800); color:#fff; font-weight:600;}
+  .nl-tab:focus-visible{outline:2px solid var(--forest-700); outline-offset:2px;}
+  .pd-nl{display:grid; grid-template-columns:minmax(150px,32%) minmax(0,1fr); gap:5px 14px; font-size:13px; line-height:1.55; margin:0;}
+  .pd-nl dt{color:var(--ink-400); font-size:12px;} .pd-nl dd{margin:0;}
+  .pd-nl .grp{grid-column:1 / -1; margin-top:6px; font-family:'Kanit',sans-serif; font-size:13px; color:var(--forest-800);}
+  @media (max-width:700px){ .pd-nl{grid-template-columns:1fr;} .pd-nl dd{margin-bottom:4px;} }
   @media (max-width:900px){
     .panel table.mp-sum{min-width:780px;}
     .mp-sum col.c-n{width:88px;} .mp-sum col.c-budget{width:140px;} .mp-sum col.c-rate{width:84px;} .mp-sum col.c-prog{width:30%;}
@@ -1738,6 +1747,7 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
         <button class="nav-item" data-view="view-masterplan"><span class="ico">🗂️</span> <span class="nl">ความก้าวหน้าแผนแม่บท</span><span class="ns">แผนแม่บท</span></button>
         <button class="nav-item" data-view="view-lineorg"><span class="ico">🏢</span> <span class="nl">ความก้าวหน้าแผนปฏิบัติการตามสายงาน</span><span class="ns">สายงาน</span></button>
         <button class="nav-item" data-view="view-dgarea"><span class="ico">🎯</span> <span class="nl">ความก้าวหน้า PA และ MOU</span><span class="ns">PA / MOU</span></button>
+        <button class="nav-item" data-view="view-national"><span class="ico">🏛️</span> <span class="nl">ความเชื่อมโยงแผนระดับชาติ</span><span class="ns">แผนระดับชาติ</span></button>
       </nav>
       <!-- ปุ่มติดตั้งเว็บแอป: แสดงเมื่อเบราว์เซอร์พร้อมติดตั้ง (Chrome / Edge) และยังไม่ได้เปิดแบบแอป -->
       <button type="button" class="install-app" id="installAppBtn" hidden title="ติดตั้งแดชบอร์ดเป็นแอปบนเครื่องนี้ เปิดได้จากเมนู Start / เดสก์ท็อป">⬇️ ติดตั้งเป็นแอปบนเครื่องนี้</button>
@@ -2063,6 +2073,31 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
         <div class="panel-sub">ที่มา: คอลัมน์ "โครงการภายใต้ PA" และ "โครงการภายใต้ MOU" ในชีต "โครงการ" &middot; คลิกการ์ดเพื่อดูความก้าวหน้าและงบประมาณ &middot; <span id="paMouCount"></span></div>
         <div id="paMouSummaryCards" class="kpi-grid pm-summary-grid"></div>
         <div id="paMouList" class="mp-crosslink-list"></div>
+      </div>
+
+    </section>
+
+    <section id="view-national" class="view">
+
+      <div class="kpi-grid" id="nlCards" style="margin-bottom:24px;"></div>
+
+      <div class="panel" style="margin-bottom:24px;">
+        <h2>ความเชื่อมโยงแผนระดับชาติสู่โครงการ</h2>
+        <div class="panel-sub" id="nlSub">ยุทธศาสตร์ชาติ → แผนแม่บทภายใต้ยุทธศาสตร์ชาติ → แผนปฏิบัติราชการ กษ. → วัตถุประสงค์เชิงยุทธศาสตร์ (SO) → แผนงาน / ยุทธศาสตร์ / ตัวชี้วัด / กลยุทธ์ → นโยบายประธาน คกก.กยท. (ที่มา: แผ่น 3.2 ของเล่มแผนปฏิบัติการ)</div>
+        <div class="nl-lens" id="nlLens" role="tablist" aria-label="เลือกมุมมอง"></div>
+        <div class="st-note" id="nlNote"></div>
+        <div style="overflow-x:auto; margin-top:10px;">
+          <table class="mp-sum nl-sum">
+            <colgroup><col><col class="c-n"><col class="c-budget"><col class="c-rate"><col class="c-prog"></colgroup>
+            <thead><tr><th id="nlHead">ยุทธศาสตร์ชาติ</th><th class="r">จำนวนโครงการ</th><th class="r">งบประมาณ (บาท)</th><th class="r">% เบิกจ่าย</th><th class="prog">ความก้าวหน้าเฉลี่ย</th></tr></thead>
+            <tbody id="nlBody"></tbody>
+          </table>
+        </div>
+        <details class="mpx" id="nlMatrixBox" hidden>
+          <summary id="nlMatrixSum">ตารางไขว้ × ยุทธศาสตร์ กยท. (จำนวนโครงการ)</summary>
+          <div class="mpx-wrap"><table class="mpx-tbl" id="nlMatrix"></table></div>
+          <div class="mpx-note">นับจากแผ่น 3.2 ของเล่มแผน · 1 โครงการเชื่อมโยง 1 รายการต่อระดับ</div>
+        </details>
       </div>
 
     </section>
@@ -3305,6 +3340,16 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
       dks.map(x => `<li><span class="lv">${x.level === 'org' ? 'ตัวชี้วัดองค์กร' : 'ตัวชี้วัดระดับยุทธศาสตร์'}</span>${esc(x.name)}` +
         (x.state === 'added' ? ` <span class="tag-added">เพิ่มระหว่างปี${x.date ? ' ' + fmtThaiDateShort(x.date) : ''}</span>` : x.state === 'off' ? ` <span class="tag-drv-off">ยกเลิก${x.date ? ' ' + fmtThaiDateShort(x.date) : ''}</span>` : '') + `</li>`).join('') +
       `</ul></div>`;
+    // ความเชื่อมโยงแผนระดับชาติ (แผ่น 3.2 ของเล่มแผน)
+    const nl = nlFor(p.code, vfy);
+    if(nl){
+      const dl = { ns: 'ด้าน', mp: 'ประเด็น' }, it = f => nl[f] ? `<dt>${esc(dl[f] || NL_LABEL[f])}</dt><dd>${esc(nlText(f, nl[f]))}</dd>` : '';
+      const grp = (t, fs) => { const s = fs.map(it).join(''); return s ? `<div class="grp">${t}</div>${s}` : ''; };
+      html += `<div class="pd-sec"><h3>ความเชื่อมโยงแผนระดับชาติ</h3><dl class="pd-nl">` +
+        grp('ยุทธศาสตร์ชาติ', ['ns', 'nsGoal', 'nsIssue']) + grp('แผนแม่บทภายใต้ยุทธศาสตร์ชาติ', ['mp', 'mpGoal', 'sub', 'subGoal']) +
+        grp(`แผนปฏิบัติราชการ กษ. พ.ศ. ${esc(vfy)}`, ['moIssue', 'moWay']) + grp('แผนปฏิบัติการ กยท.', ['so', 'plan', 'st', 'kpi', 'si']) +
+        grp('นโยบายประธาน คกก.กยท.', ['pol']) + `</dl></div>`;
+    }
     const cx = (p.kpis || []).filter(k => k.cancelled), mps = p.master_plans || [];
     if(cx.length || mps.length) html += `<div class="pd-sec"><h3>ข้อมูลเพิ่มเติม</h3>` +
       (mps.length ? `<div class="pd-mp"><span>แผนแม่บทที่เกี่ยวข้อง</span>${mps.map(m => `<div>• ${esc(m.name)}</div>`).join('')}</div>` : '') +
@@ -3807,6 +3852,97 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
     document.getElementById('mpMatrixBox').hidden = !M.rows.length;
     document.getElementById('mpMatrix').innerHTML = `<thead><tr><th>แผนแม่บท</th>${M.st.map(s => `<th class="c" title="${esc(s.name)}">${esc(s.label)}</th>`).join('')}<th class="c">รวมโครงการ</th></tr></thead><tbody>` +
       M.rows.map(r => `<tr><td>${esc(r.g.name)}</td>${r.cells.map(c => `<td class="c${c ? ' on' : ''}">${c || '–'}</td>`).join('')}<td class="c tot">${r.total}</td></tr>`).join('') + `</tbody>`;
+    }
+  })();
+
+  // ---------- มุมมอง: ความเชื่อมโยงแผนระดับชาติ (#national · ผู้ใช้ขอ ธ.ค. 2569) ----------
+  // แต่ละมุมมอง = ลำดับชั้นจากแผ่น 3.2 ของเล่มแผน → โครงการ · กลุ่มตามเลขข้อ (nlKey) · โครงการของรอบที่ดู (ปีงบตาม __viewFY)
+  (function renderNationalView(){
+    const body = document.getElementById('nlBody'); if(!body) return;
+    const fy = Number(window.__viewFY || window.LIVE_FISCAL_YEAR);
+    const esc = s => String(s ?? '').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    const LENSES = [
+      { id: 'ns', label: 'ยุทธศาสตร์ชาติ', lv: ['ns', 'nsGoal', 'nsIssue'] },
+      { id: 'mp', label: 'แผนแม่บทภายใต้ยุทธศาสตร์ชาติ', lv: ['mp', 'sub', 'subGoal'], note: 'mpGoal' },
+      { id: 'mo', label: `แผนปฏิบัติราชการ กษ. พ.ศ. ${fy}`, lv: ['moIssue', 'moWay'], name: { moIssue: 'ประเด็น', moWay: 'แนวทาง' } },
+      { id: 'so', label: 'วัตถุประสงค์เชิงยุทธศาสตร์ (SO)', lv: ['so', 'st', 'kpi'] },
+      { id: 'plan', label: 'แผนงาน', lv: ['plan', 'st', 'si'] },
+      { id: 'pol', label: 'นโยบายประธาน คกก.กยท.', lv: ['pol'] },
+    ];
+    const lens = LENSES.find(l => l.id === window.__nlLens) || LENSES[0];
+    const recOf = p => nlFor(p.code, fy);
+    const linked = PROJECTS.filter(recOf), unlinked = PROJECTS.filter(p => !recOf(p));
+    const has = linked.length > 0;
+    const uniq = f => new Set(linked.map(p => nlKey(recOf(p)[f])).filter(Boolean)).size;
+    const polN = linked.filter(p => recOf(p).pol).length;
+    document.getElementById('nlCards').innerHTML = `
+      <div class="kpi-card c1"><div class="accent-bar"></div><span class="eyebrow">โครงการที่มีข้อมูลเชื่อมโยง</span>
+        <div class="value">${linked.length}<span class="unit">/ ${PROJECTS.length} โครงการ</span></div><div class="sub">ปีงบประมาณ ${esc(fy)}</div></div>
+      <div class="kpi-card c2"><div class="accent-bar"></div><span class="eyebrow">ยุทธศาสตร์ชาติ</span>
+        <div class="value">${uniq('ns')}<span class="unit">ด้าน</span></div><div class="sub">แผนแม่บท ${uniq('mp')} ประเด็น · แผนย่อย ${uniq('sub')}</div></div>
+      <div class="kpi-card c3"><div class="accent-bar"></div><span class="eyebrow">แผนปฏิบัติราชการ กษ.</span>
+        <div class="value">${uniq('moIssue')}<span class="unit">ประเด็น</span></div><div class="sub">${uniq('moWay')} แนวทาง · SO ${uniq('so')} ข้อ</div></div>
+      <div class="kpi-card c4"><div class="accent-bar"></div><span class="eyebrow">ตอบนโยบายประธาน คกก.กยท.</span>
+        <div class="value">${polN}<span class="unit">โครงการ</span></div><div class="sub">${uniq('pol')} นโยบาย</div></div>`;
+
+    const lensBox = document.getElementById('nlLens');
+    lensBox.innerHTML = LENSES.map(l => `<button type="button" role="tab" class="nl-tab${l === lens ? ' on' : ''}" aria-selected="${l === lens}" data-l="${l.id}">${esc(l.label)}</button>`).join('');
+    lensBox.onclick = e => { const b = e.target.closest('.nl-tab'); if(!b || b.dataset.l === lens.id) return; window.__nlLens = b.dataset.l; renderNationalView(); };
+    document.getElementById('nlHead').textContent = lens.label;
+    const lvName = f => (lens.name && lens.name[f]) || NL_LABEL[f];
+    document.getElementById('nlNote').innerHTML = has
+      ? `ลำดับชั้น: ${lens.lv.map(f => esc(lvName(f))).join(' → ')} → โครงการ · กดแถวเพื่อเปิดดู · ${esc(HL.avg)} ของโครงการในกลุ่ม` +
+        (unlinked.length ? `<br><span class="st-warn">${unlinked.length} โครงการยังไม่มีในแผ่น 3.2 ของเล่มแผน (แสดงท้ายตาราง)</span>` : '')
+      : `<span class="st-warn">ยังไม่มีข้อมูลความเชื่อมโยงแผนระดับชาติของปีงบประมาณ ${esc(fy)} — กปม. นำเข้าด้วยเมนู Apps Script "นำเข้าความเชื่อมโยงแผนระดับชาติจากไฟล์แผนปฏิบัติการ" แล้วส่งข้อมูลขึ้นเว็บ</span>`;
+
+    const avg = ps => ps.length ? ps.reduce((a,p)=>a+(hProg(p)||0),0)/ps.length : null;
+    const bar = v => `<div class="tap-inline"><div class="tap-bar ${pctColorClass(v)}"><div class="fill" style="width:${v==null?0:Math.max(0,Math.min(100,v*100))}%"></div></div><span class="v">${v==null?'-':(v*100).toFixed(1)+'%'}</span></div>`;
+    const prjTable = ps => `<div class="mpt-tw"><table class="mpt-prj"><thead><tr><th class="nw">รหัสโครงการ</th><th>ชื่อโครงการ</th><th class="nw">หน่วยงาน</th><th class="nw r">งบประมาณ (บาท)</th><th>${thBreak(HL.pct)}</th><th class="c">${esc(HL.status)}</th></tr></thead><tbody>` +
+      ps.slice().sort((a,b)=>a.code.localeCompare(b.code,'th')).map(p => { const pr = hProg(p), st = hStat(p);
+        return `<tr class="mpt-p" data-code="${esc(p.code)}" tabindex="0" title="ดูรายละเอียดโครงการ"><td class="code">${esc(p.code)}</td><td class="name"><div class="nm">${p.important?'<span class="star">★</span>':''}${esc(p.name)}</div>${driverTagHtml(p.code)}</td><td class="owner">${esc(p.owner)}</td><td class="num">${fmtBaht(p.budget)}</td><td>${tapBarHtml(pr, pctColorClass(pr))}</td><td class="c"><span class="badge ${statusClass(st)}">${esc(st)}</span></td></tr>`; }).join('') +
+      `</tbody></table></div>`;
+    // จัดกลุ่มตามระดับ (เรียงตามเลขข้อ · ไม่ระบุ ไว้ท้าย)
+    const NONE = '\uffff';
+    const group = (ps, f) => {
+      const m = new Map();
+      ps.forEach(p => { const v = recOf(p)[f], k = nlKey(v) || NONE; if(!m.has(k)) m.set(k, { key: k, name: k === NONE ? 'ไม่ระบุ' + lvName(f) : nlText(f, v), projects: [] }); m.get(k).projects.push(p); });
+      const num = k => (k.match(/\d+(?:\.\d+)*/) || [''])[0].split('.').map(Number);
+      return [...m.values()].sort((a, b) => { if(a.key === NONE) return 1; if(b.key === NONE) return -1;
+        const x = num(a.key), y = num(b.key); for(let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] ?? -1) - (y[i] ?? -1); if(d) return d; } return a.key.localeCompare(b.key, 'th'); });
+    };
+    const kids = (ps, depth) => depth >= lens.lv.length ? prjTable(ps) : group(ps, lens.lv[depth]).map(g => {
+      const n = g.projects.length;
+      return `<details class="mpt-k${depth < lens.lv.length - 1 ? ' mpt-s' : ''}"><summary><span class="mpt-kc"></span>` +
+        `<span class="mpt-kn"><span class="mpt-lv">${esc(lvName(lens.lv[depth]))}</span><b>${esc(g.name)}</b></span>` +
+        `<span class="mpt-n">${n} โครงการ</span><span class="mpt-b">${bar(avg(g.projects))}</span></summary>` +
+        (depth + 1 >= lens.lv.length ? prjTable(g.projects) : `<div class="mpt-sub">${kids(g.projects, depth + 1)}</div>`) + `</details>`;
+    }).join('');
+    const row = (g, sub, meta) => {
+      const tb = g.projects.reduce((a,p)=>a+(p.budget||0),0), td = g.projects.reduce((a,p)=>a+(p.disbursed||0),0);
+      return `<tr class="mp-row" tabindex="0" aria-expanded="false" title="กดเพื่อเปิด/ปิดรายละเอียด">
+          <td class="nm"><span class="mp-caret" aria-hidden="true">▸</span>${esc(g.name)}${meta ? `<span class="mp-meta">${meta}</span>` : ''}</td>
+          <td class="r">${g.projects.length}</td><td class="r">${fmtBaht(tb)}</td><td class="r">${fmtPct(tb > 0 ? td / tb : null)}</td><td>${bar(avg(g.projects))}</td></tr>
+        <tr class="mp-sub" hidden><td colspan="5"><div class="mpt-body">${sub}</div></td></tr>`;
+    };
+    // แผนแม่บท: เป้าหมายระดับประเด็นของแผนแม่บทนั้น แสดงใต้ชื่อ
+    const meta = g => lens.note ? [...new Set(g.projects.map(p => nlText(lens.note, recOf(p)[lens.note])).filter(Boolean))].map(t => esc(NL_LABEL[lens.note] + ' ' + t)).join('<br>') : '';
+    body.innerHTML = has ? group(linked, lens.lv[0]).map(g => row(g, lens.lv.length > 1 ? kids(g.projects, 1) : prjTable(g.projects), meta(g))).join('') +
+      (unlinked.length ? row({ name: 'ยังไม่มีข้อมูลในเล่มแผน (แผ่น 3.2)', projects: unlinked }, prjTable(unlinked), '') : '')
+      : `<tr><td colspan="5" class="muted" style="padding:14px">ยังไม่มีข้อมูล</td></tr>`;
+    const toggle = tr => { const sub = tr.nextElementSibling, open = sub.hidden; sub.hidden = !open; tr.classList.toggle('open', open); tr.setAttribute('aria-expanded', String(open)); };
+    body.onclick = e => { const p = e.target.closest('tr.mpt-p'); if(p){ pdOpen(p.dataset.code); return; } const tr = e.target.closest('tr.mp-row'); if(tr) toggle(tr); };
+    body.onkeydown = e => { if(e.key !== 'Enter' && e.key !== ' ') return; const p = e.target.closest('tr.mpt-p');
+      if(p){ e.preventDefault(); pdOpen(p.dataset.code); return; } if(e.target.matches('tr.mp-row')){ e.preventDefault(); toggle(e.target); } };
+
+    // ตารางไขว้: กลุ่มบนสุดของมุมมอง × ยุทธศาสตร์ กยท. (ไม่แสดงในมุมมองที่มียุทธศาสตร์ กยท. เป็นชั้นย่อยอยู่แล้ว)
+    const box = document.getElementById('nlMatrixBox');
+    box.hidden = !has || lens.lv.includes('st');
+    if(!box.hidden){
+      const cols = group(linked, 'st'), rows = group(linked, lens.lv[0]);
+      const short = g => (g.name.match(/^ยุทธศาสตร์ที่\s*\d+/) || [g.name])[0];
+      document.getElementById('nlMatrixSum').textContent = `ตารางไขว้ ${lens.label} × ยุทธศาสตร์ กยท. (จำนวนโครงการ)`;
+      document.getElementById('nlMatrix').innerHTML = `<thead><tr><th>${esc(lens.label)}</th>${cols.map(c => `<th class="c" title="${esc(c.name)}">${esc(short(c))}</th>`).join('')}<th class="c">รวมโครงการ</th></tr></thead><tbody>` +
+        rows.map(r => `<tr><td>${esc(r.name)}</td>${cols.map(c => { const n = r.projects.filter(p => c.projects.includes(p)).length; return `<td class="c${n ? ' on' : ''}">${n || '–'}</td>`; }).join('')}<td class="c tot">${r.projects.length}</td></tr>`).join('') + `</tbody>`;
     }
   })();
 
@@ -6445,6 +6581,7 @@ const SHEET_SPECS = {
   budgetRev: { names:['งบประมาณแผนปรับปรุง'],                 required:['PRJ_Code'], optional:true },
   causes:    { names:['สาเหตุและการแก้ไข'],                    required:['PRJ_Code'], optional:true },
   risk:      { names:['ความเสี่ยงโครงการ'],                  required:['PRJ_Code'], optional:true },
+  national:  { names:['ความเชื่อมโยงแผนระดับชาติ'],          required:['PRJ_Code'], optional:true },   // แผ่น 3.2 ของเล่มแผน (เมนู Apps Script นำเข้าความเชื่อมโยงแผนระดับชาติ)
 };
 
 // ---------- ผลสิ้นปีงบประมาณ ----------
@@ -7732,6 +7869,47 @@ document.addEventListener('DOMContentLoaded', () => { const sc = document.getEle
 document.addEventListener('DOMContentLoaded', () => { const el = document.getElementById('mmRiskBands');
   if(el) el.innerHTML = '<span class="md-rkb">' + EW_BANDS.map(b => `<span class="rk-badge ${b.cls}">${b.label} ${b.min}–${b.max}</span><span>${b.note}</span>`).join('') + '</span>' + (RISK_BANDS_PROVISIONAL ? ' (เกณฑ์ชั่วคราว รอเกณฑ์ของ กยท.)' : ''); });
 function riskFor(code, fy){ return (window.ACP_RISK || {})[fy + '|' + code] || null; }
+
+// ---------- ความเชื่อมโยงแผนระดับชาติ (ผู้ใช้ขอ ธ.ค. 2569) ----------
+// ชีต "ความเชื่อมโยงแผนระดับชาติ" (Apps Script อ่านจากแผ่น 3.2 ของเล่มแผน) 1 แถวต่อโครงการต่อปีงบ · หัวคอลัมน์ตรงกับ NL_HEADERS ใน AppScript
+const NL_FIELDS = [
+  ['ns', 'ยุทธศาสตร์ชาติ', 'ยุทธศาสตร์ชาติ'], ['nsGoal', 'เป้าหมายยุทธศาสตร์ชาติ', 'เป้าหมาย'], ['nsIssue', 'ประเด็นยุทธศาสตร์ชาติ', 'ประเด็น'],
+  ['mp', 'แผนแม่บทภายใต้ยุทธศาสตร์ชาติ', 'แผนแม่บทภายใต้ยุทธศาสตร์ชาติ'], ['mpGoal', 'เป้าหมายระดับประเด็น', 'เป้าหมายระดับประเด็น'],
+  ['sub', 'แผนย่อยของแผนแม่บท', 'แผนย่อย'], ['subGoal', 'เป้าหมายแผนย่อย', 'เป้าหมายแผนแม่บทย่อย'],
+  ['moIssue', 'ประเด็น กษ.', 'ประเด็น'], ['moWay', 'แนวทาง กษ.', 'แนวทาง'],
+  ['so', 'SO', 'วัตถุประสงค์เชิงยุทธศาสตร์ (SO)'], ['plan', 'แผนงาน', 'แผนงาน'], ['st', 'ยุทธศาสตร์ กยท.', 'ยุทธศาสตร์'],
+  ['kpi', 'ตัวชี้วัด/ค่าเป้าหมาย', 'ตัวชี้วัด/ค่าเป้าหมาย'], ['si', 'กลยุทธ์ กยท.', 'กลยุทธ์'], ['pol', 'นโยบายประธาน คกก.กยท.', 'นโยบายประธาน คกก.กยท.'],
+];
+const NL_LABEL = Object.fromEntries(NL_FIELDS.map(f => [f[0], f[2]]));
+// กลุ่มตามเลขข้อ (เช่น "3.1", "ประเด็น3", "SO1") ให้ข้อความที่พิมพ์ต่างกันเล็กน้อยในเล่มแผนรวมเป็นกลุ่มเดียว · ไม่มีเลขข้อ = ใช้ข้อความทั้งหมด
+function nlKey(t){
+  const s = String(t ?? '').replace(/\s+/g, ' ').trim(); if(!s) return '';
+  const m = s.match(/^((?:ยุทธศาสตร์ที่|ประเด็นที่|ประเด็น|กลยุทธ์ที่|SO)\s*)?(\d+(?:\.\d+)*)\.?(?=[\s:]|$)/i);
+  return m ? (m[1] || '').replace(/\s+/g, '').toUpperCase() + m[2].replace(/^0+(?=\d)/, '') : s;
+}
+window.ACP_NL = { rec: {}, label: {} };
+function buildNationalLinks(rows){
+  const out = { rec: {}, label: {} };
+  if(!rows || !rows.length) return out;
+  const fields = (rows.__fields || Object.keys(rows[0])).map(f => String(f).replace(/\s+/g, ' ').trim());
+  const raw = rows.__raw || rows.map(o => fields.map(f => o[f]));
+  const txt = v => String(v ?? '').replace(/\s+/g, ' ').trim();
+  const cFY = fields.findIndex(f => /^Fiscal_Year|^ปีงบ/i.test(f)), cP = fields.findIndex(f => /^PRJ_Code/i.test(f));
+  const cols = NL_FIELDS.map(f => [f[0], fields.indexOf(f[1])]);
+  const cnt = {};   // ชื่อที่แสดงของแต่ละกลุ่ม = ข้อความที่พบบ่อยที่สุดของเลขข้อนั้น
+  raw.forEach(r => {
+    const code = normCode(r[cP]), fy = parseInt(txt(r[cFY]).replace(/[^0-9]/g, ''), 10);
+    if(!code || isNaN(fy)) return;
+    const rec = {};
+    cols.forEach(([k, c]) => { const v = c >= 0 ? txt(r[c]) : ''; rec[k] = v; if(v){ const kk = k + '|' + nlKey(v); (cnt[kk] = cnt[kk] || {})[v] = (cnt[kk][v] || 0) + 1; } });
+    out.rec[fy + '|' + code] = rec;
+  });
+  Object.keys(cnt).forEach(kk => { out.label[kk] = Object.entries(cnt[kk]).sort((a, b) => b[1] - a[1])[0][0]; });
+  return out;
+}
+function nlFor(code, fy){ return (window.ACP_NL && window.ACP_NL.rec || {})[fy + '|' + code] || null; }
+function nlText(field, v){ return v ? ((window.ACP_NL && window.ACP_NL.label || {})[field + '|' + nlKey(v)] || v) : ''; }
+function nlHasFY(fy){ const p = fy + '|'; return Object.keys((window.ACP_NL && window.ACP_NL.rec) || {}).some(k => k.startsWith(p)); }
 function ewBand(score){ return score == null ? null : (EW_BANDS.find(b => score >= b.min && score <= b.max) || (score > EW_BANDS[EW_BANDS.length - 1].max ? EW_BANDS[EW_BANDS.length - 1] : null)); }
 // ระดับความเสี่ยงตามเล่มแผน (Risk Matrix ของ กยท.) — ใช้กับข้อมูลอ้างอิงจากเล่มแผนเท่านั้น
 function riskBand(score){ return score == null ? null : (RISK_BANDS.find(b => score >= b.min && score <= b.max) || (score > RISK_BANDS[RISK_BANDS.length - 1].max ? RISK_BANDS[RISK_BANDS.length - 1] : null)); }
@@ -8234,6 +8412,7 @@ async function loadAndRender(){
     try{ window.ACP_BUDGET_REV = buildBudgetRevisions(await fetchSheetBySpec('budgetRev')); }catch(bErr){ console.warn('[Dashboard] อ่านงบประมาณแผนปรับปรุงไม่สำเร็จ:', bErr); }
     try{ window.ACP_CAUSES = buildCauses(await fetchSheetBySpec('causes')); }catch(cErr){ console.warn('[Dashboard] อ่านสาเหตุและการแก้ไขไม่สำเร็จ:', cErr); }
     try{ window.ACP_RISK = buildProjectRisks(await fetchSheetBySpec('risk')); }catch(rErr){ console.warn('[Dashboard] อ่านความเสี่ยงโครงการไม่สำเร็จ:', rErr); }
+    try{ window.ACP_NL = buildNationalLinks(await fetchSheetBySpec('national')); }catch(nErr){ console.warn('[Dashboard] อ่านความเชื่อมโยงแผนระดับชาติไม่สำเร็จ:', nErr); }
     applyBudgetRevisions(records, window.LIVE_FISCAL_YEAR, null);
     applyKpiChanges(records);
 
