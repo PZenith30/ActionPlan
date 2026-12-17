@@ -4945,7 +4945,7 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
     }
 
     // ---------- 7. การเชื่อมโยงแผนระดับชาติ (ตรงกับหน้าเว็บ #national · ผู้ใช้ขอ ธ.ค. 2569) ----------
-    // ตาราง 1: 1 แถวต่อโครงการ ป้ายเลขข้อของทุกระดับ (nlChips) · ตาราง 2: คำอธิบายเลขข้อ (ข้อความเต็ม + จำนวนโครงการ)
+    // ตาราง 1: 1 แถวต่อโครงการ ป้ายเลขข้อของทุกระดับ (nlChips) ไม่มีคอลัมน์แผนงาน (ผู้ใช้ให้ตัด ธ.ค. 2569 · แผนงานยังอยู่ในคำอธิบายเลขข้อและ Excel) · ตาราง 2: คำอธิบายเลขข้อ (ข้อความเต็ม + จำนวนโครงการ)
     if(topics.includes('national')){
       const fy = per.fiscalYear, recOf = p => nlFor(p.code, fy);
       const ps = R.P.slice().sort(byCode), linked = ps.filter(recOf);
@@ -4958,11 +4958,11 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
         const chip = (r, f) => { const c = r && nlChips(r).find(x => x.f === f); return c ? esc(c.t) : '<span class="rp-dash">-</span>'; };
         const two = (r, a, b) => r ? [chip(r, a), chip(r, b)].join('<div class="rp-sub"></div>') : '';
         B.push({kind:'table', title:`ความเชื่อมโยงแผนระดับชาติรายโครงการ (${ps.length} โครงการ)`,
-          cols:[['รหัสโครงการ',7],['ชื่อโครงการ',24],['ยุทธศาสตร์ชาติ',9,'c'],['แผนแม่บทฯ / แผนย่อย',11,'c'],['แผนปฏิบัติราชการ กษ.',11,'c'],['SO',5,'c'],['แผนงาน',15],['ยุทธศาสตร์ กยท.',8,'c'],['นโยบายประธาน',10,'c']],
+          cols:[['รหัสโครงการ',7],['ชื่อโครงการ',35],['ยุทธศาสตร์ชาติ',10,'c'],['แผนแม่บทฯ / แผนย่อย',13,'c'],['แผนปฏิบัติราชการ กษ.',13,'c'],['SO',5,'c'],['ยุทธศาสตร์ กยท.',8,'c'],['นโยบายประธาน',9,'c']],
           rows: ps.map(p => { const r = recOf(p);
             return `<tr><td class="mono">${esc(p.code)}</td><td>${nameCell(p)}<div class="rp-sub">${esc(p.owner || '')}</div></td>` +
-              (r ? `<td class="c">${chip(r, 'ns')}</td><td class="c">${two(r, 'mp', 'sub')}</td><td class="c">${two(r, 'moIssue', 'moWay')}</td><td class="c">${chip(r, 'so')}</td><td>${r.plan ? esc(nlText('plan', r.plan)) : '<span class="rp-dash">-</span>'}</td><td class="c">${chip(r, 'st')}</td><td class="c">${chip(r, 'pol')}</td>`
-                 : `<td colspan="7"><span class="rp-dash">ยังไม่มีข้อมูลในเล่มแผน</span></td>`) + `</tr>`; })});
+              (r ? `<td class="c">${chip(r, 'ns')}</td><td class="c">${two(r, 'mp', 'sub')}</td><td class="c">${two(r, 'moIssue', 'moWay')}</td><td class="c">${chip(r, 'so')}</td><td class="c">${chip(r, 'st')}</td><td class="c">${chip(r, 'pol')}</td>`
+                 : `<td colspan="6"><span class="rp-dash">ยังไม่มีข้อมูลในเล่มแผน</span></td>`) + `</tr>`; })});
         // คำอธิบายเลขข้อ: ทุกข้อที่มีโครงการตอบ เรียงตามระดับและเลขข้อ
         const LV = [['ns','ยุทธศาสตร์ชาติ'],['nsGoal','เป้าหมายยุทธศาสตร์ชาติ'],['nsIssue','ประเด็นยุทธศาสตร์ชาติ'],['mp','แผนแม่บทภายใต้ยุทธศาสตร์ชาติ (ประเด็น)'],['mpGoal','เป้าหมายระดับประเด็น'],['sub','แผนย่อย'],['subGoal','เป้าหมายแผนย่อย'],['moIssue',`แผนปฏิบัติราชการ กษ. พ.ศ. ${fy} (ประเด็น)`],['moWay','แนวทาง กษ.'],['so','วัตถุประสงค์เชิงยุทธศาสตร์ (SO)'],['plan','แผนงาน'],['pol','นโยบายประธาน คกก.กยท.']];
         const numOf = k => (String(k).match(/\d+(?:\.\d+)*/) || [''])[0].split('.').map(Number);
