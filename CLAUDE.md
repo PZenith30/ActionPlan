@@ -144,7 +144,7 @@ Per `.gitignore`: `Note`, `ACP/` (source exports), `แดชบอร์ดแ�
 
 ## Bridge from the web reporting system (ACP-Report, Dec 2026)
 
-From FY2571, plans and monthly results come from the separate web reporting system: https://acp-report.vercel.app, repo `D:\User\Desktop\ACP-Report`, its own Supabase project. They no longer come from the unit Google forms. The `AppScript` menu **🌐 ระบบรายงานเว็บ** pulls them into this Sheet:
+From FY2571, plans and monthly results come from the separate web reporting system: https://acp-report.raot.workers.dev (Cloudflare; was acp-report.vercel.app until Dec 2026), repo `D:\User\Desktop\ACP-Report`, its own Supabase project. They no longer come from the unit Google forms. The `AppScript` menu **🌐 ระบบรายงานเว็บ** pulls them into this Sheet:
 
 1. **ดึงแผน** (`importPlanFromWeb(fy)`): replaces that FY's rows in `โครงการ`, `ตัวชี้วัดโครงการ`, `เชื่อมโยงโครงการ`, `งบประมาณแผนปรับปรุง` and `โครงการขับเคลื่อน`. It adds missing `ผลการดำเนินงาน` rows and copies formula columns from the row above.
 2. **ดึงผล** (`importResultsFromWeb()`): takes only reports approved by กปม. for the report month. It writes the same columns as `importFromForms` and the `สาเหตุและการแก้ไข` sheet.
