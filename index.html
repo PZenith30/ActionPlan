@@ -4093,8 +4093,18 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
     }
     draw();
     // คลิกแถว = เปิด/ปิดความเชื่อมโยงเต็มใต้แถว (แบบเดิม) · ปุ่ม "ดูรายละเอียดโครงการ" = หน้ารายละเอียดโครงการ
-    const nlToggle = (code, kb) => { const O = window.__nlOpen; O.has(code) ? O.delete(code) : O.add(code); draw();
-      const tr = body.querySelector(`tr.nl-row[data-code="${code}"]`); if(tr && kb) tr.focus({preventScroll:true}); };
+    // เปิดแล้วเลื่อนให้แถวที่กดขึ้นไปอยู่บนสุด (ใต้หัวตาราง) เพื่ออ่านความเชื่อมโยงได้เลยโดยไม่ต้องเลื่อนเอง
+    const nlReveal = tr => { const sc = body.closest('div[style*="overflow-y"]');
+      if(sc && sc.scrollHeight > sc.clientHeight + 4 && getComputedStyle(sc).overflowY !== 'visible'){
+        const th = sc.querySelector('thead'), hh = th && th.offsetHeight || 0;
+        const y = tr.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - hh;
+        sc.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+        const r = sc.getBoundingClientRect(); if(r.top < 0 || r.bottom > innerHeight) window.scrollTo({ top: Math.max(0, r.top + scrollY - 12), behavior: 'smooth' });
+      } else { const sb = document.querySelector('.sidebar');
+        const off = sb && getComputedStyle(sb).position === 'sticky' && innerWidth <= 900 ? sb.offsetHeight : 0;
+        window.scrollTo({ top: Math.max(0, tr.getBoundingClientRect().top + scrollY - off - 10), behavior: 'smooth' }); } };
+    const nlToggle = (code, kb) => { const O = window.__nlOpen; const op = !O.has(code); op ? O.add(code) : O.delete(code); draw();
+      const tr = body.querySelector(`tr.nl-row[data-code="${code}"]`); if(tr && kb) tr.focus({preventScroll:true}); if(tr && op) requestAnimationFrame(() => nlReveal(tr)); };
     body.onclick = e => { const go = e.target.closest('.nl-go'); if(go){ pdOpen(go.dataset.code); return; }
       const tr = e.target.closest('tr.nl-row'); if(tr) nlToggle(tr.dataset.code); };
     body.onkeydown = e => { const tr = e.target.closest('tr.nl-row'); if(tr && e.target === tr && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); nlToggle(tr.dataset.code, true); } };
