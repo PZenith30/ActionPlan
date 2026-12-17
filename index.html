@@ -278,6 +278,18 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
   .nav-item:hover{background:var(--latex-100); color:var(--forest-800);}
   .nav-item.active{background:var(--latex-100); color:var(--forest-800); border-left-color:var(--forest-700); font-weight:700;}
   .nav-item .ico{font-size:16px; flex-shrink:0;}
+  /* กลุ่มเมนู (ธ.ค. 2569): หัวกลุ่มกดเปิด/ปิด · รายการย่อยเยื้องตามไอคอน */
+  .nav-gh{display:flex; align-items:center; gap:11px; text-align:left; width:100%; padding:13px 22px; font-family:'Sarabun',sans-serif; font-size:13.5px; font-weight:500;
+    color:var(--ink-600); background:none; border:none; border-left:3px solid transparent; cursor:pointer; line-height:1.4; transition:all .15s ease;}
+  .nav-gh:hover{background:var(--latex-100); color:var(--forest-800);}
+  .nav-gh .ico{font-size:16px; flex-shrink:0;}
+  .nav-gh .car{margin-left:auto; font-size:11px; color:var(--ink-400); transition:transform .15s;}
+  .nav-group:not(.open) .nav-gh .car{transform:rotate(-90deg);}
+  .nav-group.has-active > .nav-gh{color:var(--forest-800); font-weight:700;}
+  .nav-gh .nw{white-space:nowrap;}
+  .nav-sub{display:none; flex-direction:column; gap:1px; padding-bottom:4px;}
+  .nav-group.open > .nav-sub{display:flex;}
+  .nav-sub .nav-item{padding:9px 22px 9px 49px; font-size:13px;}
   .content-area{flex:1; min-width:0; padding:28px 40px 60px;}
 
   /* ---------- ผู้จัดทำและช่องทางติดต่อ ---------- */
@@ -363,6 +375,19 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
       border-left:none; border-bottom:3px solid transparent; white-space:nowrap; padding:10px 16px;
     }
     .nav-item.active{border-left-color:transparent; border-bottom-color:var(--forest-700);}
+    /* มือถือ: แท็บหลัก 4 แท็บ + แถบย่อยของกลุ่มที่เลือกเป็นแถวที่ 2 */
+    .side-nav{flex-wrap:wrap; overflow-x:visible;}
+    .nav-group{display:contents;}
+    /* แท็บหลัก 4 ช่องเท่ากัน: ไอคอนบน ชื่อล่าง (มือถือจอ 375px ก็พอดี 1 แถว) */
+    .side-nav > .nav-item, .nav-gh{flex:1 1 0; min-width:0; flex-direction:column; justify-content:center; gap:2px; width:auto; white-space:nowrap; border-left:none; border-bottom:3px solid transparent; padding:8px 2px; font-size:12px; text-align:center;}
+    .side-nav > .nav-item .ico, .nav-gh .ico{font-size:18px;}
+    .nav-gh .car{display:none;}
+    .nav-group.has-active > .nav-gh{border-bottom-color:var(--forest-700); background:var(--latex-100);}
+    .nav-sub{order:10; flex-basis:100%; flex-direction:row; gap:6px; overflow-x:auto; scrollbar-width:none; padding:8px 0 2px; border-top:1px dashed var(--line); margin-top:4px;}
+    .nav-sub::-webkit-scrollbar{display:none;}
+    .nav-group:not(.has-active) > .nav-sub{display:none;}
+    .nav-sub .nav-item{flex:0 0 auto; width:auto; padding:6px 14px; border:1px solid var(--line); border-radius:999px; font-size:12.5px; background:#fff;}
+    .nav-sub .nav-item.active{background:var(--forest-800); border-color:var(--forest-800); color:#fff;}
     .content-area{padding:20px 16px 40px;}
     .side-credit{display:none;} .install-app{display:none;}
     .foot-credit{display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; margin-top:10px; padding-top:10px; border-top:1px dashed var(--line); color:var(--ink-600);}
@@ -1463,6 +1488,7 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
      - เมนูแท็บใช้ชื่อสั้น · หัวเว็บกะทัดรัด · ตัวกรองตารางประจำปีพับเก็บได้
      - ตารางกว้าง (ประจำปี สายงาน ยุทธศาสตร์ แผน 5 ปี แผนแม่บท และตารางโครงการย่อย) เป็นการ์ดเมื่อจอ ≤ 1100px ไม่ต้องเลื่อนขวา
      - มือถือ ≤ 700px: ตัวหนังสือเล็กสุดประมาณ 11.5–12px */
+  .nav-gh .ns,
   .nav-item .ns, .brand h1 .t-short{display:none;}
   .foot-install{display:none;}
   /* ป้ายผลปัจจุบันที่ยังไม่ใช่ผลจริงสุดท้าย (แผนวิสาหกิจ 5 ปี) */
@@ -1532,10 +1558,12 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
   @media (max-width:1180px) and (min-width:901px){
     .sidebar{width:200px;}
     .nav-item{padding:11px 14px; gap:8px; font-size:13px;}
+    .nav-gh{padding:11px 14px; gap:8px; font-size:13px;} .nav-sub .nav-item{padding:8px 14px 8px 38px; font-size:12.5px;}
     .content-area{padding:24px 22px 50px;}
   }
   @media (max-width:900px){
     .nav-item .nl{display:none;} .nav-item .ns{display:inline;}
+    .nav-gh .nl{display:none;} .nav-gh .ns{display:inline;}
     .side-nav{scroll-snap-type:x proximity; scrollbar-width:none;}
     .side-nav::-webkit-scrollbar{display:none;}
     .nav-item{scroll-snap-align:center; gap:6px;}
@@ -1737,17 +1765,29 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
   <div id="dashboardContent" style="display:none;">
   <div class="app-shell">
     <aside class="sidebar">
+      <!-- เมนู 4 หลัก (ผู้ใช้ขอ ธ.ค. 2569): หน้าเดี่ยว 2 หน้า + 2 กลุ่ม (กดหัวกลุ่มเพื่อเปิด/ปิด · มือถือ: แท็บหลัก + แถบย่อยของกลุ่มที่เลือก)
+           data-view / ลิงก์ #… ของแต่ละหน้าเหมือนเดิม (ปุ่ม Rich menu และการ์ด LINE ใช้อยู่) -->
       <nav class="side-nav">
         <button class="nav-item active" data-view="view-dashboard"><span class="ico">📊</span> <span class="nl">แดชบอร์ด</span><span class="ns">แดชบอร์ด</span></button>
-        <button class="nav-item" data-view="view-strategy"><span class="ico">🧭</span> <span class="nl">ผลการดำเนินงานตามยุทธศาสตร์</span><span class="ns">ยุทธศาสตร์</span></button>
         <button class="nav-item" data-view="view-kpi"><span class="ico">🏆</span> <span class="nl">ผลการดำเนินงานตามตัวชี้วัดที่สำคัญ</span><span class="ns">ตัวชี้วัดสำคัญ</span></button>
-        <button class="nav-item" data-view="view-annual"><span class="ico">📋</span> <span class="nl">ความก้าวหน้าแผนปฏิบัติการประจำปี</span><span class="ns">แผนประจำปี</span></button>
-        <!-- ซ่อนเมนูความเสี่ยงไว้ก่อน (ผู้ใช้ขอ พ.ย. 2569) — หน้า #risk ยังเปิดจากลิงก์ได้ · ความเสี่ยงยังแสดงในตารางประจำปีและหน้ารายละเอียดโครงการ -->
-        <button class="nav-item" data-view="view-risk" hidden><span class="ico">⚠️</span> <span class="nl">สัญญาณเตือนล่วงหน้า</span><span class="ns">สัญญาณเตือน</span></button>
-        <button class="nav-item" data-view="view-masterplan"><span class="ico">🗂️</span> <span class="nl">ความก้าวหน้าแผนแม่บท</span><span class="ns">แผนแม่บท</span></button>
-        <button class="nav-item" data-view="view-lineorg"><span class="ico">🏢</span> <span class="nl">ความก้าวหน้าแผนปฏิบัติการตามสายงาน</span><span class="ns">สายงาน</span></button>
-        <button class="nav-item" data-view="view-dgarea"><span class="ico">🎯</span> <span class="nl">ความก้าวหน้า PA และ MOU</span><span class="ns">PA / MOU</span></button>
-        <button class="nav-item" data-view="view-national"><span class="ico">🏛️</span> <span class="nl">ความเชื่อมโยงแผนระดับชาติ</span><span class="ns">แผนระดับชาติ</span></button>
+        <div class="nav-group" data-g="progress">
+          <button type="button" class="nav-gh" aria-expanded="false"><span class="ico">📋</span> <span class="nl">ความก้าวหน้า<span class="nw">แผนปฏิบัติการ</span></span><span class="ns">ความก้าวหน้า</span><span class="car" aria-hidden="true">▾</span></button>
+          <div class="nav-sub">
+            <button class="nav-item" data-view="view-annual"><span class="nl">ประจำปี</span><span class="ns">ประจำปี</span></button>
+            <button class="nav-item" data-view="view-lineorg"><span class="nl">ตามสายงาน</span><span class="ns">สายงาน</span></button>
+            <button class="nav-item" data-view="view-dgarea"><span class="nl">PA และ MOU</span><span class="ns">PA / MOU</span></button>
+            <!-- ซ่อนเมนูความเสี่ยงไว้ก่อน (ผู้ใช้ขอ พ.ย. 2569) — หน้า #risk ยังเปิดจากลิงก์ได้ · ความเสี่ยงยังแสดงในตารางประจำปีและหน้ารายละเอียดโครงการ -->
+            <button class="nav-item" data-view="view-risk" hidden><span class="nl">สัญญาณเตือนล่วงหน้า</span><span class="ns">สัญญาณเตือน</span></button>
+          </div>
+        </div>
+        <div class="nav-group" data-g="link">
+          <button type="button" class="nav-gh" aria-expanded="false"><span class="ico">🧭</span> <span class="nl">ความเชื่อมโยงแผน</span><span class="ns">เชื่อมโยงแผน</span><span class="car" aria-hidden="true">▾</span></button>
+          <div class="nav-sub">
+            <button class="nav-item" data-view="view-strategy"><span class="nl">ผลการดำเนินงานตามยุทธศาสตร์</span><span class="ns">ยุทธศาสตร์</span></button>
+            <button class="nav-item" data-view="view-masterplan"><span class="nl">แผนแม่บท</span><span class="ns">แผนแม่บท</span></button>
+            <button class="nav-item" data-view="view-national"><span class="nl">แผนระดับชาติ</span><span class="ns">แผนระดับชาติ</span></button>
+          </div>
+        </div>
       </nav>
       <!-- ปุ่มติดตั้งเว็บแอป: แสดงเมื่อเบราว์เซอร์พร้อมติดตั้ง (Chrome / Edge) และยังไม่ได้เปิดแบบแอป -->
       <button type="button" class="install-app" id="installAppBtn" hidden title="ติดตั้งแดชบอร์ดเป็นแอปบนเครื่องนี้ เปิดได้จากเมนู Start / เดสก์ท็อป">⬇️ ติดตั้งเป็นแอปบนเครื่องนี้</button>
@@ -2285,18 +2325,18 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
         <div class="rm-topics">
           <label class="rm-check"><input type="checkbox" name="rmTopic" value="exec"><span><b>สรุปผู้บริหาร (1 หน้า)</b><small>การ์ดสรุป · สรุปรายยุทธศาสตร์ · ประเด็นสำคัญ · กราฟสถานะ · โครงการที่ต้องเร่งติดตาม 5 อันดับ</small></span></label>
           <label class="rm-check"><input type="checkbox" name="rmTopic" value="dashboard"><span><b>1. ภาพรวมแดชบอร์ด</b><small>KPI · กราฟงบประมาณ/การเบิกจ่าย · สถานะโครงการ · สรุปรายยุทธศาสตร์ · โครงการที่บรรลุเป้าหมาย</small></span></label>
-          <label class="rm-check"><input type="checkbox" name="rmTopic" value="strategy"><span><b>2. ผลการดำเนินงานตามยุทธศาสตร์</b><small>ยุทธศาสตร์ → ตัวชี้วัดองค์กร → กลยุทธ์/ตัวชี้วัดรายปี → โครงการ · สรุปรายตัวชี้วัด · รายชื่อโครงการที่ตอบแต่ละตัวชี้วัด</small></span></label>
+          <label class="rm-check"><input type="checkbox" name="rmTopic" value="kpi"><span><b>2. ผลการดำเนินงานตามตัวชี้วัดที่สำคัญ</b><small>ผลตัวชี้วัดองค์กรและตัวชี้วัดระดับยุทธศาสตร์ของปีงบประมาณที่เลือก · ค่าเป้าหมาย ผล % เทียบเป้า และสถานะ · ความก้าวหน้าตามแผนวิสาหกิจ 5 ปี</small></span></label>
           <label class="rm-check"><input type="checkbox" name="rmTopic" value="annual"><span><b>3. ความก้าวหน้าแผนปฏิบัติการประจำปี</b><small>ตารางรายโครงการครบทุกคอลัมน์ ความก้าวหน้า และสถานะ</small></span></label>
-          <label class="rm-check"><input type="checkbox" name="rmTopic" value="masterplan"><span><b>4. ความก้าวหน้าแผนแม่บท</b><small>สรุปรายแผนแม่บท · กราฟ · โครงการที่เชื่อมโยงหลายแผน · กลยุทธ์แผนแม่บทและยุทธศาสตร์ที่สอดคล้อง · รายละเอียดรายแผน</small></span></label>
-          <div class="rm-level" id="rmMpLevelBox" role="radiogroup" aria-label="ระดับรายละเอียดของหัวข้อ 4">
-            <span>ระดับรายละเอียดหัวข้อ 4:</span>
+          <label class="rm-check"><input type="checkbox" name="rmTopic" value="lineorg"><span><b>4. ความก้าวหน้าแผนปฏิบัติการตามสายงาน</b><small>สรุปรายสายงานผู้บริหาร · สรุปรายส่วนงานภายใต้แต่ละสายงาน · โครงการแยกตามส่วนงาน</small></span></label>
+          <label class="rm-check"><input type="checkbox" name="rmTopic" value="dgarea"><span><b>5. ความก้าวหน้า PA และ MOU</b><small>สรุปโครงการภายใต้ PA / MOU · รายชื่อโครงการแยกกลุ่ม</small></span></label>
+          <label class="rm-check"><input type="checkbox" name="rmTopic" value="strategy"><span><b>6. ผลการดำเนินงานตามยุทธศาสตร์</b><small>ยุทธศาสตร์ → ตัวชี้วัดองค์กร → กลยุทธ์/ตัวชี้วัดรายปี → โครงการ · สรุปรายตัวชี้วัด · รายชื่อโครงการที่ตอบแต่ละตัวชี้วัด</small></span></label>
+          <label class="rm-check"><input type="checkbox" name="rmTopic" value="masterplan"><span><b>7. ความก้าวหน้าแผนแม่บท</b><small>สรุปรายแผนแม่บท · กราฟ · โครงการที่เชื่อมโยงหลายแผน · กลยุทธ์แผนแม่บทและยุทธศาสตร์ที่สอดคล้อง · รายละเอียดรายแผน</small></span></label>
+          <div class="rm-level" id="rmMpLevelBox" role="radiogroup" aria-label="ระดับรายละเอียดของหัวข้อ 7">
+            <span>ระดับรายละเอียดหัวข้อ 7:</span>
             <label><input type="radio" name="rmMpLevel" id="rmMpLevel1" value="1"> แผนแม่บท</label>
             <label><input type="radio" name="rmMpLevel" id="rmMpLevel2" value="2"> ถึงกลยุทธ์แผนแม่บท</label>
             <label><input type="radio" name="rmMpLevel" id="rmMpLevel3" value="3" checked> ถึงโครงการ</label>
           </div>
-          <label class="rm-check"><input type="checkbox" name="rmTopic" value="lineorg"><span><b>5. ความก้าวหน้าแผนปฏิบัติการตามสายงาน</b><small>สรุปรายสายงานผู้บริหาร · สรุปรายส่วนงานภายใต้แต่ละสายงาน · โครงการแยกตามส่วนงาน</small></span></label>
-          <label class="rm-check"><input type="checkbox" name="rmTopic" value="dgarea"><span><b>6. ความก้าวหน้า PA และ MOU</b><small>สรุปโครงการภายใต้ PA / MOU · รายชื่อโครงการแยกกลุ่ม</small></span></label>
-          <label class="rm-check"><input type="checkbox" name="rmTopic" value="kpi"><span><b>7. ผลการดำเนินงานตามตัวชี้วัดที่สำคัญ</b><small>ผลตัวชี้วัดองค์กรและตัวชี้วัดระดับยุทธศาสตร์ของปีงบประมาณที่เลือก · ค่าเป้าหมาย ผล % เทียบเป้า และสถานะ · ความก้าวหน้าตามแผนวิสาหกิจ 5 ปี</small></span></label>
           <!-- หัวข้อ 9 รายงานรายโครงการ: ไม่ติ๊กเป็นค่าเริ่มต้น และ "เลือกทุกหัวข้อ" ไม่รวมหัวข้อนี้ (ผู้ใช้ขอ ธ.ค. 2569) -->
           <label class="rm-check rm-prj-topic"><input type="checkbox" name="rmTopic" value="project"><span><b>9. รายงานรายโครงการ</b><small>เลือกโครงการเอง · 1 โครงการเริ่มหน้าใหม่ · ข้อมูลโครงการและงบประมาณ (เบิกจ่ายบาท / %) · ผลตัวชี้วัด Output / Outcome · Milestone · แนวโน้มรายเดือน · ความเชื่อมโยงและการปรับแผน</small></span></label>
           <div class="rm-prj" id="rmPrjBox" hidden>
@@ -2354,6 +2394,7 @@ function activateView(viewId){
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
   btn.classList.add('active');
   view.classList.add('active');
+  syncNavGroups();
   // ให้ลิงก์ในแถบที่อยู่ชี้มาหน้านี้ได้ (เช่น ปุ่ม rich menu ใน LINE) โดยไม่เพิ่มประวัติย้อนกลับ
   const hash = viewId === 'view-dashboard' ? '' : '#' + viewId.replace(/^view-/, '');
   if(location.hash !== hash){
@@ -2364,6 +2405,29 @@ function activateView(viewId){
     try{ btn.scrollIntoView({behavior:'smooth', inline:'center', block:'nearest'}); }catch(e){}
   }
 }
+// กลุ่มเมนู: เปิดกลุ่มของหน้าที่เลือก ปิดกลุ่มอื่น (เมนูสั้นลง) · จำหน้าล่าสุดของกลุ่มไว้ให้แท็บบนมือถือ
+function syncNavGroups(){
+  document.querySelectorAll('.nav-group').forEach(g=>{
+    const a = g.querySelector('.nav-item.active');
+    g.classList.toggle('has-active', !!a); g.classList.toggle('open', !!a);
+    if(a) g.dataset.last = a.dataset.view;
+    const h = g.querySelector('.nav-gh'); if(h) h.setAttribute('aria-expanded', String(!!a));
+  });
+}
+// หัวกลุ่ม: จอใหญ่ = เปิด/ปิดรายการย่อย · มือถือ (แท็บบน) = ไปหน้าล่าสุดของกลุ่ม (ครั้งแรก = หน้าแรกของกลุ่ม)
+document.addEventListener('click', e=>{
+  const gh = e.target.closest && e.target.closest('.nav-gh');
+  if(!gh) return;
+  const g = gh.closest('.nav-group');
+  if(window.innerWidth <= 900){
+    if(g.classList.contains('has-active')) return;
+    const to = (g.dataset.last && g.querySelector(`.nav-item[data-view="${g.dataset.last}"]`)) || g.querySelector('.nav-item:not([hidden])');
+    if(to) to.click();
+    return;
+  }
+  const open = !g.classList.contains('open');
+  g.classList.toggle('open', open); gh.setAttribute('aria-expanded', String(open));
+});
 document.addEventListener('click', e=>{
   const btn = e.target.closest && e.target.closest('.nav-item');
   if(!btn) return;
@@ -4190,12 +4254,13 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
   const TOPICS = {
     exec:       'สรุปผู้บริหาร',
     dashboard:  '1. ภาพรวมแดชบอร์ด',
-    strategy:   '2. ผลการดำเนินงานตามยุทธศาสตร์',
+    // เลขหัวข้อเรียงตามเมนู (จัดกลุ่มเมนู ธ.ค. 2569): ตัวชี้วัด → ความก้าวหน้าแผนปฏิบัติการ (ประจำปี / สายงาน / PA-MOU) → ความเชื่อมโยงแผน (ยุทธศาสตร์ / แผนแม่บท)
+    kpi:        '2. ผลการดำเนินงานตามตัวชี้วัดที่สำคัญ',
     annual:     '3. ความก้าวหน้าแผนปฏิบัติการประจำปี',
-    masterplan: '4. ความก้าวหน้าแผนแม่บท',
-    lineorg:    '5. ความก้าวหน้าแผนปฏิบัติการตามสายงาน',
-    dgarea:     '6. ความก้าวหน้า PA และ MOU',
-    kpi:        '7. ผลการดำเนินงานตามตัวชี้วัดที่สำคัญ',
+    lineorg:    '4. ความก้าวหน้าแผนปฏิบัติการตามสายงาน',
+    dgarea:     '5. ความก้าวหน้า PA และ MOU',
+    strategy:   '6. ผลการดำเนินงานตามยุทธศาสตร์',
+    masterplan: '7. ความก้าวหน้าแผนแม่บท',
     risk:       '8. สัญญาณเตือนล่วงหน้า',
     project:    '9. รายงานรายโครงการ',
   };
@@ -4714,7 +4779,92 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
         rows:R.done.map((p,i)=>`<tr><td class="c">${i+1}</td><td class="mono">${esc(p.code)}</td><td>${nameCell(p, true)}</td><td>${esc(p.owner)}</td><td class="r">${fmtBaht(p.budget)}</td><td>${bar(hP(p))}</td></tr>`)});
     }
 
-    // ---------- 2. ความเชื่อมโยงยุทธศาสตร์: ยุทธศาสตร์ -> ตัวชี้วัดองค์กร -> กลยุทธ์/ตัวชี้วัดรายปี -> โครงการ (ตรงกับหน้าเว็บ) ----------
+    if(topics.includes('kpi')){
+      // หัวข้อ 2 = แผนวิสาหกิจ 5 ปี + โครงการขับเคลื่อน (ตารางผลรายปีและการ์ดถูกเอาออกตามหน้าเว็บ, ผู้ใช้กำหนด พ.ย. 2569)
+      const fy = per.fiscalYear;
+      const D5 = plan5Data();
+      B.push({kind:'section', title:TOPICS.kpi, sub:`ความก้าวหน้าตามแผนวิสาหกิจ 5 ปี${D5 ? ` (พ.ศ. ${D5.P.startYear} – ${D5.P.endYear})` : ''} และโครงการขับเคลื่อนปีงบประมาณ ${fy} (ที่มา: ชีต "เป้าหมาย 5 ปี", "ผลตัวชี้วัดที่สำคัญ" และ "โครงการขับเคลื่อน")`});
+      if(!D5){
+        B.push({kind:'html', html:'<div class="rp-note">ยังไม่มีข้อมูลเป้าหมายแผนวิสาหกิจในชีต "เป้าหมาย 5 ปี"</div>'});
+      }else{
+        const C5 = {great:'#2f7a4f', poor:'#b5533c', good:'#3d7ea6', fair:'#c8933c', none:'#9a9488'};
+        const stN5 = window.ACP_KPI_ST_NAMES || {};
+        const DRV = plan5Drivers(D5, fy, periodAsOf(per));   // ณ วันตัดยอดของรอบรายงาน (ทบทวนระหว่างปี)
+        const pByCode = {}; R.P.forEach(p => { pByCode[p.code] = p; });
+        const yc = k => !k ? '<span class="rp-dash">-</span>'
+          : `<div style="font-weight:600; color:${C5[KR_CLS(k.status)]}">${esc(k.result != null ? k.resultText : k.forecastText ? 'คาดการณ์ ' + k.forecastText : '-')}</div><div class="rp-sub">เป้า ${esc(k.targetText || '-')}${k.period < KR_FULL ? ' · ' + krPeriodLabel(k.period) : ''}</div>${krPrelim(k) ? '<div class="rp-sub" style="color:#2c6a91">ผลเบื้องต้น รอการรับรอง</div>' : ''}`;
+        const pc5 = r => r.pct == null ? '<span class="rp-dash">-</span>'
+          : `<div class="rp-barw"><div class="rp-bar ${plan5Band(r.pct)}"><i style="width:${Math.max(0, Math.min(100, r.pct * 100))}%"></i></div><span class="rp-bv">${krPctTxt(r.pct)}</span></div>`;
+        // ป้ายค่าคาดการณ์ / ผลเบื้องต้นรอการรับรอง (แทนเครื่องหมาย *)
+        const fl5 = r => (r.fcYears.length ? `<div class="rp-sub" style="color:#a3560f; font-weight:600">ค่าคาดการณ์ ปี ${r.fcYears.join(', ')} (รอผลประเมิน)</div>` : '') +
+          (r.prelimYears.length ? `<div class="rp-sub" style="color:#2c6a91; font-weight:600">ผลเบื้องต้น ปี ${r.prelimYears.join(', ')} (รอการรับรอง)</div>` : '');
+        const nDrv = r => { const d = DRV && DRV.get(r); return !d ? '' : d.sub != null ? (d.sub ? `<div class="rp-sub">ผ่านตัวชี้วัดย่อย ${d.sub} โครงการ</div>` : '') : d.prjs.length ? `<div class="rp-sub">โครงการขับเคลื่อน ${d.n} โครงการ${d.nOff ? ` · ยกเลิก ${d.nOff}` : ''}</div>` : ''; };
+        B.push({kind:'html', html:`<div class="rp-foot-note">สีของผลรายปี เขียว = บรรลุเป้าหมาย · แดง = ไม่บรรลุ · ฟ้า = คาดว่าบรรลุ · ส้ม = เสี่ยงไม่บรรลุ · เทา = รอผล · ผลปัจจุบัน: แบบ "สะสม" = รวมผลทุกปี, แบบอื่น = ผลของปีล่าสุด · "ค่าคาดการณ์" = ปีที่ยังไม่มีผลจริง ใช้ค่าคาดการณ์แทน (รอผลประเมิน) · "ผลเบื้องต้น" = มีผลแล้วแต่ยังไม่ผ่านการรับรอง${DRV ? ` · โครงการขับเคลื่อน = โครงการปีงบประมาณ ${fy} ที่ตอบตัวชี้วัด แสดงต่อจากตารางของแต่ละยุทธศาสตร์` : ''}</div>`});
+        D5.groups.forEach(g => {
+          B.push({kind:'table',
+            title:`แผนวิสาหกิจ 5 ปี (พ.ศ. ${D5.P.startYear} – ${D5.P.endYear}) · ${krStLabel(g.st)}${stN5[g.st] ? ' · ' + stN5[g.st] : ''}`,
+            cols:[['ตัวชี้วัด',25]].concat(D5.years.map(y => [String(y),8.4,'c'])).concat([['เป้าหมาย 5 ปี',9,'r'],['ผลปัจจุบัน',9,'r'],['% เทียบเป้า 5 ปี',13,'c']]),
+            rows: g.rows.map(r => `<tr${r.it.level === 'org' ? ' style="background:#f1f6f2"' : ''}><td><div class="rp-nm"${r.it.level === 'org' ? ' style="font-weight:600"' : ' style="padding-left:12px"'}>${esc(r.it.name)}</div><div class="rp-sub"${r.it.level === 'org' ? '' : ' style="padding-left:12px"'}>${esc(r.it.unit)}</div>${nDrv(r)}</td>` +
+              r.recs.map(k => `<td class="c">${yc(k)}</td>`).join('') +
+              `<td class="r">${esc(r.it.targetText || '-')}</td><td class="r">${plan5Fmt(r.cum)}${r.it.method === 'sum' && r.cum != null ? '<div class="rp-sub">(สะสม)</div>' : ''}</td><td>${pc5(r)}${fl5(r)}</td></tr>`)});
+          // โครงการขับเคลื่อนของยุทธศาสตร์นี้: 1 แถว = ตัวชี้วัด × โครงการ (ชื่อตัวชี้วัดแสดงเฉพาะแถวแรกของกลุ่ม)
+          const prow = [];
+          if(DRV) g.rows.forEach(r => { const d = DRV.get(r); if(!d || d.sub != null) return;
+            d.prjs.forEach((e, i) => { const p = pByCode[e.prj];
+              const tg = e.state === 'added' ? `<div class="rp-sub" style="color:#3d7ea6">เพิ่มระหว่างปี${e.addDate ? ' ' + fmtThaiDateShort(e.addDate) : ''}</div>` : e.state === 'off' ? `<div class="rp-sub" style="color:#b5533c">ยกเลิก${e.offDate ? ' ' + fmtThaiDateShort(e.offDate) : ''} (ไม่นับ)</div>` : '';
+              prow.push(`<tr${e.state === 'off' ? ' style="color:#9a9488"' : ''}><td>${i ? '' : `<div class="rp-nm">${esc(r.it.name)}</div>`}</td><td class="mono">${esc(e.prj)}</td>` +
+                (p ? `<td>${nameCell(p)}${tg}</td><td>${esc(p.owner)}</td><td>${bar(hP(p))}</td><td class="c">${pill(hS(p))}</td>` : `<td colspan="4"><span class="rp-dash">ไม่อยู่ในข้อมูลรอบนี้</span></td>`) + `</tr>`); }); });
+          if(prow.length) B.push({kind:'table', title:`โครงการขับเคลื่อน ปีงบประมาณ ${fy} · ${krStLabel(g.st)}${stN5[g.st] ? ' · ' + stN5[g.st] : ''}`,
+            cols:[['ตัวชี้วัด',24],['รหัสโครงการ',9],['ชื่อโครงการ',33],['หน่วยงาน',10],[T('% เทียบแผนสะสม','% จากเป้าหมายทั้งปี'),12,'c'],[T(sch().labels.status,'ผลสิ้นปี'),12,'c']], rows: prow});
+        });
+      }
+    }
+
+    if(topics.includes('annual')){
+      B.push({kind:'section', title:TOPICS.annual, sub:`รายละเอียดความก้าวหน้ารายโครงการ ทั้งหมด ${R.P.length} โครงการ (★ = โครงการสำคัญ)`});
+      if(histNote) B.push({kind:'html', html:histNote});
+      B.push({kind:'html', html:`<div class="rp-chips">${R.statusCounts.map(x=>`<span class="rp-chip ${statusClass(x.status)}"><b>${x.n}</b> ${esc(x.status)}</span>`).join('')}
+        <span class="rp-chip plain">งบประมาณรวม <b>${fmtBaht(R.all.budget)}</b> บาท · เบิกจ่าย <b>${fmtPct(R.all.rate)}</b></span></div>`});
+      B.push({kind:'table', title:'', cols:[['#',3,'c'],['รหัสโครงการ',8],['ชื่อโครงการ',24],['หน่วยงาน',8],['แผนแม่บทที่เกี่ยวข้อง',12],['งบประมาณ (บาท)',8.5,'r'],['% เบิกจ่าย',5.5,'r'],['% เทียบแผนสะสม',9,'c'],['สถานะ (เทียบแผนสะสม)',8,'c'],['% จากเป้าหมายสะสม',9,'c'],['สถานะ (เป้าหมายสะสม)',8,'c'],['% จากเป้าหมายทั้งปี',9,'c']],
+        rows:R.P.map((p,i)=>`<tr><td class="c">${i+1}</td><td class="mono">${esc(p.code)}</td><td>${nameCell(p)}</td><td>${esc(p.owner)}</td><td class="rp-small">${esc(p.master_plans_label||'-')}</td><td class="r">${fmtBaht(p.budget)}</td><td class="r">${fmtPct(p.budget>0 ? (p.disbursed||0)/p.budget : p.disburse_pct)}</td><td>${bar(p.progress_cum)}</td><td class="c">${pill(p.status)}</td><td>${bar(p.progress_pct_cum)}${ocNote(p.progress_pct_cum_oc)}</td><td class="c">${pill(p.status_pct_cum)}</td><td>${bar(p.progress_year)}${ocNote(p.progress_year_oc)}</td></tr>`)});
+      B.push({kind:'html', html:`<div class="rp-foot-note">หมายเหตุ: บางโครงการมีตัวชี้วัดย่อยหลายตัว คอลัมน์ "% จากเป้าหมายสะสม" และ "% จากเป้าหมายทั้งปี" เป็นค่าเฉลี่ยของทุกตัวชี้วัดของโครงการ${R.hasOutcome ? ' (ตัวชี้วัด Output — Outcome แสดงแยกใต้แถบ)' : ''} · สีแถบ: ${sch().key==='tp' ? 'เขียว ≥90% · เหลือง 70–89% · แดง &lt;70%' : 'เขียว ≥100% · เหลือง 90–99% · ส้ม 80–89% · แดง &lt;80%'}</div>`});
+    }
+
+    // ---------- 4. แผนปฏิบัติการตามสายงาน: สายงาน -> ส่วนงาน -> โครงการ (ตรงกับหน้าเว็บ) ----------
+    if(topics.includes('lineorg')){
+      B.push({kind:'section', title:TOPICS.lineorg, sub:'ความก้าวหน้าแยกตามสายงานผู้บริหาร (ผู้ว่าการ กยท. และรองผู้ว่าการ) และส่วนงานภายใต้แต่ละสายงาน'});
+      if(histNote) B.push({kind:'html', html:histNote});
+      const cls = DG_CLASS_GLOBAL;
+      B.push({kind:'html', html:`<div class="rp-kpis">${R.byDg.map(g=>kpiCard(cls[g.name]||'c4', esc(g.name), g.n, 'โครงการ', `งบประมาณ ${fmtShort(g.budget)} บาท · ก้าวหน้าเฉลี่ย ${fmtPct(g.avgProgress)} · ${g.units.filter(u=>u.n>0).length} ส่วนงาน`)).join('')}</div>`});
+      if(charts.dg) B.push({kind:'html', html:`<div class="rp-charts">${imgBlock(charts.dg,'flex:1;max-height:250px;object-fit:contain;')}</div>`});
+      const sumCols = first => [[first,24],['จำนวนโครงการ',10,'r'],['งบประมาณ (บาท)',14,'r'],['% เบิกจ่าย',9,'r'],[T(sch().labels.good,'บรรลุเป้าหมาย'),8,'r'],[T(sch().labels.poor,'ไม่บรรลุเป้าหมาย'),9,'r'],['สำเร็จทั้งปี',9,'r'],[headLabels(YE).avg,17,'c']];
+      const sumRow = g => g.n
+        ? `<tr><td>${esc(g.name)}</td><td class="r">${g.n}</td><td class="r">${fmtBaht(g.budget)}</td><td class="r">${fmtPct(g.rate)}</td><td class="r">${g.nGood}</td><td class="r">${g.nPoor}</td><td class="r">${g.nDone}</td><td>${bar(g.avgProgress)}</td></tr>`
+        : `<tr><td>${esc(g.name)}</td><td class="r">0</td><td class="rp-small" colspan="6" style="color:#9a9488;">ไม่มีโครงการในแผนปฏิบัติการปีนี้</td></tr>`;
+      B.push({kind:'table', title:'สรุปรายสายงาน', cols:sumCols('สายงาน'), rows:R.byDg.map(sumRow)});
+      R.byDg.forEach(g=>{
+        const withProj = g.units.filter(u=>u.n>0).length;
+        B.push({kind:'table', title:`${g.name} — สรุปรายส่วนงาน (${g.n} โครงการ จาก ${withProj} ส่วนงาน · ส่วนงานภายใต้สายงานทั้งหมด ${g.units.length})`,
+          cols:sumCols('ส่วนงาน'), rows:g.units.map(sumRow)});
+        g.units.filter(u=>u.n>0).forEach(u=> B.push({kind:'table', title:`${g.name} · ${u.name} (${u.n} โครงการ)`,
+          cols:[['รหัสโครงการ',10],['ชื่อโครงการ',37],['งบประมาณ (บาท)',11,'r'],['% เทียบแผนสะสม',11,'c'],[T(sch().labels.status,'ผลสิ้นปี'),9,'c'],['% จากเป้าหมายทั้งปี',11,'c'],['PA / MOU',8,'c']],
+          rows:u.projects.map(p=>`<tr><td class="mono">${esc(p.code)}</td><td>${nameCell(p)}</td><td class="r">${fmtBaht(p.budget)}</td><td>${bar(p.progress_cum)}</td><td class="c">${pill(hS(p))}</td><td>${bar(p.progress_year)}${ocNote(p.progress_year_oc)}</td><td class="c">${p.is_pa?'<span class="rp-tag pa">PA</span> ':''}${p.is_mou?'<span class="rp-tag mou">MOU</span>':''}</td></tr>`)}));
+      });
+    }
+
+    // ---------- 5. ความก้าวหน้า PA และ MOU ----------
+    if(topics.includes('dgarea')){
+      B.push({kind:'section', title:TOPICS.dgarea, sub:'โครงการภายใต้ PA / MOU (ที่มา: คอลัมน์ "โครงการภายใต้ PA" และ "โครงการภายใต้ MOU" ในชีต "โครงการ")'});
+      if(histNote) B.push({kind:'html', html:histNote});
+      B.push({kind:'html', html:`<div class="rp-kpis">${kpiCard('c5','โครงการภายใต้ PA / MOU', R.paMou.length, 'โครงการ', R.paMouGroups.map(g=>`${g.name} ${g.n}`).join(' · ') || 'ไม่มีข้อมูล')}
+        ${R.paMouGroups.map(g=>kpiCard('c1', esc(g.name), g.n, 'โครงการ', `งบประมาณ ${fmtShort(g.budget)} บาท · ก้าวหน้าเฉลี่ย ${fmtPct(g.avgProgress)}`)).join('')}</div>`});
+      R.paMouGroups.forEach(g=> B.push({kind:'table', title:`โครงการภายใต้ PA / MOU — ${g.name} (${g.n} โครงการ · งบประมาณ ${fmtShort(g.budget)} บาท)`,
+        cols:[['รหัสโครงการ',10],['ชื่อโครงการ',36],['หน่วยงาน',11],['ส่วนงาน',14],['งบประมาณ (บาท)',11,'r'],[T('% เทียบแผนสะสม','% จากเป้าหมายทั้งปี'),10,'c'],[T(sch().labels.status,'ผลสิ้นปี'),8,'c']],
+        rows:g.projects.map(p=>`<tr><td class="mono">${esc(p.code)}</td><td>${nameCell(p)}</td><td>${esc(p.owner)}</td><td>${esc(p.dg_area_label)}</td><td class="r">${fmtBaht(p.budget)}</td><td>${bar(hP(p))}</td><td class="c">${pill(hS(p))}</td></tr>`)}));
+      if(!R.paMou.length) B.push({kind:'html', html:`<div class="rp-note">${PA_MOU_PENDING[0]} ${R.fiscalYear || ''}<br>${PA_MOU_PENDING[1]}</div>`});
+    }
+
+    // ---------- 6. ความเชื่อมโยงยุทธศาสตร์: ยุทธศาสตร์ -> ตัวชี้วัดองค์กร -> กลยุทธ์/ตัวชี้วัดรายปี -> โครงการ (ตรงกับหน้าเว็บ) ----------
     if(topics.includes('strategy') && R.tree && R.tree.strategies.length){
       const t = R.tree, c = t.counts, tp = sch().key === 'tp' && !YE;
       B.push({kind:'section', title:TOPICS.strategy, sub:'ยุทธศาสตร์ → ตัวชี้วัดองค์กร → กลยุทธ์ / ตัวชี้วัดรายปี → โครงการ (ที่มา: ชีต "ตัวชี้วัดโครงการ", "เชื่อมโยงตัวชี้วัด", "ตัวชี้วัดรายปี")'});
@@ -4749,16 +4899,6 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
       if(t.unlinked.length) B.push({kind:'table', title:`โครงการที่ยังไม่เชื่อมโยงตัวชี้วัดรายปี (${t.unlinked.length} โครงการ)`,
         cols:[['รหัสโครงการ',12],['ชื่อโครงการ',60],['หน่วยงาน',28]],
         rows:t.unlinked.map(p=>`<tr><td class="mono">${esc(p.code)}</td><td>${nameCell(p)}</td><td>${esc(p.owner)}</td></tr>`)});
-    }
-
-    if(topics.includes('annual')){
-      B.push({kind:'section', title:TOPICS.annual, sub:`รายละเอียดความก้าวหน้ารายโครงการ ทั้งหมด ${R.P.length} โครงการ (★ = โครงการสำคัญ)`});
-      if(histNote) B.push({kind:'html', html:histNote});
-      B.push({kind:'html', html:`<div class="rp-chips">${R.statusCounts.map(x=>`<span class="rp-chip ${statusClass(x.status)}"><b>${x.n}</b> ${esc(x.status)}</span>`).join('')}
-        <span class="rp-chip plain">งบประมาณรวม <b>${fmtBaht(R.all.budget)}</b> บาท · เบิกจ่าย <b>${fmtPct(R.all.rate)}</b></span></div>`});
-      B.push({kind:'table', title:'', cols:[['#',3,'c'],['รหัสโครงการ',8],['ชื่อโครงการ',24],['หน่วยงาน',8],['แผนแม่บทที่เกี่ยวข้อง',12],['งบประมาณ (บาท)',8.5,'r'],['% เบิกจ่าย',5.5,'r'],['% เทียบแผนสะสม',9,'c'],['สถานะ (เทียบแผนสะสม)',8,'c'],['% จากเป้าหมายสะสม',9,'c'],['สถานะ (เป้าหมายสะสม)',8,'c'],['% จากเป้าหมายทั้งปี',9,'c']],
-        rows:R.P.map((p,i)=>`<tr><td class="c">${i+1}</td><td class="mono">${esc(p.code)}</td><td>${nameCell(p)}</td><td>${esc(p.owner)}</td><td class="rp-small">${esc(p.master_plans_label||'-')}</td><td class="r">${fmtBaht(p.budget)}</td><td class="r">${fmtPct(p.budget>0 ? (p.disbursed||0)/p.budget : p.disburse_pct)}</td><td>${bar(p.progress_cum)}</td><td class="c">${pill(p.status)}</td><td>${bar(p.progress_pct_cum)}${ocNote(p.progress_pct_cum_oc)}</td><td class="c">${pill(p.status_pct_cum)}</td><td>${bar(p.progress_year)}${ocNote(p.progress_year_oc)}</td></tr>`)});
-      B.push({kind:'html', html:`<div class="rp-foot-note">หมายเหตุ: บางโครงการมีตัวชี้วัดย่อยหลายตัว คอลัมน์ "% จากเป้าหมายสะสม" และ "% จากเป้าหมายทั้งปี" เป็นค่าเฉลี่ยของทุกตัวชี้วัดของโครงการ${R.hasOutcome ? ' (ตัวชี้วัด Output — Outcome แสดงแยกใต้แถบ)' : ''} · สีแถบ: ${sch().key==='tp' ? 'เขียว ≥90% · เหลือง 70–89% · แดง &lt;70%' : 'เขียว ≥100% · เหลือง 90–99% · ส้ม 80–89% · แดง &lt;80%'}</div>`});
     }
 
     if(topics.includes('masterplan')){
@@ -4797,80 +4937,6 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
       if(lv >= 3 && none) B.push({kind:'table', title:`${none.name} (${none.n} โครงการ)`,
         cols:[['รหัสโครงการ',11],['ชื่อโครงการ',40],['หน่วยงาน',13],['งบประมาณ (บาท)',12,'r'],[T('% เทียบแผนสะสม','% จากเป้าหมายทั้งปี'),13,'c'],[T(sch().labels.status,'ผลสิ้นปี'),11,'c']],
         rows:none.projects.map(p=>`<tr><td class="mono">${esc(p.code)}</td><td>${nameCell(p)}</td><td>${esc(p.owner)}</td><td class="r">${fmtBaht(p.budget)}</td><td>${bar(hP(p))}</td><td class="c">${pill(hS(p))}</td></tr>`)});
-    }
-
-    // ---------- 5. แผนปฏิบัติการตามสายงาน: สายงาน -> ส่วนงาน -> โครงการ (ตรงกับหน้าเว็บ) ----------
-    if(topics.includes('lineorg')){
-      B.push({kind:'section', title:TOPICS.lineorg, sub:'ความก้าวหน้าแยกตามสายงานผู้บริหาร (ผู้ว่าการ กยท. และรองผู้ว่าการ) และส่วนงานภายใต้แต่ละสายงาน'});
-      if(histNote) B.push({kind:'html', html:histNote});
-      const cls = DG_CLASS_GLOBAL;
-      B.push({kind:'html', html:`<div class="rp-kpis">${R.byDg.map(g=>kpiCard(cls[g.name]||'c4', esc(g.name), g.n, 'โครงการ', `งบประมาณ ${fmtShort(g.budget)} บาท · ก้าวหน้าเฉลี่ย ${fmtPct(g.avgProgress)} · ${g.units.filter(u=>u.n>0).length} ส่วนงาน`)).join('')}</div>`});
-      if(charts.dg) B.push({kind:'html', html:`<div class="rp-charts">${imgBlock(charts.dg,'flex:1;max-height:250px;object-fit:contain;')}</div>`});
-      const sumCols = first => [[first,24],['จำนวนโครงการ',10,'r'],['งบประมาณ (บาท)',14,'r'],['% เบิกจ่าย',9,'r'],[T(sch().labels.good,'บรรลุเป้าหมาย'),8,'r'],[T(sch().labels.poor,'ไม่บรรลุเป้าหมาย'),9,'r'],['สำเร็จทั้งปี',9,'r'],[headLabels(YE).avg,17,'c']];
-      const sumRow = g => g.n
-        ? `<tr><td>${esc(g.name)}</td><td class="r">${g.n}</td><td class="r">${fmtBaht(g.budget)}</td><td class="r">${fmtPct(g.rate)}</td><td class="r">${g.nGood}</td><td class="r">${g.nPoor}</td><td class="r">${g.nDone}</td><td>${bar(g.avgProgress)}</td></tr>`
-        : `<tr><td>${esc(g.name)}</td><td class="r">0</td><td class="rp-small" colspan="6" style="color:#9a9488;">ไม่มีโครงการในแผนปฏิบัติการปีนี้</td></tr>`;
-      B.push({kind:'table', title:'สรุปรายสายงาน', cols:sumCols('สายงาน'), rows:R.byDg.map(sumRow)});
-      R.byDg.forEach(g=>{
-        const withProj = g.units.filter(u=>u.n>0).length;
-        B.push({kind:'table', title:`${g.name} — สรุปรายส่วนงาน (${g.n} โครงการ จาก ${withProj} ส่วนงาน · ส่วนงานภายใต้สายงานทั้งหมด ${g.units.length})`,
-          cols:sumCols('ส่วนงาน'), rows:g.units.map(sumRow)});
-        g.units.filter(u=>u.n>0).forEach(u=> B.push({kind:'table', title:`${g.name} · ${u.name} (${u.n} โครงการ)`,
-          cols:[['รหัสโครงการ',10],['ชื่อโครงการ',37],['งบประมาณ (บาท)',11,'r'],['% เทียบแผนสะสม',11,'c'],[T(sch().labels.status,'ผลสิ้นปี'),9,'c'],['% จากเป้าหมายทั้งปี',11,'c'],['PA / MOU',8,'c']],
-          rows:u.projects.map(p=>`<tr><td class="mono">${esc(p.code)}</td><td>${nameCell(p)}</td><td class="r">${fmtBaht(p.budget)}</td><td>${bar(p.progress_cum)}</td><td class="c">${pill(hS(p))}</td><td>${bar(p.progress_year)}${ocNote(p.progress_year_oc)}</td><td class="c">${p.is_pa?'<span class="rp-tag pa">PA</span> ':''}${p.is_mou?'<span class="rp-tag mou">MOU</span>':''}</td></tr>`)}));
-      });
-    }
-
-    // ---------- 6. ความก้าวหน้า PA และ MOU ----------
-    if(topics.includes('dgarea')){
-      B.push({kind:'section', title:TOPICS.dgarea, sub:'โครงการภายใต้ PA / MOU (ที่มา: คอลัมน์ "โครงการภายใต้ PA" และ "โครงการภายใต้ MOU" ในชีต "โครงการ")'});
-      if(histNote) B.push({kind:'html', html:histNote});
-      B.push({kind:'html', html:`<div class="rp-kpis">${kpiCard('c5','โครงการภายใต้ PA / MOU', R.paMou.length, 'โครงการ', R.paMouGroups.map(g=>`${g.name} ${g.n}`).join(' · ') || 'ไม่มีข้อมูล')}
-        ${R.paMouGroups.map(g=>kpiCard('c1', esc(g.name), g.n, 'โครงการ', `งบประมาณ ${fmtShort(g.budget)} บาท · ก้าวหน้าเฉลี่ย ${fmtPct(g.avgProgress)}`)).join('')}</div>`});
-      R.paMouGroups.forEach(g=> B.push({kind:'table', title:`โครงการภายใต้ PA / MOU — ${g.name} (${g.n} โครงการ · งบประมาณ ${fmtShort(g.budget)} บาท)`,
-        cols:[['รหัสโครงการ',10],['ชื่อโครงการ',36],['หน่วยงาน',11],['ส่วนงาน',14],['งบประมาณ (บาท)',11,'r'],[T('% เทียบแผนสะสม','% จากเป้าหมายทั้งปี'),10,'c'],[T(sch().labels.status,'ผลสิ้นปี'),8,'c']],
-        rows:g.projects.map(p=>`<tr><td class="mono">${esc(p.code)}</td><td>${nameCell(p)}</td><td>${esc(p.owner)}</td><td>${esc(p.dg_area_label)}</td><td class="r">${fmtBaht(p.budget)}</td><td>${bar(hP(p))}</td><td class="c">${pill(hS(p))}</td></tr>`)}));
-      if(!R.paMou.length) B.push({kind:'html', html:`<div class="rp-note">${PA_MOU_PENDING[0]} ${R.fiscalYear || ''}<br>${PA_MOU_PENDING[1]}</div>`});
-    }
-    if(topics.includes('kpi')){
-      // หัวข้อ 7 = แผนวิสาหกิจ 5 ปี + โครงการขับเคลื่อน (ตารางผลรายปีและการ์ดถูกเอาออกตามหน้าเว็บ, ผู้ใช้กำหนด พ.ย. 2569)
-      const fy = per.fiscalYear;
-      const D5 = plan5Data();
-      B.push({kind:'section', title:TOPICS.kpi, sub:`ความก้าวหน้าตามแผนวิสาหกิจ 5 ปี${D5 ? ` (พ.ศ. ${D5.P.startYear} – ${D5.P.endYear})` : ''} และโครงการขับเคลื่อนปีงบประมาณ ${fy} (ที่มา: ชีต "เป้าหมาย 5 ปี", "ผลตัวชี้วัดที่สำคัญ" และ "โครงการขับเคลื่อน")`});
-      if(!D5){
-        B.push({kind:'html', html:'<div class="rp-note">ยังไม่มีข้อมูลเป้าหมายแผนวิสาหกิจในชีต "เป้าหมาย 5 ปี"</div>'});
-      }else{
-        const C5 = {great:'#2f7a4f', poor:'#b5533c', good:'#3d7ea6', fair:'#c8933c', none:'#9a9488'};
-        const stN5 = window.ACP_KPI_ST_NAMES || {};
-        const DRV = plan5Drivers(D5, fy, periodAsOf(per));   // ณ วันตัดยอดของรอบรายงาน (ทบทวนระหว่างปี)
-        const pByCode = {}; R.P.forEach(p => { pByCode[p.code] = p; });
-        const yc = k => !k ? '<span class="rp-dash">-</span>'
-          : `<div style="font-weight:600; color:${C5[KR_CLS(k.status)]}">${esc(k.result != null ? k.resultText : k.forecastText ? 'คาดการณ์ ' + k.forecastText : '-')}</div><div class="rp-sub">เป้า ${esc(k.targetText || '-')}${k.period < KR_FULL ? ' · ' + krPeriodLabel(k.period) : ''}</div>${krPrelim(k) ? '<div class="rp-sub" style="color:#2c6a91">ผลเบื้องต้น รอการรับรอง</div>' : ''}`;
-        const pc5 = r => r.pct == null ? '<span class="rp-dash">-</span>'
-          : `<div class="rp-barw"><div class="rp-bar ${plan5Band(r.pct)}"><i style="width:${Math.max(0, Math.min(100, r.pct * 100))}%"></i></div><span class="rp-bv">${krPctTxt(r.pct)}</span></div>`;
-        // ป้ายค่าคาดการณ์ / ผลเบื้องต้นรอการรับรอง (แทนเครื่องหมาย *)
-        const fl5 = r => (r.fcYears.length ? `<div class="rp-sub" style="color:#a3560f; font-weight:600">ค่าคาดการณ์ ปี ${r.fcYears.join(', ')} (รอผลประเมิน)</div>` : '') +
-          (r.prelimYears.length ? `<div class="rp-sub" style="color:#2c6a91; font-weight:600">ผลเบื้องต้น ปี ${r.prelimYears.join(', ')} (รอการรับรอง)</div>` : '');
-        const nDrv = r => { const d = DRV && DRV.get(r); return !d ? '' : d.sub != null ? (d.sub ? `<div class="rp-sub">ผ่านตัวชี้วัดย่อย ${d.sub} โครงการ</div>` : '') : d.prjs.length ? `<div class="rp-sub">โครงการขับเคลื่อน ${d.n} โครงการ${d.nOff ? ` · ยกเลิก ${d.nOff}` : ''}</div>` : ''; };
-        B.push({kind:'html', html:`<div class="rp-foot-note">สีของผลรายปี เขียว = บรรลุเป้าหมาย · แดง = ไม่บรรลุ · ฟ้า = คาดว่าบรรลุ · ส้ม = เสี่ยงไม่บรรลุ · เทา = รอผล · ผลปัจจุบัน: แบบ "สะสม" = รวมผลทุกปี, แบบอื่น = ผลของปีล่าสุด · "ค่าคาดการณ์" = ปีที่ยังไม่มีผลจริง ใช้ค่าคาดการณ์แทน (รอผลประเมิน) · "ผลเบื้องต้น" = มีผลแล้วแต่ยังไม่ผ่านการรับรอง${DRV ? ` · โครงการขับเคลื่อน = โครงการปีงบประมาณ ${fy} ที่ตอบตัวชี้วัด แสดงต่อจากตารางของแต่ละยุทธศาสตร์` : ''}</div>`});
-        D5.groups.forEach(g => {
-          B.push({kind:'table',
-            title:`แผนวิสาหกิจ 5 ปี (พ.ศ. ${D5.P.startYear} – ${D5.P.endYear}) · ${krStLabel(g.st)}${stN5[g.st] ? ' · ' + stN5[g.st] : ''}`,
-            cols:[['ตัวชี้วัด',25]].concat(D5.years.map(y => [String(y),8.4,'c'])).concat([['เป้าหมาย 5 ปี',9,'r'],['ผลปัจจุบัน',9,'r'],['% เทียบเป้า 5 ปี',13,'c']]),
-            rows: g.rows.map(r => `<tr${r.it.level === 'org' ? ' style="background:#f1f6f2"' : ''}><td><div class="rp-nm"${r.it.level === 'org' ? ' style="font-weight:600"' : ' style="padding-left:12px"'}>${esc(r.it.name)}</div><div class="rp-sub"${r.it.level === 'org' ? '' : ' style="padding-left:12px"'}>${esc(r.it.unit)}</div>${nDrv(r)}</td>` +
-              r.recs.map(k => `<td class="c">${yc(k)}</td>`).join('') +
-              `<td class="r">${esc(r.it.targetText || '-')}</td><td class="r">${plan5Fmt(r.cum)}${r.it.method === 'sum' && r.cum != null ? '<div class="rp-sub">(สะสม)</div>' : ''}</td><td>${pc5(r)}${fl5(r)}</td></tr>`)});
-          // โครงการขับเคลื่อนของยุทธศาสตร์นี้: 1 แถว = ตัวชี้วัด × โครงการ (ชื่อตัวชี้วัดแสดงเฉพาะแถวแรกของกลุ่ม)
-          const prow = [];
-          if(DRV) g.rows.forEach(r => { const d = DRV.get(r); if(!d || d.sub != null) return;
-            d.prjs.forEach((e, i) => { const p = pByCode[e.prj];
-              const tg = e.state === 'added' ? `<div class="rp-sub" style="color:#3d7ea6">เพิ่มระหว่างปี${e.addDate ? ' ' + fmtThaiDateShort(e.addDate) : ''}</div>` : e.state === 'off' ? `<div class="rp-sub" style="color:#b5533c">ยกเลิก${e.offDate ? ' ' + fmtThaiDateShort(e.offDate) : ''} (ไม่นับ)</div>` : '';
-              prow.push(`<tr${e.state === 'off' ? ' style="color:#9a9488"' : ''}><td>${i ? '' : `<div class="rp-nm">${esc(r.it.name)}</div>`}</td><td class="mono">${esc(e.prj)}</td>` +
-                (p ? `<td>${nameCell(p)}${tg}</td><td>${esc(p.owner)}</td><td>${bar(hP(p))}</td><td class="c">${pill(hS(p))}</td>` : `<td colspan="4"><span class="rp-dash">ไม่อยู่ในข้อมูลรอบนี้</span></td>`) + `</tr>`); }); });
-          if(prow.length) B.push({kind:'table', title:`โครงการขับเคลื่อน ปีงบประมาณ ${fy} · ${krStLabel(g.st)}${stN5[g.st] ? ' · ' + stN5[g.st] : ''}`,
-            cols:[['ตัวชี้วัด',24],['รหัสโครงการ',9],['ชื่อโครงการ',33],['หน่วยงาน',10],[T('% เทียบแผนสะสม','% จากเป้าหมายทั้งปี'),12,'c'],[T(sch().labels.status,'ผลสิ้นปี'),12,'c']], rows: prow});
-        });
-      }
     }
     // ---------- 8. สัญญาณเตือนล่วงหน้า (ปัจจุบัน → คาดการณ์สิ้นปี) ----------
     if(topics.includes('risk')){
@@ -5067,7 +5133,7 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
     window.ACP_EXEC_UNITS = exSaved;
     R.fiscalYear = per.fiscalYear;
     R.yearEnd = YE;                     // รอบสุดท้ายของปีที่ปิดแล้ว → ป้าย "บรรลุ / ไม่บรรลุเป้าหมาย"
-    R.mpLevel = Number((document.querySelector('input[name="rmMpLevel"]:checked') || {value:3}).value) || 3;   // หัวข้อ 4: ระดับรายละเอียด
+    R.mpLevel = Number((document.querySelector('input[name="rmMpLevel"]:checked') || {value:3}).value) || 3;   // หัวข้อ 7: ระดับรายละเอียด
     R.yearBands = yearPctBandCounts(P);
     R.L_DONE = R.yearEnd ? 'บรรลุเป้าหมาย' : 'สำเร็จ';
     R.L_REST = R.yearEnd ? 'ไม่บรรลุเป้าหมาย' : 'อยู่ระหว่างดำเนินการ';
@@ -5363,7 +5429,145 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
       ], R.done, {title:`โครงการที่บรรลุเป้าหมายทั้งปี (${R.done.length} โครงการ)`, freeze:true, filter:true});
     }
 
-    // ---------- 2. ความเชื่อมโยงยุทธศาสตร์ ----------
+    if(topics.includes('kpi')){
+      // หัวข้อ 2: แผน 5 ปี + โครงการขับเคลื่อน (sheet "ตัวชี้วัด" ผลรายปีถูกเอาออกตามหน้าเว็บ, พ.ย. 2569)
+      const fy = per.fiscalYear;
+      const D5 = plan5Data();
+      if(D5){
+        const DRV = plan5Drivers(D5, fy, periodAsOf(per));   // ณ วันตัดยอดของรอบรายงาน (ทบทวนระหว่างปี)
+        const {ws: ws5, row: p0} = newSheet('แผน 5 ปี', [14,10,10,48,10].concat(D5.years.flatMap(() => [12,12])).concat([14,14,12,12,14,12,26]), TOPICS.kpi);
+        const rows5 = [];
+        D5.groups.forEach(g => g.rows.forEach(r => rows5.push(r)));
+        const yc = [];
+        D5.years.forEach((y, i) => {
+          yc.push({h:`เป้า ${y}`, get:r => r.recs[i] ? r.recs[i].target : null, fmt:'#,##0.00##'});
+          yc.push({h:`ผล ${y}`, get:r => r.recs[i] ? (r.recs[i].result != null ? r.recs[i].result : r.recs[i].forecast) : null, fmt:'#,##0.00##'});
+        });
+        table(ws5, p0, [
+          {h:'ยุทธศาสตร์', get:r => r.it.st},
+          {h:'ลำดับในแผน', get:r => r.it.plan, align:'center'},
+          {h:'ระดับ', get:r => r.it.level === 'org' ? 'องค์กร' : 'ยุทธศาสตร์'},
+          {h:'ชื่อตัวชี้วัด', get:r => r.it.name},
+          {h:'หน่วยนับ', get:r => r.it.unit},
+        ].concat(yc).concat([
+          {h:`เป้าหมาย 5 ปี (สิ้นปี ${D5.P.endYear})`, get:r => r.it.target, fmt:'#,##0.00##'},
+          {h:'ผลปัจจุบัน', get:r => r.cum, fmt:'#,##0.00##'},
+          {h:'% เทียบเป้าหมาย 5 ปี', get:r => r.pct, fmt:F_PCT},
+          {h:'วิธีนับผลปัจจุบัน', get:r => r.it.methodText},
+          {h:`โครงการขับเคลื่อน ปี ${fy}`, get:r => { const d = DRV && DRV.get(r); return !d ? null : d.sub != null ? (d.sub || null) : (d.n || null); }, align:'center'},
+          {h:`ยกเลิกระหว่างปี`, get:r => { const d = DRV && DRV.get(r); return d && d.sub == null && d.nOff ? d.nOff : null; }, align:'center'},
+          {h:'หมายเหตุ', get:r => { const d = DRV && DRV.get(r);
+            return [r.fcYears.length ? `ผลปี ${r.fcYears.join(', ')} เป็นค่าคาดการณ์ (ยังไม่มีผลจริง)` : '', r.prelimYears.length ? `ผลปี ${r.prelimYears.join(', ')} เป็นผลเบื้องต้น รอการรับรอง` : '', d && d.sub ? 'จำนวนโครงการผ่านตัวชี้วัดย่อย' : ''].filter(Boolean).join(' · '); }},
+        ]), rows5, {title:`แผนวิสาหกิจ 5 ปี (พ.ศ. ${D5.P.startYear} – ${D5.P.endYear}): เป้า/ผลรายปี ผลปัจจุบัน และ % เทียบเป้าหมาย ณ สิ้นปี ${D5.P.endYear}`, filter:true});
+        const pByCode = {}; R.P.forEach(p => { pByCode[p.code] = p; });
+        const rowsD = [];
+        if(DRV) rows5.forEach(r => { const d = DRV.get(r); if(d && d.sub == null) d.prjs.forEach(e => rowsD.push({r, e, p: pByCode[e.prj] || null})); });
+        const {ws: wsD, row: d0} = newSheet('โครงการขับเคลื่อน', [12,10,44,16,12,48,14,16,14,16,16,14,30], TOPICS.kpi);
+        table(wsD, d0, [
+          {h:'ยุทธศาสตร์', get:x => x.r.it.st},
+          {h:'ลำดับในแผน', get:x => x.r.it.plan, align:'center'},
+          {h:'ตัวชี้วัด', get:x => x.r.it.name},
+          {h:'รหัสตัวชี้วัดรายปี', get:x => x.e.codes.join(', ')},
+          {h:'รหัสโครงการ', get:x => x.e.prj},
+          {h:'ชื่อโครงการ', get:x => x.p ? (x.p.important ? '★ ' : '') + x.p.name : 'ไม่อยู่ในข้อมูลรอบนี้'},
+          {h:'หน่วยงาน', get:x => x.p ? x.p.owner : ''},
+          {h:'งบประมาณ (บาท)', get:x => x.p ? x.p.budget : null, fmt:F_BAHT},
+          {h:T('% เทียบแผนสะสม','% จากเป้าหมายทั้งปี'), get:x => x.p ? num(hP(x.p)) : null, fmt:F_PCT},
+          {h:T(sch().labels.status,'ผลสิ้นปี'), get:x => x.p ? hS(x.p) : '', status:true},
+          {h:'สถานะโครงการขับเคลื่อน', get:x => DRV_STATE_LABEL[x.e.state]},
+          {h:'วันที่มีผล', get:x => x.e.addDate || x.e.offDate ? fmtThaiDate(x.e.addDate || x.e.offDate, true) : ''},
+          {h:'รหัสตัวชี้วัดโครงการ', get:x => x.e.kpis.join(', ')},
+        ], rowsD, {title: rowsD.length ? `โครงการขับเคลื่อน ปีงบประมาณ ${fy}: โครงการที่ตอบตัวชี้วัดในแผนวิสาหกิจ (ชีต "โครงการขับเคลื่อน")`
+          : `ยังไม่มีรายชื่อโครงการขับเคลื่อนของปีงบประมาณ ${fy} ในชีต "โครงการขับเคลื่อน"`, filter:true});
+      }else{
+        const {ws, row:r0} = newSheet('แผน 5 ปี', [60,20], TOPICS.kpi);
+        ws.getCell(r0, 1).value = 'ยังไม่มีข้อมูลเป้าหมายแผนวิสาหกิจในชีต "เป้าหมาย 5 ปี"';
+      }
+    }
+
+    if(topics.includes('annual')){
+      const {ws, row} = newSheet('แผนปฏิบัติการประจำปี', [6,14,46,16,30,30,16,16,11,13,15,13,16,16,13,20,12,8,8], TOPICS.annual);
+      table(ws, row, [
+        {h:'ลำดับ', get:(p,i)=>i+1, align:'center'},
+        {h:'รหัสโครงการ', get:p=>p.code},
+        {h:'ชื่อโครงการ', get:p=>p.name},
+        {h:'หน่วยงาน', get:p=>p.owner},
+        {h:'ยุทธศาสตร์', get:p=>p.strategy},
+        {h:'แผนแม่บทที่เกี่ยวข้อง', get:p=>p.master_plans_label},
+        {h:'งบประมาณ (บาท)', get:p=>p.budget, fmt:F_BAHT},
+        {h:'เบิกจ่าย (บาท)', get:p=>p.disbursed, fmt:F_BAHT},
+        {h:'% เบิกจ่าย', get:p=>pctDisb(p), fmt:F_PCT},
+        {h:'% ความก้าวหน้าเทียบแผนสะสม', get:p=>num(p.progress_cum), fmt:F_PCT},
+        {h:sch().key==='tp' ? 'สถานะแจ้งเตือน (รวม)' : 'สถานะโครงการ (ผลเทียบแผนสะสม)', get:p=>p.status, status:true},
+        {h:'% ความก้าวหน้าจากเป้าหมายสะสม', get:p=>num(p.progress_pct_cum), fmt:F_PCT},
+        {h:'สถานะ (ความก้าวหน้าจากเป้าหมายสะสม)', get:p=>p.status_pct_cum, status:true},
+        {h:'% ความก้าวหน้าจากเป้าหมายทั้งปี', get:p=>num(p.progress_year), fmt:F_PCT},
+        ...(R.hasOutcome ? [{h:'% ผลลัพธ์ จากเป้าหมายทั้งปี', get:p=>num(p.progress_year_oc), fmt:F_PCT}] : []),
+        {h:'สถานะเทียบเป้าทั้งปี', get:p=>p.year_end_result || p.completion, status:true},
+        {h:'ส่วนงาน', get:p=>p.dg_area_label},
+        {h:'PA', get:p=>p.is_pa?'✓':'', align:'center'},
+        {h:'MOU', get:p=>p.is_mou?'✓':'', align:'center'},
+      ], R.P, {freeze:true, freezeCols:3, filter:true,
+        total:{name:'', code:'รวมทั้งหมด', owner:'', strategy:`${R.P.length} โครงการ`, master_plans_label:'', budget:R.all.budget, disbursed:R.all.disbursed, disburse_pct:R.all.rate, progress_cum:R.all.avgProgress, status:'', status_pct_cum:'', completion:`สำเร็จ ${R.done.length}`, dg_area_label:''}});
+    }
+
+    // ---------- 4. แผนปฏิบัติการตามสายงาน ----------
+    if(topics.includes('lineorg')){
+      const {ws, row:r0} = newSheet('สายงาน', [26,24,46,16,22,16,14,13,14,14,8,8], TOPICS.lineorg);
+      let row = table(ws, r0, grpCols('สายงาน'), R.byDg, {title:'สรุปความก้าวหน้ารายสายงานผู้บริหาร', total:R.all});
+      if(charts.dg){ row = sectionTitle(ws, row, 'กราฟจำนวนโครงการแยกตามสายงาน'); row = image(ws, row, 0, charts.dg, 0.9); }
+      // สรุปรายส่วนงานภายใต้แต่ละสายงาน (รวมส่วนงานที่ไม่มีโครงการ) — ลำดับเดียวกับหน้าเว็บ
+      const unitRows = [];
+      R.byDg.forEach(g=> g.units.forEach(u=> unitRows.push(Object.assign({}, u, {line:g.name}))));
+      row = table(ws, row, [{h:'สายงาน', get:x=>x.line}].concat(grpCols('ส่วนงาน')), unitRows,
+        {title:'สรุปรายส่วนงานภายใต้สายงาน', filter:true});
+      const rows = [];
+      R.byDg.forEach(g=> g.units.forEach(u=> u.projects.forEach(p=> rows.push({line:g.name, unit:u.name, p}))));
+      table(ws, row, [
+        {h:'สายงาน', get:x=>x.line},
+        {h:'ส่วนงาน', get:x=>x.unit},
+        {h:'ชื่อโครงการ', get:x=>(x.p.important?'★ ':'')+x.p.name},
+        {h:'รหัสโครงการ', get:x=>x.p.code},
+        {h:'ยุทธศาสตร์', get:x=>x.p.strategy},
+        {h:'งบประมาณ (บาท)', get:x=>x.p.budget, fmt:F_BAHT},
+        {h:'% เบิกจ่าย', get:x=>pctDisb(x.p), fmt:F_PCT},
+        {h:'% เทียบแผนสะสม', get:x=>num(x.p.progress_cum), fmt:F_PCT},
+        {h:T(sch().labels.status,'ผลสิ้นปี'), get:x=>hS(x.p), status:true},
+        {h:'% เป้าหมายทั้งปี', get:x=>num(x.p.progress_year), fmt:F_PCT},
+        ...(R.hasOutcome ? [{h:'% ผลลัพธ์ เป้าหมายทั้งปี', get:x=>num(x.p.progress_year_oc), fmt:F_PCT}] : []),
+        {h:'PA', get:x=>x.p.is_pa?'✓':'', align:'center'},
+        {h:'MOU', get:x=>x.p.is_mou?'✓':'', align:'center'},
+      ], rows, {title:'รายละเอียดโครงการแยกตามสายงานและส่วนงาน', filter:true});
+    }
+
+    // ---------- 5. ความก้าวหน้า PA และ MOU ----------
+    if(topics.includes('dgarea')){
+      const {ws, row:r0} = newSheet('PA-MOU', [22,14,46,16,24,16,14,14,14,8,8], TOPICS.dgarea);
+      let row = table(ws, r0, [
+        {h:'กลุ่ม', get:g=>g.name},
+        {h:'จำนวนโครงการ', get:g=>g.n, fmt:'0'},
+        {h:'งบประมาณ (บาท)', get:g=>g.budget, fmt:F_BAHT},
+        {h:'% เบิกจ่าย', get:g=>g.rate, fmt:F_PCT},
+        {h:headLabels(YE).avg, get:g=>g.avgProgress, fmt:F_PCT},
+      ], R.paMouGroups, {title:`สรุปโครงการภายใต้ PA / MOU (${R.paMou.length} โครงการ)`});
+      const rows = [];
+      R.paMouGroups.forEach(g=> g.projects.forEach(p=> rows.push({grp:g.name, p})));
+      table(ws, row, [
+        {h:'กลุ่ม', get:x=>x.grp},
+        {h:'รหัสโครงการ', get:x=>x.p.code},
+        {h:'ชื่อโครงการ', get:x=>(x.p.important?'★ ':'')+x.p.name},
+        {h:'หน่วยงาน', get:x=>x.p.owner},
+        {h:'สายงาน', get:x=>x.p.dg_area_label},
+        {h:'งบประมาณ (บาท)', get:x=>x.p.budget, fmt:F_BAHT},
+        {h:'% เบิกจ่าย', get:x=>pctDisb(x.p), fmt:F_PCT},
+        {h:T('% เทียบแผนสะสม','% จากเป้าหมายทั้งปี'), get:x=>num(hP(x.p)), fmt:F_PCT},
+        {h:T(sch().labels.status,'ผลสิ้นปี'), get:x=>hS(x.p), status:true},
+        {h:'PA', get:x=>x.p.is_pa?'✓':'', align:'center'},
+        {h:'MOU', get:x=>x.p.is_mou?'✓':'', align:'center'},
+      ], rows, {title:'รายชื่อโครงการภายใต้ PA / MOU', filter:true});
+    }
+
+    // ---------- 6. ความเชื่อมโยงยุทธศาสตร์ ----------
     if(topics.includes('strategy') && R.tree && R.tree.strategies.length){
       const {ws, row:r0} = newSheet('ยุทธศาสตร์-KPI', [30,36,16,40,46,16,12,16,12,12,12,15], TOPICS.strategy);
       const items = [];
@@ -5401,32 +5605,6 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
         {h:'ชื่อโครงการ', get:p=>p.name},
         {h:'หน่วยงาน', get:p=>p.owner},
       ], R.tree.unlinked, {title:`โครงการที่ยังไม่เชื่อมโยงตัวชี้วัดรายปี (${R.tree.unlinked.length} โครงการ)`});
-    }
-
-    if(topics.includes('annual')){
-      const {ws, row} = newSheet('แผนปฏิบัติการประจำปี', [6,14,46,16,30,30,16,16,11,13,15,13,16,16,13,20,12,8,8], TOPICS.annual);
-      table(ws, row, [
-        {h:'ลำดับ', get:(p,i)=>i+1, align:'center'},
-        {h:'รหัสโครงการ', get:p=>p.code},
-        {h:'ชื่อโครงการ', get:p=>p.name},
-        {h:'หน่วยงาน', get:p=>p.owner},
-        {h:'ยุทธศาสตร์', get:p=>p.strategy},
-        {h:'แผนแม่บทที่เกี่ยวข้อง', get:p=>p.master_plans_label},
-        {h:'งบประมาณ (บาท)', get:p=>p.budget, fmt:F_BAHT},
-        {h:'เบิกจ่าย (บาท)', get:p=>p.disbursed, fmt:F_BAHT},
-        {h:'% เบิกจ่าย', get:p=>pctDisb(p), fmt:F_PCT},
-        {h:'% ความก้าวหน้าเทียบแผนสะสม', get:p=>num(p.progress_cum), fmt:F_PCT},
-        {h:sch().key==='tp' ? 'สถานะแจ้งเตือน (รวม)' : 'สถานะโครงการ (ผลเทียบแผนสะสม)', get:p=>p.status, status:true},
-        {h:'% ความก้าวหน้าจากเป้าหมายสะสม', get:p=>num(p.progress_pct_cum), fmt:F_PCT},
-        {h:'สถานะ (ความก้าวหน้าจากเป้าหมายสะสม)', get:p=>p.status_pct_cum, status:true},
-        {h:'% ความก้าวหน้าจากเป้าหมายทั้งปี', get:p=>num(p.progress_year), fmt:F_PCT},
-        ...(R.hasOutcome ? [{h:'% ผลลัพธ์ จากเป้าหมายทั้งปี', get:p=>num(p.progress_year_oc), fmt:F_PCT}] : []),
-        {h:'สถานะเทียบเป้าทั้งปี', get:p=>p.year_end_result || p.completion, status:true},
-        {h:'ส่วนงาน', get:p=>p.dg_area_label},
-        {h:'PA', get:p=>p.is_pa?'✓':'', align:'center'},
-        {h:'MOU', get:p=>p.is_mou?'✓':'', align:'center'},
-      ], R.P, {freeze:true, freezeCols:3, filter:true,
-        total:{name:'', code:'รวมทั้งหมด', owner:'', strategy:`${R.P.length} โครงการ`, master_plans_label:'', budget:R.all.budget, disbursed:R.all.disbursed, disburse_pct:R.all.rate, progress_cum:R.all.avgProgress, status:'', status_pct_cum:'', completion:`สำเร็จ ${R.done.length}`, dg_area_label:''}});
     }
 
     if(topics.includes('masterplan')){
@@ -5487,117 +5665,6 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
         {h:'% เป้าหมายทั้งปี', get:x=>num(x.p.progress_year), fmt:F_PCT},
         ...(R.hasOutcome ? [{h:'% ผลลัพธ์ เป้าหมายทั้งปี', get:x=>num(x.p.progress_year_oc), fmt:F_PCT}] : []),
       ], detail, {title:'รายละเอียดโครงการแยกตามแผนแม่บท'});
-      }
-    }
-
-    // ---------- 5. แผนปฏิบัติการตามสายงาน ----------
-    if(topics.includes('lineorg')){
-      const {ws, row:r0} = newSheet('สายงาน', [26,24,46,16,22,16,14,13,14,14,8,8], TOPICS.lineorg);
-      let row = table(ws, r0, grpCols('สายงาน'), R.byDg, {title:'สรุปความก้าวหน้ารายสายงานผู้บริหาร', total:R.all});
-      if(charts.dg){ row = sectionTitle(ws, row, 'กราฟจำนวนโครงการแยกตามสายงาน'); row = image(ws, row, 0, charts.dg, 0.9); }
-      // สรุปรายส่วนงานภายใต้แต่ละสายงาน (รวมส่วนงานที่ไม่มีโครงการ) — ลำดับเดียวกับหน้าเว็บ
-      const unitRows = [];
-      R.byDg.forEach(g=> g.units.forEach(u=> unitRows.push(Object.assign({}, u, {line:g.name}))));
-      row = table(ws, row, [{h:'สายงาน', get:x=>x.line}].concat(grpCols('ส่วนงาน')), unitRows,
-        {title:'สรุปรายส่วนงานภายใต้สายงาน', filter:true});
-      const rows = [];
-      R.byDg.forEach(g=> g.units.forEach(u=> u.projects.forEach(p=> rows.push({line:g.name, unit:u.name, p}))));
-      table(ws, row, [
-        {h:'สายงาน', get:x=>x.line},
-        {h:'ส่วนงาน', get:x=>x.unit},
-        {h:'ชื่อโครงการ', get:x=>(x.p.important?'★ ':'')+x.p.name},
-        {h:'รหัสโครงการ', get:x=>x.p.code},
-        {h:'ยุทธศาสตร์', get:x=>x.p.strategy},
-        {h:'งบประมาณ (บาท)', get:x=>x.p.budget, fmt:F_BAHT},
-        {h:'% เบิกจ่าย', get:x=>pctDisb(x.p), fmt:F_PCT},
-        {h:'% เทียบแผนสะสม', get:x=>num(x.p.progress_cum), fmt:F_PCT},
-        {h:T(sch().labels.status,'ผลสิ้นปี'), get:x=>hS(x.p), status:true},
-        {h:'% เป้าหมายทั้งปี', get:x=>num(x.p.progress_year), fmt:F_PCT},
-        ...(R.hasOutcome ? [{h:'% ผลลัพธ์ เป้าหมายทั้งปี', get:x=>num(x.p.progress_year_oc), fmt:F_PCT}] : []),
-        {h:'PA', get:x=>x.p.is_pa?'✓':'', align:'center'},
-        {h:'MOU', get:x=>x.p.is_mou?'✓':'', align:'center'},
-      ], rows, {title:'รายละเอียดโครงการแยกตามสายงานและส่วนงาน', filter:true});
-    }
-
-    // ---------- 6. ความก้าวหน้า PA และ MOU ----------
-    if(topics.includes('dgarea')){
-      const {ws, row:r0} = newSheet('PA-MOU', [22,14,46,16,24,16,14,14,14,8,8], TOPICS.dgarea);
-      let row = table(ws, r0, [
-        {h:'กลุ่ม', get:g=>g.name},
-        {h:'จำนวนโครงการ', get:g=>g.n, fmt:'0'},
-        {h:'งบประมาณ (บาท)', get:g=>g.budget, fmt:F_BAHT},
-        {h:'% เบิกจ่าย', get:g=>g.rate, fmt:F_PCT},
-        {h:headLabels(YE).avg, get:g=>g.avgProgress, fmt:F_PCT},
-      ], R.paMouGroups, {title:`สรุปโครงการภายใต้ PA / MOU (${R.paMou.length} โครงการ)`});
-      const rows = [];
-      R.paMouGroups.forEach(g=> g.projects.forEach(p=> rows.push({grp:g.name, p})));
-      table(ws, row, [
-        {h:'กลุ่ม', get:x=>x.grp},
-        {h:'รหัสโครงการ', get:x=>x.p.code},
-        {h:'ชื่อโครงการ', get:x=>(x.p.important?'★ ':'')+x.p.name},
-        {h:'หน่วยงาน', get:x=>x.p.owner},
-        {h:'สายงาน', get:x=>x.p.dg_area_label},
-        {h:'งบประมาณ (บาท)', get:x=>x.p.budget, fmt:F_BAHT},
-        {h:'% เบิกจ่าย', get:x=>pctDisb(x.p), fmt:F_PCT},
-        {h:T('% เทียบแผนสะสม','% จากเป้าหมายทั้งปี'), get:x=>num(hP(x.p)), fmt:F_PCT},
-        {h:T(sch().labels.status,'ผลสิ้นปี'), get:x=>hS(x.p), status:true},
-        {h:'PA', get:x=>x.p.is_pa?'✓':'', align:'center'},
-        {h:'MOU', get:x=>x.p.is_mou?'✓':'', align:'center'},
-      ], rows, {title:'รายชื่อโครงการภายใต้ PA / MOU', filter:true});
-    }
-    if(topics.includes('kpi')){
-      // หัวข้อ 7: แผน 5 ปี + โครงการขับเคลื่อน (sheet "ตัวชี้วัด" ผลรายปีถูกเอาออกตามหน้าเว็บ, พ.ย. 2569)
-      const fy = per.fiscalYear;
-      const D5 = plan5Data();
-      if(D5){
-        const DRV = plan5Drivers(D5, fy, periodAsOf(per));   // ณ วันตัดยอดของรอบรายงาน (ทบทวนระหว่างปี)
-        const {ws: ws5, row: p0} = newSheet('แผน 5 ปี', [14,10,10,48,10].concat(D5.years.flatMap(() => [12,12])).concat([14,14,12,12,14,12,26]), TOPICS.kpi);
-        const rows5 = [];
-        D5.groups.forEach(g => g.rows.forEach(r => rows5.push(r)));
-        const yc = [];
-        D5.years.forEach((y, i) => {
-          yc.push({h:`เป้า ${y}`, get:r => r.recs[i] ? r.recs[i].target : null, fmt:'#,##0.00##'});
-          yc.push({h:`ผล ${y}`, get:r => r.recs[i] ? (r.recs[i].result != null ? r.recs[i].result : r.recs[i].forecast) : null, fmt:'#,##0.00##'});
-        });
-        table(ws5, p0, [
-          {h:'ยุทธศาสตร์', get:r => r.it.st},
-          {h:'ลำดับในแผน', get:r => r.it.plan, align:'center'},
-          {h:'ระดับ', get:r => r.it.level === 'org' ? 'องค์กร' : 'ยุทธศาสตร์'},
-          {h:'ชื่อตัวชี้วัด', get:r => r.it.name},
-          {h:'หน่วยนับ', get:r => r.it.unit},
-        ].concat(yc).concat([
-          {h:`เป้าหมาย 5 ปี (สิ้นปี ${D5.P.endYear})`, get:r => r.it.target, fmt:'#,##0.00##'},
-          {h:'ผลปัจจุบัน', get:r => r.cum, fmt:'#,##0.00##'},
-          {h:'% เทียบเป้าหมาย 5 ปี', get:r => r.pct, fmt:F_PCT},
-          {h:'วิธีนับผลปัจจุบัน', get:r => r.it.methodText},
-          {h:`โครงการขับเคลื่อน ปี ${fy}`, get:r => { const d = DRV && DRV.get(r); return !d ? null : d.sub != null ? (d.sub || null) : (d.n || null); }, align:'center'},
-          {h:`ยกเลิกระหว่างปี`, get:r => { const d = DRV && DRV.get(r); return d && d.sub == null && d.nOff ? d.nOff : null; }, align:'center'},
-          {h:'หมายเหตุ', get:r => { const d = DRV && DRV.get(r);
-            return [r.fcYears.length ? `ผลปี ${r.fcYears.join(', ')} เป็นค่าคาดการณ์ (ยังไม่มีผลจริง)` : '', r.prelimYears.length ? `ผลปี ${r.prelimYears.join(', ')} เป็นผลเบื้องต้น รอการรับรอง` : '', d && d.sub ? 'จำนวนโครงการผ่านตัวชี้วัดย่อย' : ''].filter(Boolean).join(' · '); }},
-        ]), rows5, {title:`แผนวิสาหกิจ 5 ปี (พ.ศ. ${D5.P.startYear} – ${D5.P.endYear}): เป้า/ผลรายปี ผลปัจจุบัน และ % เทียบเป้าหมาย ณ สิ้นปี ${D5.P.endYear}`, filter:true});
-        const pByCode = {}; R.P.forEach(p => { pByCode[p.code] = p; });
-        const rowsD = [];
-        if(DRV) rows5.forEach(r => { const d = DRV.get(r); if(d && d.sub == null) d.prjs.forEach(e => rowsD.push({r, e, p: pByCode[e.prj] || null})); });
-        const {ws: wsD, row: d0} = newSheet('โครงการขับเคลื่อน', [12,10,44,16,12,48,14,16,14,16,16,14,30], TOPICS.kpi);
-        table(wsD, d0, [
-          {h:'ยุทธศาสตร์', get:x => x.r.it.st},
-          {h:'ลำดับในแผน', get:x => x.r.it.plan, align:'center'},
-          {h:'ตัวชี้วัด', get:x => x.r.it.name},
-          {h:'รหัสตัวชี้วัดรายปี', get:x => x.e.codes.join(', ')},
-          {h:'รหัสโครงการ', get:x => x.e.prj},
-          {h:'ชื่อโครงการ', get:x => x.p ? (x.p.important ? '★ ' : '') + x.p.name : 'ไม่อยู่ในข้อมูลรอบนี้'},
-          {h:'หน่วยงาน', get:x => x.p ? x.p.owner : ''},
-          {h:'งบประมาณ (บาท)', get:x => x.p ? x.p.budget : null, fmt:F_BAHT},
-          {h:T('% เทียบแผนสะสม','% จากเป้าหมายทั้งปี'), get:x => x.p ? num(hP(x.p)) : null, fmt:F_PCT},
-          {h:T(sch().labels.status,'ผลสิ้นปี'), get:x => x.p ? hS(x.p) : '', status:true},
-          {h:'สถานะโครงการขับเคลื่อน', get:x => DRV_STATE_LABEL[x.e.state]},
-          {h:'วันที่มีผล', get:x => x.e.addDate || x.e.offDate ? fmtThaiDate(x.e.addDate || x.e.offDate, true) : ''},
-          {h:'รหัสตัวชี้วัดโครงการ', get:x => x.e.kpis.join(', ')},
-        ], rowsD, {title: rowsD.length ? `โครงการขับเคลื่อน ปีงบประมาณ ${fy}: โครงการที่ตอบตัวชี้วัดในแผนวิสาหกิจ (ชีต "โครงการขับเคลื่อน")`
-          : `ยังไม่มีรายชื่อโครงการขับเคลื่อนของปีงบประมาณ ${fy} ในชีต "โครงการขับเคลื่อน"`, filter:true});
-      }else{
-        const {ws, row:r0} = newSheet('แผน 5 ปี', [60,20], TOPICS.kpi);
-        ws.getCell(r0, 1).value = 'ยังไม่มีข้อมูลเป้าหมายแผนวิสาหกิจในชีต "เป้าหมาย 5 ปี"';
       }
     }
     if(topics.includes('risk')){
@@ -6386,7 +6453,7 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
     const all = document.getElementById('rmAll');
     // hidden topics are not ticked by select-all (เช็กเฉพาะป้ายหัวข้อที่ซ่อน — ตอนผูก event หน้าต่างรายงานยังซ่อนอยู่ทั้งหน้าต่าง)
     const topicBoxes = ()=> Array.from(document.querySelectorAll('input[name="rmTopic"]')).filter(x=> !x.closest('.rm-check[hidden]') && x.value !== 'project');   // หัวข้อ 9 เลือกเอง ไม่รวมใน "เลือกทุกหัวข้อ"
-    // ตัวเลือกระดับรายละเอียดของหัวข้อ 4 แสดงเฉพาะเมื่อเลือกหัวข้อนั้น
+    // ตัวเลือกระดับรายละเอียดของหัวข้อ 7 แสดงเฉพาะเมื่อเลือกหัวข้อนั้น
     const mpBox = document.querySelector('input[name="rmTopic"][value="masterplan"]'), mpLevelBox = document.getElementById('rmMpLevelBox');
     const syncMpLevel = ()=>{ if(mpBox && mpLevelBox) mpLevelBox.hidden = !mpBox.checked; };
     all.addEventListener('change', ()=>{ topicBoxes().forEach(x=> x.checked = all.checked); syncMpLevel(); });
