@@ -7176,13 +7176,15 @@ function disbLagInfo(p, fy, asOf){
   if(!p || p.disb_last == null || !(p.budget > 0)) return null;
   fy = Number(fy || window.__viewFY || window.LIVE_FISCAL_YEAR);
   const rm = fiscalMonthOf(asOf || window.__viewAsOf || liveAsOfDate(fy, window.ACP_SYNCED_AT));
-  const last = Number(p.disb_last) || 0, lag = rm ? rm - last : 0;
+  // โครงการเพิ่มระหว่างปี: นับตั้งแต่เดือนเริ่มตามแผน (เช่น เริ่มรายงาน ธ.ค.) ไม่ใช่ ต.ค. (ผู้ใช้แจ้ง ธ.ค. 2569)
+  const st = p.added && Number(p.ms_start) > 1 ? Number(p.ms_start) - 1 : 0;
+  const last = Number(p.disb_last) || 0, lag = rm ? rm - Math.max(last, st) : 0;
   if(!(lag > 0)) return null;
   const mName = fm => fiscalMonthLabel(fm, fy).replace(/ \(ไตรมาส \d\)$/, '');
   return { lag, last, text: last
     ? `ไม่มีการรายงานการเบิกจ่ายงบประมาณมาแล้ว ${lag} เดือน (รายงานล่าสุดเดือน ${mName(last)} · เดือนที่รายงาน ${mName(rm)})`
     : lag === 1 ? `ยังไม่มีการรายงานการเบิกจ่ายงบประมาณเดือน ${mName(rm)}`
-    : `ยังไม่มีการรายงานการเบิกจ่ายงบประมาณ ${lag} เดือน (${mName(1)} – ${mName(rm)})` };
+    : `ยังไม่มีการรายงานการเบิกจ่ายงบประมาณ ${lag} เดือน (${mName(st + 1)} – ${mName(rm)})` };
 }
 // สาเหตุที่ไม่เป็นไปตามเป้าหมาย/แผน + การดำเนินการแก้ไข (ชีต สาเหตุและการแก้ไข, ผู้ใช้ขอ ธ.ค. 2569)
 // ใช้เฉพาะเดือนรายงานของรอบที่ดู (เดือนของวันตัดยอด) ไม่ดึงเดือนเก่ามาแทน → { kpi: {code: [{cause, fix}]}, plan: [{name, cause, fix}], n } หรือ null
@@ -8195,7 +8197,7 @@ function riskBadge(score, extra){
 // คาดการณ์สิ้นปี = (ผลสะสม + แผน/เป้าที่เหลือ) ÷ เป้าทั้งปี: เดือนที่เหลือทำได้ตามแผน ส่วนที่ขาดตอนนี้ยังติดไปถึงสิ้นปี
 //   ตัวชี้วัดหน่วย "ร้อยละ" และ "ไม่เกิน" ไม่ใช่ค่าบวกสะสม → ใช้สัดส่วนปัจจุบัน
 const RISK_SCALE = [{ min: 1, s: 1, t: '≥ 100%' }, { min: 0.9, s: 2, t: '90 – < 100%' }, { min: 0.7, s: 3, t: '70 – < 90%' }, { min: 0.5, s: 4, t: '50 – < 70%' }, { min: -Infinity, s: 5, t: '< 50%' }];
-function riskScale(r){ return r == null || isNaN(r) ? null : RISK_SCALE.find(x => r >= x.min - 1e-9).s; }
+function riskScale(r){ return r == null || isNaN(r) ? null : RISK_SCALE.find(x => r >= x.min - 5e-4).s; }   // เผื่อปัดเศษ: ชีตเก็บร้อยละเป็นข้อความทศนิยม 2 ตำแหน่ง (8.33% ÷ 16.67% = 0.4997 ต้องนับเป็น 50%; 010303 ธ.ค. 2569)
 function riskEval(p, fy, ye){
   const book = riskFor(p.code, fy);
   const ev = { book, score: null, fscore: null };
@@ -8362,10 +8364,21 @@ function editionDate(fy, edition){
     window.ACP_BUDGET_REV[k].forEach(e => { if(e.edition === edition && e.date && (!d || e.date < d)) d = e.date; }); });
   return d;
 }
+// วันที่ในข้อความมติ เช่น "มติ คกก.กยท. ครั้งที่ 11/2569 วันที่ 27 พ.ย.69" / "ลว.14 ต.ค. 69" / "27/11/2569" → Date (ใช้เมื่อคอลัมน์ ฉบับแผน/มติ ไม่ตรงกับชื่อฉบับในชีตงบประมาณแผนปรับปรุง; ผู้ใช้ใส่ข้อความมติไว้ ธ.ค. 2569)
+function thaiDateIn(s){
+  s = String(s || '');
+  const TM = {'ตค':10,'พย':11,'ธค':12,'มค':1,'กพ':2,'มีค':3,'เมย':4,'พค':5,'มิย':6,'กค':7,'สค':8,'กย':9};
+  const yr = y => { y = Number(y); if(y < 100) y += 2500; if(y > 2400) y -= 543; return y; };
+  let m = s.match(/(\d{1,2})\s*(ต\.?\s?ค|พ\.?\s?ย|ธ\.?\s?ค|ม\.?\s?ค|ก\.?\s?พ|มี\.?\s?ค|เม\.?\s?ย|พ\.?\s?ค|มิ\.?\s?ย|ก\.?\s?ค|ส\.?\s?ค|ก\.?\s?ย)\.?\s*(\d{2,4})/);
+  if(m){ const mo = TM[m[2].replace(/[.\s]/g, '')]; if(mo){ const d = new Date(yr(m[3]), mo - 1, Number(m[1])); if(!isNaN(d)) return d; } }
+  m = s.match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+  if(m){ const d = new Date(yr(m[3]), Number(m[2]) - 1, Number(m[1])); if(!isNaN(d)) return d; }
+  return null;
+}
 // ข้อมูลย้อนหลัง: ข้ามตัวชี้วัดที่ยกเลิกเมื่อรอบนั้นอยู่หลังวันที่อนุมัติแผน (เฉพาะปีงบปัจจุบัน เพราะรหัสตัวชี้วัดอาจซ้ำข้ามปี)
 function kpiCancelledInPeriod(code, fy, monthName){
   if(Number(fy) !== Number(window.LIVE_FISCAL_YEAR) || !kpiIsCancelled(code)) return false;
-  const d = editionDate(fy, window.ACP_KPI_STATUS[String(code).trim()].edition);
+  const ed = window.ACP_KPI_STATUS[String(code).trim()].edition, d = editionDate(fy, ed) || thaiDateIn(ed);
   return !!d && monthAsOfDate(Number(fy), monthName) >= d;
 }
 // สรุปการปรับตัวชี้วัดของแต่ละโครงการ → rec.kpi_changes {added, cancelled, retarget[], text}
