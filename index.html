@@ -8322,6 +8322,9 @@ function applyBudgetRevisions(list, fy, asOf, addedSet){
     if(p.budget_orig === undefined) p.budget_orig = p.budget;
     const rev = revisedBudget(p.code, fy, asOf);
     if(!rev) return;
+    // งบตั้งต้น = ชีตโครงการ (งบตามเล่มแผนต้นปี) เพราะหน่วยงานแก้งบในแบบฟอร์มเป็นงบใหม่ แล้วการดึงผลเขียนทับ "งบประมาณ (บาท)" ในผลการดำเนินงาน (ผู้ใช้แจ้ง ธ.ค. 2569)
+    const pb = Number(fy) === Number(window.LIVE_FISCAL_YEAR) ? (window.ACP_PLAN_BUDGET || {})[p.code] : null;
+    if(pb != null && pb > 0) p.budget_orig = pb;
     p.budget_rev = { edition: rev.edition, dateText: rev.dateText, budget: rev.budget, note: rev.note };
     p.budget = rev.budget;
     // ปรับงบ = งบเปลี่ยนจากงบตั้งต้น (โครงการเพิ่มระหว่างปีไม่มีงบตั้งต้นให้เทียบ จึงไม่นับ)
@@ -8560,6 +8563,7 @@ function buildDashboardData(strategyRows, projectRows, resultRows, importantRows
     const code = normCode(r['PRJ_Code']);
     const a = aggMap[code] || {};
     const fallbackBudget = parseNum(r['งบประมาณ']);
+    if(fallbackBudget != null) (window.ACP_PLAN_BUDGET = window.ACP_PLAN_BUDGET || {})[code] = fallbackBudget;
     const budget = a.budget!=null ? a.budget : (fallbackBudget!=null ? fallbackBudget : 0);
     const completions = a.completions || [];
     const completion = (completions.length>0 && completions.every(c=>c==='สำเร็จ')) ? 'สำเร็จ' : 'อยู่ระหว่างดำเนินการ';
