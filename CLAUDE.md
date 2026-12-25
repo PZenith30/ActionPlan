@@ -173,3 +173,8 @@ After each pull, sync as usual with "ส่งข้อมูลขึ้นเ�
 
 Details are in ACP-Report's CLAUDE.md.
 - **LINE account link (Dec 2026):** `doPost` also handles 1:1 chat events (`handleLineUserEvent_`). A 6-digit code typed in the OA chat calls ACP-Report `rpc/line_bind` with `WEB_REPORT_KEY` (`webRpc_`) and replies with the result; `unfollow` calls `line_unbind_uid`. Only userIds whose LINE profile can be read are accepted, and at most 5 wrong codes per hour. After changing `doPost`, deploy a new version of the existing Web App.
+- **Monthly report reminder (Dec 2026):** the menu "🚨 แจ้งเตือน LINE" has a monthly reminder (`autoReportReminder`, day 4 at 09:00), plus preview, send-now and trigger setup. It sends one push per linked user who still has work in the round, listed by ACP-Report `line_reminder_list` (migrate-031).
+  - The same OA as the dashboard cards is used; the user wants a single department OA.
+  - `lineQuota_` keeps quota back for the monthly card (followers + group members) until `sendAlertNow` writes `LINE_ALERT_SENT_MONTH`.
+  - Results go to the sheet `ประวัติเตือนรายงานผล LINE`, which is not in `SYNC_SHEETS` because it holds staff names.
+  - `checkGroupMembers` tests whether group member ids can be read (verified or premium OA only), so that people already in a group could later be skipped by the card.
