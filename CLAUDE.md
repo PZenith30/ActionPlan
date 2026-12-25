@@ -172,3 +172,4 @@ After each pull, sync as usual with "ส่งข้อมูลขึ้นเ�
 - **Cut-off:** `WEB_FROM_FY` = 2571. FY2570 still uses the forms, and its rows are never touched.
 
 Details are in ACP-Report's CLAUDE.md.
+- **LINE account link (Dec 2026):** `doPost` also handles 1:1 chat events (`handleLineUserEvent_`). A 6-digit code typed in the OA chat calls ACP-Report `rpc/line_bind` with `WEB_REPORT_KEY` (`webRpc_`) and replies with the result; `unfollow` calls `line_unbind_uid`. Only userIds whose LINE profile can be read are accepted, and at most 5 wrong codes per hour. After changing `doPost`, deploy a new version of the existing Web App.
