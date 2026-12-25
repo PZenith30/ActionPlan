@@ -75,6 +75,18 @@ window.addEventListener('load', function(){
     }, 1500);
   }catch(e){}
 });
+// ปุ่ม "ระบบรายงานผล" ยังไม่เปิดใช้ (ผู้ใช้ขอ 25 ธ.ค. 2569): ขึ้นป้าย "เร็ว ๆ นี้" และกดแล้วแสดงแค่ภาพตัวอย่างหน้าเข้าสู่ระบบ (#soonModal)
+// เปิดใช้จริงเมื่อไหร่: เปลี่ยนปุ่มกลับเป็นลิงก์ไป https://acp-report.raot.workers.dev/ แล้วลบส่วนนี้กับ #soonModal
+document.addEventListener('click', function(e){
+  var t = e.target, m = document.getElementById('soonModal');
+  if(!m) return;
+  if(t.closest && t.closest('.go-report, .foot-report')){
+    var img = document.getElementById('soonImg'); if(img && !img.getAttribute('src')) img.src = 'report-preview.jpg';
+    m.hidden = false; document.getElementById('soonClose').focus(); return;
+  }
+  if(!m.hidden && (t === m || (t.closest && t.closest('#soonClose, #soonOk')))) m.hidden = true;
+});
+document.addEventListener('keydown', function(e){ var m = document.getElementById('soonModal'); if(e.key === 'Escape' && m && !m.hidden) m.hidden = true; });
 // ---------- เว็บแอป: ลงทะเบียน service worker (เฉพาะ https) + ปุ่ม "ติดตั้งเป็นแอป" ----------
 // ในระบบรายงานผล (acp-report …/dashboard) ไม่ลงทะเบียน service worker เพราะ scope / จะครอบหน้าระบบรายงานด้วย
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost') && !/^\/dashboard/.test(location.pathname)){
@@ -339,6 +351,16 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
   .go-report small{display:block; font-family:'Sarabun',sans-serif; font-size:11.5px; opacity:.8;}
   .go-report:hover{background:var(--forest-700);}
   .foot-report{display:none;}
+  button.go-report, button.foot-report{border:0; cursor:pointer; font-family:'Kanit',sans-serif;}
+  .soon-tag{display:inline-block; vertical-align:middle; margin-left:4px; padding:1px 8px; border-radius:999px; background:#d9a72a; color:#1d3a2c; font:600 11px/1.6 'Sarabun',sans-serif;}
+  .soon-dialog{max-width:860px; padding-bottom:20px;}
+  .soon-dialog .soon-shot, .soon-dialog .soon-note, .soon-dialog .soon-act{margin-left:22px; margin-right:22px;}
+  .soon-shot{position:relative; margin:4px 0 0; border:1px solid var(--line); border-radius:12px; overflow:hidden; pointer-events:none; user-select:none;}
+  .soon-shot img{display:block; width:100%; height:auto; background:#f3ead7; filter:saturate(.9);}
+  .soon-shot span{position:absolute; top:12px; right:12px; background:rgba(18,52,35,.85); color:#fff; font-size:12px; padding:3px 10px; border-radius:999px;}
+  .soon-note{margin:12px 2px 0; font-size:14px; color:var(--ink-600); line-height:1.6;}
+  .soon-act{text-align:right; margin-top:12px;}
+  .soon-ok{border:1px solid var(--forest-600); background:#fff; color:var(--forest-800); border-radius:10px; padding:8px 22px; font:600 14px 'Kanit',sans-serif; cursor:pointer;}
 
   /* ---------- ปุ่มและหน้าต่าง "นิยามและวิธีคำนวณ" ---------- */
   .method-link{appearance:none; border:none; background:none; padding:0; font:inherit; color:var(--forest-700);
@@ -396,7 +418,7 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
     .nav-sub .nav-item.active{background:var(--forest-800); border-color:var(--forest-800); color:#fff;}
     .content-area{padding:20px 16px 40px;}
     .side-credit{display:none;} .install-app{display:none;} .go-report{display:none;}
-    .foot-report{display:block; margin:12px 0 4px; padding:12px 14px; border-radius:12px; background:var(--forest-800); color:#fff; text-decoration:none; text-align:center; font-family:'Kanit',sans-serif; font-size:15px;}
+    .foot-report{display:block; width:100%; margin:12px 0 4px; padding:12px 14px; border-radius:12px; background:var(--forest-800); color:#fff; text-decoration:none; text-align:center; font-family:'Kanit',sans-serif; font-size:15px;}
     .foot-report small{display:block; font-family:'Sarabun',sans-serif; font-size:12px; opacity:.8;}
     .foot-credit{display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; margin-top:10px; padding-top:10px; border-top:1px dashed var(--line); color:var(--ink-600);}
     .foot-credit b{color:var(--forest-800); font-weight:600;}
@@ -1831,7 +1853,7 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
         <button class="nav-item" data-view="view-national"><span class="ico">🧭</span> <span class="nl">การเชื่อมโยงแผน<span class="nw">ระดับชาติ</span></span><span class="ns">เชื่อมโยงแผน</span></button>
       </nav>
       <!-- ไประบบรายงานผล (เว็บเดียวกันเมื่อเปิดจาก acp-report.raot.workers.dev/dashboard) -->
-      <a class="go-report" href="https://acp-report.raot.workers.dev/">📝 ระบบรายงานผล<small>เข้าสู่ระบบ (ส่วนงาน · ผอ. · กปม.)</small></a>
+      <button type="button" class="go-report">📝 ระบบรายงานผล <span class="soon-tag">เร็ว ๆ นี้</span><small>Coming soon · ดูตัวอย่างหน้าเข้าสู่ระบบ</small></button>
       <!-- ปุ่มติดตั้งเว็บแอป: แสดงเมื่อเบราว์เซอร์พร้อมติดตั้ง (Chrome / Edge) และยังไม่ได้เปิดแบบแอป -->
       <button type="button" class="install-app" id="installAppBtn" hidden title="ติดตั้งแดชบอร์ดเป็นแอปบนเครื่องนี้ เปิดได้จากเมนู Start / เดสก์ท็อป">⬇️ ติดตั้งเป็นแอปบนเครื่องนี้</button>
       <!-- ผู้จัดทำและช่องทางติดต่อ (จอคอมฯ; บนมือถือแสดงท้ายหน้าแทน) -->
@@ -2232,7 +2254,7 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
     <footer>
       <div>ข้อมูลอัปเดตเป็นรายเดือน &middot; <button type="button" class="method-link foot-method">นิยามและวิธีคำนวณ</button></div>
       <!-- ผู้จัดทำ: แสดงเฉพาะมือถือ (จอคอมฯ อยู่ในกล่องใต้เมนูซ้าย) -->
-      <a class="foot-report" href="https://acp-report.raot.workers.dev/">📝 ระบบรายงานผล — เข้าสู่ระบบ<small>สำหรับส่วนงาน · ผอ. · กปม.</small></a>
+      <button type="button" class="foot-report">📝 ระบบรายงานผล <span class="soon-tag">เร็ว ๆ นี้</span><small>Coming soon · ดูตัวอย่างหน้าเข้าสู่ระบบ</small></button>
       <div class="foot-install">
         <button type="button" class="foot-install-btn" id="installAppBtnM" hidden>📲 ติดตั้งเป็นแอปบนโทรศัพท์ / แท็บเล็ต</button>
         <div class="foot-install-help" id="installHelp" hidden></div>
@@ -2377,6 +2399,19 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
   </div>
 </div>
 
+<!-- ระบบรายงานผล: ยังไม่เปิดใช้ แสดงแค่ภาพตัวอย่างหน้าเข้าสู่ระบบ (ผู้ใช้ขอ 25 ธ.ค. 2569) -->
+<div id="soonModal" class="rm-backdrop" hidden>
+  <div class="rm-dialog soon-dialog" role="dialog" aria-modal="true" aria-labelledby="soonTitle">
+    <button type="button" class="rm-x pd-x" id="soonClose" aria-label="ปิด">×</button>
+    <div class="rm-head"><div>
+      <h2 id="soonTitle">📝 ระบบรายงานผลการดำเนินงานตามแผนปฏิบัติการ <span class="soon-tag">เร็ว ๆ นี้</span></h2>
+      <p>Coming soon · ภาพตัวอย่างหน้าเข้าสู่ระบบ ยังไม่เปิดให้ใช้งาน</p>
+    </div></div>
+    <div class="soon-shot"><img id="soonImg" alt="ตัวอย่างหน้าเข้าสู่ระบบ ระบบรายงานผลการดำเนินงานตามแผนปฏิบัติการ" width="1100" height="688"><span>ภาพตัวอย่าง</span></div>
+    <p class="soon-note">ส่วนงานจะรายงานผลรายเดือนผ่านเว็บ ผอ.ฝ่าย ตรวจ และ กองประเมินผล อนุมัติ ในระบบเดียวกับแดชบอร์ดนี้ · กองประเมินผลจะแจ้งเมื่อเปิดใช้งาน</p>
+    <div class="soon-act"><button type="button" class="soon-ok" id="soonOk">ปิด</button></div>
+  </div>
+</div>
 <div id="cancelModal" class="rm-backdrop" hidden>
   <div class="rm-dialog" role="dialog" aria-modal="true" aria-labelledby="cxTitle">
     <button type="button" class="rm-x pd-x" id="cxClose" aria-label="ปิด">×</button>
