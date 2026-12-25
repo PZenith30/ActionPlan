@@ -76,7 +76,8 @@ window.addEventListener('load', function(){
   }catch(e){}
 });
 // ---------- เว็บแอป: ลงทะเบียน service worker (เฉพาะ https) + ปุ่ม "ติดตั้งเป็นแอป" ----------
-if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
+// ในระบบรายงานผล (acp-report …/dashboard) ไม่ลงทะเบียน service worker เพราะ scope / จะครอบหน้าระบบรายงานด้วย
+if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost') && !/^\/dashboard/.test(location.pathname)){
   window.addEventListener('load', function(){ navigator.serviceWorker.register('/sw.js').catch(function(){}); });
 }
 // คอม: ปุ่มที่เมนูซ้าย #installAppBtn (Chrome / Edge) · มือถือ/iPad: ปุ่มท้ายหน้า #installAppBtnM (ผู้ใช้ขอ ธ.ค. 2569)
@@ -333,6 +334,11 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
   .side-credit .sc-line{display:inline-block; margin-top:10px;}
   .side-credit .sc-line img{display:block; height:32px; width:auto;}
   .foot-credit{display:none;}
+  /* ปุ่มไประบบรายงานผล (รวมแดชบอร์ดกับระบบรายงาน ระยะ 1, ผู้ใช้ขอ 25 ธ.ค. 2569): คอมฯ ใต้เมนูซ้าย · มือถือท้ายหน้า */
+  .go-report{display:block; width:calc(100% - 32px); margin:20px 16px 0; padding:10px 12px; border-radius:10px; background:var(--forest-800); color:#fff; text-decoration:none; text-align:center; font-family:'Kanit',sans-serif; font-size:14px; line-height:1.35;}
+  .go-report small{display:block; font-family:'Sarabun',sans-serif; font-size:11.5px; opacity:.8;}
+  .go-report:hover{background:var(--forest-700);}
+  .foot-report{display:none;}
 
   /* ---------- ปุ่มและหน้าต่าง "นิยามและวิธีคำนวณ" ---------- */
   .method-link{appearance:none; border:none; background:none; padding:0; font:inherit; color:var(--forest-700);
@@ -389,7 +395,9 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
     .nav-sub .nav-item{flex:0 0 auto; width:auto; padding:6px 14px; border:1px solid var(--line); border-radius:999px; font-size:12.5px; background:#fff;}
     .nav-sub .nav-item.active{background:var(--forest-800); border-color:var(--forest-800); color:#fff;}
     .content-area{padding:20px 16px 40px;}
-    .side-credit{display:none;} .install-app{display:none;}
+    .side-credit{display:none;} .install-app{display:none;} .go-report{display:none;}
+    .foot-report{display:block; margin:12px 0 4px; padding:12px 14px; border-radius:12px; background:var(--forest-800); color:#fff; text-decoration:none; text-align:center; font-family:'Kanit',sans-serif; font-size:15px;}
+    .foot-report small{display:block; font-family:'Sarabun',sans-serif; font-size:12px; opacity:.8;}
     .foot-credit{display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; margin-top:10px; padding-top:10px; border-top:1px dashed var(--line); color:var(--ink-600);}
     .foot-credit b{color:var(--forest-800); font-weight:600;}
     .foot-credit a{color:var(--forest-700);}
@@ -1822,6 +1830,8 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
         </div>
         <button class="nav-item" data-view="view-national"><span class="ico">🧭</span> <span class="nl">การเชื่อมโยงแผน<span class="nw">ระดับชาติ</span></span><span class="ns">เชื่อมโยงแผน</span></button>
       </nav>
+      <!-- ไประบบรายงานผล (เว็บเดียวกันเมื่อเปิดจาก acp-report.raot.workers.dev/dashboard) -->
+      <a class="go-report" href="https://acp-report.raot.workers.dev/">📝 ระบบรายงานผล<small>เข้าสู่ระบบ (ส่วนงาน · ผอ. · กปม.)</small></a>
       <!-- ปุ่มติดตั้งเว็บแอป: แสดงเมื่อเบราว์เซอร์พร้อมติดตั้ง (Chrome / Edge) และยังไม่ได้เปิดแบบแอป -->
       <button type="button" class="install-app" id="installAppBtn" hidden title="ติดตั้งแดชบอร์ดเป็นแอปบนเครื่องนี้ เปิดได้จากเมนู Start / เดสก์ท็อป">⬇️ ติดตั้งเป็นแอปบนเครื่องนี้</button>
       <!-- ผู้จัดทำและช่องทางติดต่อ (จอคอมฯ; บนมือถือแสดงท้ายหน้าแทน) -->
@@ -2222,6 +2232,7 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
     <footer>
       <div>ข้อมูลอัปเดตเป็นรายเดือน &middot; <button type="button" class="method-link foot-method">นิยามและวิธีคำนวณ</button></div>
       <!-- ผู้จัดทำ: แสดงเฉพาะมือถือ (จอคอมฯ อยู่ในกล่องใต้เมนูซ้าย) -->
+      <a class="foot-report" href="https://acp-report.raot.workers.dev/">📝 ระบบรายงานผล — เข้าสู่ระบบ<small>สำหรับส่วนงาน · ผอ. · กปม.</small></a>
       <div class="foot-install">
         <button type="button" class="foot-install-btn" id="installAppBtnM" hidden>📲 ติดตั้งเป็นแอปบนโทรศัพท์ / แท็บเล็ต</button>
         <div class="foot-install-help" id="installHelp" hidden></div>

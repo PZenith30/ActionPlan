@@ -25,6 +25,8 @@ Google Sheet "Data ACP69" --(Apps Script, on menu click)--> Supabase public.shee
 
 The user edits the dashboard in the local file `Note` (git-ignored). `index.html` is a straight copy of it: when `Note` changes, `cp Note index.html`, then commit and push. Make dashboard edits in `Note` and copy; don't let the two diverge.
 
+Since 25 Dec 2026 (user decision: merge the dashboard and the reporting system, phase 1) the same file is also served inside ACP-Report as `D:\User\Desktop\ACP-Report\dashboard.html` (https://acp-report.raot.workers.dev/dashboard, no login needed, same data source). After every change: `cp Note index.html && cp Note ../ACP-Report/dashboard.html`, then commit and push both repos. The code tells the two apart by `location.pathname` starting with `/dashboard`: there the service worker is not registered, because its scope `/` would also cover the reporting app. Links to the reporting system: `.go-report` under the left menu (desktop) and `.foot-report` in the footer (≤900px), both to https://acp-report.raot.workers.dev/. The Vercel site stays live until the user decides to redirect it; LINE cards and the rich menu still use the Vercel URL. Planned next phases: 2 = FY ≥ 2571 read approved results straight from ACP-Report instead of via the Sheet; 3 = move the reference sheets (strategies, KPIs, 5-year plan, master plans, national links, executive units) into ACP-Report with admin pages.
+
 ## Run / deploy
 
 - Preview: open `index.html` in a browser. It needs network access to Supabase and cdnjs.
