@@ -80,13 +80,28 @@ window.addEventListener('load', function(){
 document.addEventListener('click', function(e){
   var t = e.target, m = document.getElementById('soonModal');
   if(!m) return;
-  if(t.closest && t.closest('.go-report, .foot-report')){
+  var rb = t.closest && t.closest('.go-report, .foot-report');
+  if(rb && rb.dataset.back){ location.href = '/'; return; }
+  if(rb){
     var img = document.getElementById('soonImg'); if(img && !img.getAttribute('src')) img.src = 'report-preview.jpg';
     m.hidden = false; document.getElementById('soonClose').focus(); return;
   }
   if(!m.hidden && (t === m || (t.closest && t.closest('#soonClose, #soonOk')))) m.hidden = true;
 });
 document.addEventListener('keydown', function(e){ var m = document.getElementById('soonModal'); if(e.key === 'Escape' && m && !m.hidden) m.hidden = true; });
+// เปิดจากระบบรายงานผล (acp-report …/dashboard): ปุ่มกลับระบบรายงานผลใช้งานได้จริง (ผู้ใช้ขอ 25 ธ.ค. 2569)
+// ปุ่มทอง "← ระบบรายงานผล" บนแถบหัว + ปุ่มใต้เมนูซ้าย/ท้ายหน้าเปลี่ยนเป็น "กลับระบบรายงานผล" · กลับมาแล้วยังล็อกอินอยู่ (แท็บเดียวกัน)
+// แดชบอร์ดสาธารณะ (Vercel) ยังเป็น "เร็ว ๆ นี้" ตามเดิม
+if(/^\/dashboard/.test(location.pathname)){
+  document.addEventListener('DOMContentLoaded', function(){
+    document.querySelectorAll('.go-report, .foot-report').forEach(function(b){
+      b.dataset.back = '1'; b.classList.add('is-back'); b.innerHTML = '← กลับระบบรายงานผล<small>รายงานผล · ตรวจ · อนุมัติ</small>';
+    });
+    var ta = document.querySelector('.top-actions');
+    if(ta){ var a = document.createElement('a'); a.className = 'back-report'; a.href = '/'; a.title = 'กลับระบบรายงานผล';
+      a.innerHTML = '<span aria-hidden="true">←</span><b>กลับระบบรายงานผล</b>'; ta.insertBefore(a, ta.firstChild); }
+  });
+}
 // ---------- เว็บแอป: ลงทะเบียน service worker (เฉพาะ https) + ปุ่ม "ติดตั้งเป็นแอป" ----------
 // ในระบบรายงานผล (acp-report …/dashboard) ไม่ลงทะเบียน service worker เพราะ scope / จะครอบหน้าระบบรายงานด้วย
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost') && !/^\/dashboard/.test(location.pathname)){
@@ -361,6 +376,12 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
   .soon-note{margin:12px 2px 0; font-size:14px; color:var(--ink-600); line-height:1.6;}
   .soon-act{text-align:right; margin-top:12px;}
   .soon-ok{border:1px solid var(--forest-600); background:#fff; color:var(--forest-800); border-radius:10px; padding:8px 22px; font:600 14px 'Kanit',sans-serif; cursor:pointer;}
+  .back-report{display:inline-flex; align-items:center; gap:7px; padding:9px 16px; border-radius:999px; background:linear-gradient(135deg,#f3d27a,#d9a72a); color:#1d3a2c; text-decoration:none; white-space:nowrap; font:600 14px 'Kanit',sans-serif; box-shadow:0 6px 14px -8px rgba(0,0,0,.5);}
+  .back-report span{font-size:17px; line-height:1;} .back-report:hover{filter:brightness(1.06);}
+  .back-report{display:none !important;}
+  @media (max-width:900px){ .back-report{display:flex !important; justify-content:center; width:100%; padding:9px 14px; grid-column:1 / -1; box-sizing:border-box;} }
+  .go-report.is-back, .foot-report.is-back{background:linear-gradient(135deg,#f3d27a,#d9a72a); color:#1d3a2c;}
+  .go-report.is-back small, .foot-report.is-back small{color:#4a3d14; opacity:1;}
 
   /* ---------- ปุ่มและหน้าต่าง "นิยามและวิธีคำนวณ" ---------- */
   .method-link{appearance:none; border:none; background:none; padding:0; font:inherit; color:var(--forest-700);
