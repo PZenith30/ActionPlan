@@ -4358,9 +4358,9 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
           // ตารางนี้แสดงทั้ง 2 ร้อยละอยู่แล้ว — รอบสิ้นปีเปลี่ยนเฉพาะป้ายสถานะเป็นผลสิ้นปี
           const st = hStat(p);
           return `
-            <tr>
+            <tr class="prj-row" data-code="${p.code}" tabindex="0" role="button" aria-label="ดูรายละเอียดโครงการ ${p.code}">
               <td class="code">${p.code}</td>
-              <td class="name"><div class="nm">${p.important?'<span class="star">★</span>':''}${p.name}</div>${driverTagHtml(p.code)}<div class="strat">${p.strategy||''}</div></td>
+              <td class="name"><div class="nm">${p.important?'<span class="star">★</span>':''}${p.name}</div>${driverTagHtml(p.code)}<div class="strat">${p.strategy||''}</div><span class="prj-open">ดูรายละเอียด ›</span></td>
               <td class="owner">${p.owner}</td>
               <td class="num">${fmtBaht(p.budget)}</td>
               <td>${tapBarHtml(p.progress_cum, pctColorClass(p.progress_cum))}</td>
@@ -4370,6 +4370,10 @@ function renderDashboard(PROJECTS, STRATEGIES, ORG_KPIS, HISTORY_PERIODS, MASTER
             </tr>
           `;
         }).join('');
+      // กดแถวโครงการ = เปิดหน้ารายละเอียดโครงการ เหมือนตารางแผนปฏิบัติการประจำปี (ผู้ใช้ขอ 25 ธ.ค. 2569)
+      const dgBody = document.getElementById('dgDrilldownBody');
+      dgBody.onclick = e => { const tr = e.target.closest('tr.prj-row'); if(tr && !e.target.closest('a')) pdOpen(tr.dataset.code); };
+      dgBody.onkeydown = e => { const tr = e.target.closest('tr.prj-row'); if(tr && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); pdOpen(tr.dataset.code); } };
       }
 
       if(opts && opts.scroll){
